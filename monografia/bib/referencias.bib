@@ -1,0 +1,2612 @@
+% ================================================================================================
+% REFERENCIAS
+% Las marcadas con  note = {VERIFICAR ...}  tienen datos incompletos o inciertos: confirmar contra
+% la fuente (DOI, editorial, páginas, autores) antes de citarlas en la versión final.
+% ================================================================================================
+
+% ------------------------------------------------------------------ Libros base (leídos, ago 2026)
+@book{kolaczyk2020,
+  author    = {Kolaczyk, Eric D. and Cs{\'a}rdi, G{\'a}bor},
+  title     = {Statistical Analysis of Network Data with {R}},
+  edition   = {2},
+  series    = {Use R!},
+  publisher = {Springer},
+  address   = {Cham},
+  year      = {2020}
+}
+
+@book{cohen2010,
+  author    = {Cohen, Reuven and Havlin, Shlomo},
+  title     = {Complex Networks: Structure, Robustness and Function},
+  publisher = {Cambridge University Press},
+  address   = {Cambridge},
+  year      = {2010},
+  doi       = {10.1017/CBO9780511780356}
+}
+
+@book{barabasi2016,
+  author    = {Barab{\'a}si, Albert-L{\'a}szl{\'o}},
+  title     = {Network Science},
+  publisher = {Cambridge University Press},
+  address   = {Cambridge},
+  year      = {2016},
+  url       = {http://networksciencebook.com}
+}
+
+@incollection{lai2004,
+  author    = {Lai, Ying-Cheng and Motter, Adilson E. and Nishikawa, Takashi},
+  title     = {Attacks and Cascades in Complex Networks},
+  booktitle = {Complex Networks},
+  series    = {Lecture Notes in Physics},
+  volume    = {650},
+  publisher = {Springer},
+  address   = {Berlin},
+  year      = {2004},
+  note      = {VERIFICAR editores y páginas}
+}
+
+@article{valdez2020,
+  author  = {Valdez, Lucas D. and Shekhtman, Louis and La Rocca, Cristian E. and Zhang, Xin and
+             Buldyrev, Sergey V. and Trunfio, Paul A. and Braunstein, Lidia A. and Havlin, Shlomo},
+  title   = {Cascading failures in complex networks},
+  journal = {Journal of Complex Networks},
+  volume  = {8},
+  number  = {2},
+  pages   = {cnaa013},
+  year    = {2020},
+  doi     = {10.1093/comnet/cnaa013}
+}
+
+% ------------------------------------------------------------------ Robustez y cascadas
+@article{motter2002,
+  author  = {Motter, Adilson E. and Lai, Ying-Cheng},
+  title   = {Cascade-based attacks on complex networks},
+  journal = {Physical Review E},
+  year    = {2002},
+  volume  = {66},
+  number  = {6},
+  pages   = {065102},
+  doi     = {10.1103/PhysRevE.66.065102}
+}
+
+@article{motter2004,
+  author  = {Motter, Adilson E.},
+  title   = {Cascade control and defense in complex networks},
+  journal = {Physical Review Letters},
+  volume  = {93},
+  number  = {9},
+  pages   = {098701},
+  year    = {2004}
+}
+
+@article{schneider2011,
+  author  = {Schneider, Christian M. and Moreira, Andr{\'e} A. and Andrade, Jos{\'e} S. and Havlin, Shlomo and Herrmann, Hans J.},
+  title   = {Mitigation of malicious attacks on networks},
+  journal = {Proceedings of the National Academy of Sciences},
+  year    = {2011},
+  volume  = {108},
+  number  = {10},
+  pages   = {3838--3841},
+  doi     = {10.1073/pnas.1009440108}
+}
+
+@article{buldyrev2010,
+  author  = {Buldyrev, Sergey V. and Parshani, Roni and Paul, Gerald and Stanley, H. Eugene and
+             Havlin, Shlomo},
+  title   = {Catastrophic cascade of failures in interdependent networks},
+  journal = {Nature},
+  volume  = {464},
+  pages   = {1025--1028},
+  year    = {2010}
+}
+
+@article{sole2008,
+  author  = {Sol{\'e}, Ricard V. and Rosas-Casals, Mart{\'i} and Corominas-Murtra, Bernat and
+             Valverde, Sergi},
+  title   = {Robustness of the {European} power grids under intentional attack},
+  journal = {Physical Review E},
+  volume  = {77},
+  number  = {2},
+  pages   = {026102},
+  year    = {2008}
+}
+
+% ------------------------------------------------------------------ Redes de transporte
+@article{vonferber2009,
+  author  = {von Ferber, C. and Holovatch, T. and Holovatch, Yu. and Palchykov, V.},
+  title   = {Public transport networks: empirical analysis and modeling},
+  journal = {The European Physical Journal B},
+  year    = {2009},
+  volume  = {68},
+  number  = {2},
+  pages   = {261--275},
+  doi     = {10.1140/epjb/e2009-00090-x}
+}
+
+@article{derrible2010,
+  author  = {Derrible, Sybil and Kennedy, Christopher},
+  title   = {The complexity and robustness of metro networks},
+  journal = {Physica A: Statistical Mechanics and its Applications},
+  year    = {2010},
+  volume  = {389},
+  number  = {17},
+  pages   = {3678--3691},
+  doi     = {10.1016/j.physa.2010.04.008}
+}
+
+@article{palk2026,
+  author  = {Palk and others},
+  title   = {Robustness Assessment of Public Transport Networks in Various Graph Representations},
+  journal = {Networks},
+  year    = {2026},
+  doi     = {10.1002/net.70021},
+  note    = {VERIFICAR autores completos, volumen y páginas}
+}
+
+@article{recoverability2024,
+  author  = {{Autores por verificar}},
+  title   = {Topological assessment of recoverability in public transport networks},
+  journal = {Communications Physics},
+  year    = {2024},
+  doi     = {10.1038/s42005-024-01596-8},
+  note    = {VERIFICAR autores, volumen y número de artículo}
+}
+
+@article{alayon2026,
+  author  = {Alay{\'o}n-Mart{\'i}nez, Juan F. and Riascos, Alejandro P.},
+  title   = {From motifs to {L}{\'e}vy flights: modeling urban mobility in {Bogot{\'a}}'s public transport system},
+  journal = {Journal of Statistical Mechanics: Theory and Experiment},
+  volume  = {2026},
+  number  = {1},
+  pages   = {013403},
+  year    = {2026},
+  doi     = {10.1088/1742-5468/ae373d}
+}
+
+@inproceedings{tmsa2021,
+  author    = {Ram{\'i}rez Buitrago, Felipe Andr{\'e}s and Correal Huertas, Nicol{\'a}s Adolfo and Chala Penagos, Manuel Camilo and Hoyos Ruiz, Miguel Dar{\'i}o and Ochoa D{\'i}az, Andr{\'e}s Felipe and Rivera P{\'e}rez, Andr{\'e}s Leonardo},
+  title     = {Improving {BRT} route design through code: The case of {Bogot{\'a}}'s {BRT} system, {TransMilenio}},
+  booktitle = {R-Evolucionando el transporte. XIV Congreso de Ingenier{\'i}a del Transporte (CIT 2021)},
+  publisher = {Universidad de Burgos},
+  year      = {2021},
+  pages     = {3417--3432},
+  doi       = {10.36443/10259/7050},
+  url       = {http://hdl.handle.net/10259/7050}
+}
+
+% ------------------------------------------------------------------ Demanda y asignación
+@inproceedings{zhang2003,
+  author    = {Zhang, Yin and Roughan, Matthew and Duffield, Nick and Greenberg, Albert},
+  title     = {Fast accurate computation of large-scale {IP} traffic matrices from link loads},
+  booktitle = {Proceedings of the 2003 ACM SIGMETRICS International Conference on Measurement and Modeling of Computer Systems},
+  pages     = {206--217},
+  year      = {2003},
+  doi       = {10.1145/781027.781053}
+}
+
+@article{spiess1989,
+  author  = {Spiess, Heinz and Florian, Michael},
+  title   = {Optimal strategies: A new assignment model for transit networks},
+  journal = {Transportation Research Part B: Methodological},
+  year    = {1989}, volume = {23}, number = {2}, pages = {83--102},
+  doi     = {10.1016/0191-2615(89)90034-9}
+}
+
+% ------------------------------------------------------------------ Diseño de redes
+@article{guihaire2008,
+  author = {Guihaire, Val{\'e}rie and Hao, Jin-Kao},
+  title = {Transit network design and scheduling: A global review},
+  journal = {Transportation Research Part A: Policy and Practice},
+  year = {2008}, volume = {42}, number = {10}, pages = {1251--1273},
+  doi = {10.1016/j.tra.2008.03.011}
+}
+
+@article{farahani2013,
+  author = {Farahani, Reza Zanjirani and Miandoabchi, Elnaz and Szeto, W. Y. and Rashidi, Hannaneh},
+  title = {A review of urban transportation network design problems},
+  journal = {European Journal of Operational Research},
+  year = {2013}, volume = {229}, number = {2}, pages = {281--302},
+  doi = {10.1016/j.ejor.2013.01.001}
+}
+
+% ------------------------------------------------------------------ Criticidad y accesibilidad
+@incollection{shapley1953,
+  author    = {Shapley, Lloyd S.},
+  title     = {A Value for n-Person Games},
+  booktitle = {Contributions to the Theory of Games (AM-28), Volume II},
+  editor    = {Kuhn, Harold W. and Tucker, Albert W.},
+  publisher = {Princeton University Press},
+  year      = {1953},
+  pages     = {307--318},
+  doi       = {10.1515/9781400881970-018}
+}
+
+@article{hansen1959,
+  author  = {Hansen, Walter G.},
+  title   = {How Accessibility Shapes Land Use},
+  journal = {Journal of the American Institute of Planners},
+  year    = {1959}, volume = {25}, number = {2}, pages = {73--76},
+  doi     = {10.1080/01944365908978307}
+}
+
+% ------------------------------------------------------------------ Datos
+@misc{sdm2024,
+  author       = {{Secretaría Distrital de Movilidad}},
+  title        = {Encuesta de Movilidad 2023: {Bogotá} y municipios vecinos},
+  year         = {2024},
+  howpublished = {Base de datos, SIMUR},
+  url          = {https://www.simur.gov.co/encuestas-de-movilidad},
+  note         = {Consultado el 4 de octubre de 2026}
+}
+
+% ------------------------------------------------------------------ Añadidas al redactar los caps. 1 y 2
+@book{newman2010,
+  author    = {Newman, Mark E. J.},
+  title     = {Networks: An Introduction},
+  publisher = {Oxford University Press},
+  address   = {Oxford},
+  year      = {2010}
+}
+
+@article{freeman1977,
+  author  = {Freeman, Linton C.},
+  title   = {A set of measures of centrality based on betweenness},
+  journal = {Sociometry},
+  volume  = {40},
+  number  = {1},
+  pages   = {35--41},
+  year    = {1977}
+}
+
+@article{brandes2001,
+  author  = {Brandes, Ulrik},
+  title   = {A faster algorithm for betweenness centrality},
+  journal = {Journal of Mathematical Sociology},
+  volume  = {25},
+  number  = {2},
+  pages   = {163--177},
+  year    = {2001}
+}
+
+@article{sienkiewicz2005,
+  author  = {Sienkiewicz, Julian and Ho{\l}yst, Janusz A.},
+  title   = {Statistical analysis of 22 public transport networks in Poland},
+  journal = {Physical Review E},
+  year    = {2005},
+  volume  = {72},
+  number  = {4},
+  pages   = {046127},
+  doi     = {10.1103/PhysRevE.72.046127}
+}
+
+@article{kivela2014,
+  author  = {Kivel{\"a}, Mikko and Arenas, Alex and Barthelemy, Marc and Gleeson, James P. and
+             Moreno, Yamir and Porter, Mason A.},
+  title   = {Multilayer networks},
+  journal = {Journal of Complex Networks},
+  volume  = {2},
+  number  = {3},
+  pages   = {203--271},
+  year    = {2014}
+}
+
+@article{molloy1995,
+  author  = {Molloy, Michael and Reed, Bruce},
+  title   = {A critical point for random graphs with a given degree sequence},
+  journal = {Random Structures \& Algorithms},
+  volume  = {6},
+  number  = {2--3},
+  pages   = {161--180},
+  year    = {1995}
+}
+
+@article{cohen2000,
+  author  = {Cohen, Reuven and Erez, Keren and ben-Avraham, Daniel and Havlin, Shlomo},
+  title   = {Resilience of the {Internet} to random breakdowns},
+  journal = {Physical Review Letters},
+  volume  = {85},
+  number  = {21},
+  pages   = {4626--4628},
+  year    = {2000}
+}
+
+@article{albert2000,
+  author  = {Albert, R{\'e}ka and Jeong, Hawoong and Barab{\'a}si, Albert-L{\'a}szl{\'o}},
+  title   = {Error and attack tolerance of complex networks},
+  journal = {Nature},
+  year    = {2000},
+  volume  = {406},
+  number  = {6794},
+  pages   = {378--382},
+  doi     = {10.1038/35019019}
+}
+
+@article{mattsson2015,
+  author  = {Mattsson, Lars-G{\"o}ran and Jenelius, Erik},
+  title   = {Vulnerability and resilience of transport systems -- A discussion of recent research},
+  journal = {Transportation Research Part A: Policy and Practice},
+  year    = {2015},
+  volume  = {81},
+  pages   = {16--34},
+  doi     = {10.1016/j.tra.2015.06.002}
+}
+
+@article{jenelius2006,
+  author  = {Jenelius, Erik and Petersen, Tom and Mattsson, Lars-G{\"o}ran},
+  title   = {Importance and exposure in road network vulnerability analysis},
+  journal = {Transportation Research Part A: Policy and Practice},
+  year    = {2006},
+  volume  = {40},
+  number  = {7},
+  pages   = {537--560},
+  doi     = {10.1016/j.tra.2005.11.003}
+}
+
+@book{ortuzar2011,
+  author = {Ort{\'u}zar, Juan de Dios and Willumsen, Luis G.},
+  title = {Modelling Transport},
+  edition = {4},
+  publisher = {John Wiley \& Sons},
+  year = {2011},
+  doi = {10.1002/9781119993308}
+}
+
+@article{vardi1996,
+  author  = {Vardi, Y.},
+  title   = {Network tomography: Estimating source-destination traffic intensities from link data},
+  journal = {Journal of the American Statistical Association},
+  volume  = {91},
+  number  = {433},
+  pages   = {365--377},
+  year    = {1996}
+}
+
+@article{tebaldi1998,
+  author  = {Tebaldi, Claudia and West, Mike},
+  title   = {Bayesian Inference on Network Traffic Using Link Count Data},
+  journal = {Journal of the American Statistical Association},
+  volume  = {93},
+  number  = {442},
+  pages   = {557--573},
+  year    = {1998},
+  doi     = {10.1080/01621459.1998.10473707}
+}
+
+@article{hazelton2008,
+  author  = {Hazelton, Martin L.},
+  title   = {Statistical inference for time varying origin-destination matrices},
+  journal = {Transportation Research Part B: Methodological},
+  volume  = {42},
+  number  = {6},
+  pages   = {542--552},
+  year    = {2008}
+}
+
+@book{gelman2013,
+  author    = {Gelman, Andrew and Carlin, John B. and Stern, Hal S. and Dunson, David B. and
+               Vehtari, Aki and Rubin, Donald B.},
+  title     = {Bayesian Data Analysis},
+  edition   = {3},
+  publisher = {Chapman and Hall/CRC},
+  address   = {Boca Raton},
+  year      = {2013}
+}
+
+@article{wardrop1952,
+  author  = {Wardrop, John Glen},
+  title   = {Some theoretical aspects of road traffic research},
+  journal = {Proceedings of the Institution of Civil Engineers},
+  volume  = {1},
+  number  = {3},
+  pages   = {325--362},
+  year    = {1952},
+  note    = {VERIFICAR páginas}
+}
+
+@article{decea1993,
+  author  = {de Cea, Joaqu{\'\i}n and Fern{\'a}ndez, Enrique},
+  title   = {Transit Assignment for Congested Public Transport Systems: An Equilibrium Model},
+  journal = {Transportation Science},
+  year    = {1993}, volume = {27}, number = {2}, pages = {133--147},
+  doi     = {10.1287/trsc.27.2.133}
+}
+
+@article{castro2009,
+  author  = {Castro, Javier and G{\'o}mez, Daniel and Tejada, Juan},
+  title   = {Polynomial calculation of the Shapley value based on sampling},
+  journal = {Computers \& Operations Research},
+  year    = {2009},
+  volume  = {36},
+  number  = {5},
+  pages   = {1726--1730},
+  doi     = {10.1016/j.cor.2008.04.004}
+}
+
+@article{wood1993,
+  author  = {Wood, R. Kevin},
+  title   = {Deterministic network interdiction},
+  journal = {Mathematical and Computer Modelling},
+  volume  = {17},
+  number  = {2},
+  pages   = {1--18},
+  year    = {1993}
+}
+
+@article{ceder1986,
+  author = {Ceder, Avishai and Wilson, Nigel H. M.},
+  title = {Bus network design},
+  journal = {Transportation Research Part B: Methodological},
+  year = {1986}, volume = {20}, number = {4}, pages = {331--344},
+  doi = {10.1016/0191-2615(86)90047-0}
+}
+
+@article{geurs2004,
+  author  = {Geurs, Karst T. and van Wee, Bert},
+  title   = {Accessibility evaluation of land-use and transport strategies: review and research directions},
+  journal = {Journal of Transport Geography},
+  year    = {2004}, volume = {12}, number = {2}, pages = {127--140},
+  doi     = {10.1016/j.jtrangeo.2003.10.005}
+}
+
+@book{theil1967,
+  author    = {Theil, Henri},
+  title     = {Economics and Information Theory},
+  publisher = {North-Holland},
+  address   = {Amsterdam},
+  year      = {1967}
+}
+
+@article{lucas2012,
+  author  = {Lucas, Karen},
+  title   = {Transport and social exclusion: Where are we now?},
+  journal = {Transport Policy},
+  year    = {2012}, volume = {20}, pages = {105--113},
+  doi     = {10.1016/j.tranpol.2012.01.013}
+}
+
+% ================================================================================================
+% ESTADO DEL ARTE (fusionado automáticamente desde literatura/estado_del_arte/*.md)
+% ================================================================================================
+
+% ------------------------------------------------------------------ 01_robustez_vulnerabilidad.md
+@article{latora2001,
+  author  = {Latora, Vito and Marchiori, Massimo},
+  title   = {Efficient Behavior of Small-World Networks},
+  journal = {Physical Review Letters},
+  year    = {2001},
+  volume  = {87},
+  number  = {19},
+  pages   = {198701},
+  doi     = {10.1103/PhysRevLett.87.198701}
+}
+
+@article{berche2009,
+  author  = {Berche, B. and von Ferber, C. and Holovatch, T. and Holovatch, Yu.},
+  title   = {Resilience of public transport networks against attacks},
+  journal = {The European Physical Journal B},
+  year    = {2009},
+  volume  = {71},
+  number  = {1},
+  pages   = {125--137},
+  doi     = {10.1140/epjb/e2009-00291-3}
+}
+
+@article{kurant2006,
+  author  = {Kurant, Maciej and Thiran, Patrick},
+  title   = {Layered Complex Networks},
+  journal = {Physical Review Letters},
+  year    = {2006},
+  volume  = {96},
+  number  = {13},
+  pages   = {138701},
+  doi     = {10.1103/PhysRevLett.96.138701}
+}
+
+@article{aleta2017,
+  author  = {Aleta, Alberto and Meloni, Sandro and Moreno, Yamir},
+  title   = {A Multilayer perspective for the analysis of urban transportation systems},
+  journal = {Scientific Reports},
+  year    = {2017},
+  volume  = {7},
+  number  = {1},
+  pages   = {44359},
+  doi     = {10.1038/srep44359}
+}
+
+@article{rodrigueznunez2014,
+  author  = {Rodr{\'i}guez-N{\'u}{\~n}ez, Eduardo and Garc{\'i}a-Palomares, Juan Carlos},
+  title   = {Measuring the vulnerability of public transport networks},
+  journal = {Journal of Transport Geography},
+  year    = {2014},
+  volume  = {35},
+  pages   = {50--63},
+  doi     = {10.1016/j.jtrangeo.2014.01.008}
+}
+
+@article{cats2015,
+  author  = {Cats, Oded and Jenelius, Erik},
+  title   = {Planning for the unexpected: The value of reserve capacity for public transport network robustness},
+  journal = {Transportation Research Part A: Policy and Practice},
+  year    = {2015},
+  volume  = {81},
+  pages   = {47--61},
+  doi     = {10.1016/j.tra.2015.02.013}
+}
+
+@article{jenelius2015,
+  author  = {Jenelius, Erik and Cats, Oded},
+  title   = {The value of new public transport links for network robustness and redundancy},
+  journal = {Transportmetrica A: Transport Science},
+  year    = {2015},
+  volume  = {11},
+  number  = {9},
+  pages   = {819--835},
+  doi     = {10.1080/23249935.2015.1087232}
+}
+
+@article{cats2016,
+  author  = {Cats, Oded},
+  title   = {The robustness value of public transport development plans},
+  journal = {Journal of Transport Geography},
+  year    = {2016},
+  volume  = {51},
+  pages   = {236--246},
+  doi     = {10.1016/j.jtrangeo.2016.01.011}
+}
+
+@article{cats2016exposure,
+  author  = {Cats, Oded and Yap, Menno and van Oort, Niels},
+  title   = {Exposing the role of exposure: Public transport network risk analysis},
+  journal = {Transportation Research Part A: Policy and Practice},
+  year    = {2016},
+  volume  = {88},
+  pages   = {1--14},
+  doi     = {10.1016/j.tra.2016.03.015}
+}
+
+@article{cats2022,
+  author  = {Cats, Oded and Shelat, Sanmay},
+  title   = {Who is the Weakest Link? A Network Vulnerability Analysis Using a Congested Transport Assignment},
+  journal = {Findings},
+  year    = {2022},
+  doi     = {10.32866/001c.37221}
+}
+
+@article{kepaptsoglou2009,
+  author  = {Kepaptsoglou, Konstantinos and Karlaftis, Matthew G.},
+  title   = {The bus bridging problem in metro operations: conceptual framework, models and algorithms},
+  journal = {Public Transport},
+  year    = {2009},
+  volume  = {1},
+  number  = {4},
+  pages   = {275--297},
+  doi     = {10.1007/s12469-010-0017-6}
+}
+
+@article{wen2025,
+  author  = {Wen, Xin and Si, Bingfeng and Wei, Yun and Cui, Hongmeng},
+  title   = {Resilience assessment of urban rail transit systems: a literature review},
+  journal = {Public Transport},
+  year    = {2025},
+  volume  = {17},
+  number  = {3},
+  pages   = {657--681},
+  doi     = {10.1007/s12469-024-00385-4}
+}
+
+@article{sun2016,
+  author  = {Sun, Daniel (Jian) and Guan, Shituo},
+  title   = {Measuring vulnerability of urban metro network from line operation perspective},
+  journal = {Transportation Research Part A: Policy and Practice},
+  year    = {2016},
+  volume  = {94},
+  pages   = {348--359},
+  doi     = {10.1016/j.tra.2016.09.024}
+}
+
+@article{church2004,
+  author  = {Church, Richard L. and Scaparra, Maria P. and Middleton, Richard S.},
+  title   = {Identifying Critical Infrastructure: The Median and Covering Facility Interdiction Problems},
+  journal = {Annals of the Association of American Geographers},
+  year    = {2004},
+  volume  = {94},
+  number  = {3},
+  pages   = {491--502},
+  doi     = {10.1111/j.1467-8306.2004.00410.x}
+}
+
+@article{smith2020,
+  author  = {Smith, J. Cole and Song, Yongjia},
+  title   = {A survey of network interdiction models and algorithms},
+  journal = {European Journal of Operational Research},
+  year    = {2020},
+  volume  = {283},
+  number  = {3},
+  pages   = {797--811},
+  doi     = {10.1016/j.ejor.2019.06.024}
+}
+
+@article{bell2008,
+  author  = {Bell, M. G. H. and Kanturska, U. and Schm{\"o}cker, J.-D. and Fonzone, A.},
+  title   = {Attacker--defender models and road network vulnerability},
+  journal = {Philosophical Transactions of the Royal Society A: Mathematical, Physical and Engineering Sciences},
+  year    = {2008},
+  volume  = {366},
+  number  = {1872},
+  pages   = {1893--1906},
+  doi     = {10.1098/rsta.2008.0019}
+}
+
+@article{grabisch1999,
+  author  = {Grabisch, Michel and Roubens, Marc},
+  title   = {An axiomatic approach to the concept of interaction among players in cooperative games},
+  journal = {International Journal of Game Theory},
+  year    = {1999},
+  volume  = {28},
+  number  = {4},
+  pages   = {547--565},
+  doi     = {10.1007/s001820050125}
+}
+
+@article{bell2000,
+  author  = {Bell, Michael G. H.},
+  title   = {A game theory approach to measuring the performance reliability of transport networks},
+  journal = {Transportation Research Part B: Methodological},
+  year    = {2000},
+  volume  = {34},
+  number  = {6},
+  pages   = {533--545},
+  doi     = {10.1016/S0191-2615(99)00042-9}
+}
+
+@article{gnecco2021,
+  author  = {Gnecco, Giorgio and Hadas, Yuval and Sanguineti, Marcello},
+  title   = {Public transport transfers assessment via transferable utility games and Shapley value approximation},
+  journal = {Transportmetrica A: Transport Science},
+  year    = {2021},
+  volume  = {17},
+  number  = {4},
+  pages   = {540--565},
+  doi     = {10.1080/23249935.2020.1799112}
+}
+
+@article{mansoor2026,
+  author  = {Mansoor, Umer and Chen, Anthony},
+  title   = {Safety-Based Vulnerability Assessment for Identifying Critical Road Links: A Cooperative Game Theory Approach},
+  journal = {IEEE Transactions on Intelligent Transportation Systems},
+  year    = {2026},
+  volume  = {27},
+  number  = {7},
+  pages   = {8710--8723},
+  doi     = {10.1109/TITS.2026.3661624}
+}
+
+@article{barthelemy2011,
+  author  = {Barth{\'e}lemy, Marc},
+  title   = {Spatial networks},
+  journal = {Physics Reports},
+  year    = {2011},
+  volume  = {499},
+  number  = {1--3},
+  pages   = {1--101},
+  doi     = {10.1016/j.physrep.2010.11.002}
+}
+
+@article{expert2011,
+  author  = {Expert, Paul and Evans, Tim S. and Blondel, Vincent D. and Lambiotte, Renaud},
+  title   = {Uncovering space-independent communities in spatial networks},
+  journal = {Proceedings of the National Academy of Sciences},
+  year    = {2011},
+  volume  = {108},
+  number  = {19},
+  pages   = {7663--7668},
+  doi     = {10.1073/pnas.1018962108}
+}
+
+@article{wiedermann2016,
+  author  = {Wiedermann, Marc and Donges, Jonathan F. and Kurths, J{\"u}rgen and Donner, Reik V.},
+  title   = {Spatial network surrogates for disentangling complex system structure from spatial embedding of nodes},
+  journal = {Physical Review E},
+  year    = {2016},
+  volume  = {93},
+  number  = {4},
+  pages   = {042308},
+  doi     = {10.1103/PhysRevE.93.042308}
+}
+
+@article{sarzynska2016,
+  author  = {Sarzynska, Marta and Leicht, Elizabeth A. and Chowell, Gerardo and Porter, Mason A.},
+  title   = {Null models for community detection in spatially embedded, temporal networks},
+  journal = {Journal of Complex Networks},
+  year    = {2016},
+  volume  = {4},
+  number  = {3},
+  pages   = {363--406},
+  doi     = {10.1093/comnet/cnv027}
+}
+
+@article{cicchini2024,
+  author  = {Cicchini, Tom{\'a}s and Caridi, In{\'e}s and Ermann, Leonardo},
+  title   = {Robustness of the public transport network against attacks on its routes},
+  journal = {Chaos, Solitons \& Fractals},
+  year    = {2024},
+  volume  = {184},
+  pages   = {115019},
+  doi     = {10.1016/j.chaos.2024.115019}
+}
+
+@article{cicchini2026,
+  author  = {Cicchini, Tom{\'a}s and Langle-Chimal, Ollin D. and Gonz{\'a}lez, Marta C. and Caridi, Ines and Ermann, Leonardo},
+  title   = {Structural and functional robustness in public transportation networks of Latin American cities},
+  journal = {Discover Cities},
+  year    = {2026},
+  volume  = {3},
+  number  = {1},
+  pages   = {139},
+  doi     = {10.1007/s44327-026-00321-0}
+}
+
+@article{garciaarteaga2023,
+  author  = {Garcia-Arteaga, Juan D. and Lotero, Laura},
+  title   = {A network-based analysis to assess {COVID}-19 disruptions in the Bogot{\'a} {BRT} system},
+  journal = {Environment and Planning B: Urban Analytics and City Science},
+  year    = {2023},
+  volume  = {50},
+  number  = {4},
+  pages   = {983--999},
+  doi     = {10.1177/23998083221150646}
+}
+
+@article{lotero2014,
+  author  = {Lotero V{\'e}lez, Laura and Hurtado Heredia, Rafael Germ{\'a}n},
+  title   = {Vulnerabilidad de redes complejas y aplicaciones al transporte urbano: una revisi{\'o}n de la literatura},
+  journal = {Revista EIA},
+  year    = {2014},
+  volume  = {11},
+  number  = {21},
+  pages   = {67--78},
+  url     = {https://revistas.eia.edu.co/index.php/reveia/article/view/618}
+}
+
+@article{dedomenico2014,
+  author  = {De Domenico, Manlio and Sol{\'e}-Ribalta, Albert and G{\'o}mez, Sergio and Arenas, Alex},
+  title   = {Navigability of interconnected networks under random failures},
+  journal = {Proceedings of the National Academy of Sciences},
+  year    = {2014},
+  volume  = {111},
+  number  = {23},
+  pages   = {8351--8356},
+  doi     = {10.1073/pnas.1318469111}
+}
+
+@article{wang2017,
+  author  = {Wang, Xiangrong and Ko{\c{c}}, Yakup and Derrible, Sybil and Ahmad, Sk Nasir and Pino, Willem J. A. and Kooij, Robert E.},
+  title   = {Multi-criteria robustness analysis of metro networks},
+  journal = {Physica A: Statistical Mechanics and its Applications},
+  year    = {2017},
+  volume  = {474},
+  pages   = {19--31},
+  doi     = {10.1016/j.physa.2017.01.072}
+}
+
+@article{cats2014,
+  author  = {Cats, Oded and Jenelius, Erik},
+  title   = {Dynamic Vulnerability Analysis of Public Transport Networks: Mitigation Effects of Real-Time Information},
+  journal = {Networks and Spatial Economics},
+  year    = {2014},
+  volume  = {14},
+  number  = {3-4},
+  pages   = {435--463},
+  doi     = {10.1007/s11067-014-9237-7}
+}
+
+@article{malandri2018,
+  author  = {Malandri, Caterina and Fonzone, Achille and Cats, Oded},
+  title   = {Recovery time and propagation effects of passenger transport disruptions},
+  journal = {Physica A: Statistical Mechanics and its Applications},
+  year    = {2018},
+  volume  = {505},
+  pages   = {7--17},
+  doi     = {10.1016/j.physa.2018.03.028}
+}
+
+@article{zhou2019,
+  author  = {Zhou, Yaoming and Wang, Junwei and Yang, Hai},
+  title   = {Resilience of Transportation Systems: Concepts and Comprehensive Review},
+  journal = {IEEE Transactions on Intelligent Transportation Systems},
+  year    = {2019},
+  volume  = {20},
+  number  = {12},
+  pages   = {4262--4276},
+  doi     = {10.1109/TITS.2018.2883766}
+}
+
+@article{sun2020,
+  author  = {Sun, Wenjuan and Bocchini, Paolo and Davison, Brian D.},
+  title   = {Resilience metrics and measurement methods for transportation infrastructure: the state of the art},
+  journal = {Sustainable and Resilient Infrastructure},
+  year    = {2020},
+  volume  = {5},
+  number  = {3},
+  pages   = {168--199},
+  doi     = {10.1080/23789689.2018.1448663}
+}
+
+@article{besinovic2020,
+  author  = {Be{\v{s}}inovi{\'c}, Nikola},
+  title   = {Resilience in railway transport systems: a literature review and research agenda},
+  journal = {Transport Reviews},
+  year    = {2020},
+  volume  = {40},
+  number  = {4},
+  pages   = {457--478},
+  doi     = {10.1080/01441647.2020.1728419}
+}
+
+@article{yang2015,
+  author  = {Yang, Yuhao and Liu, Yongxue and Zhou, Minxi and Li, Feixue and Sun, Chao},
+  title   = {Robustness assessment of urban rail transit based on complex network theory: A case study of the Beijing Subway},
+  journal = {Safety Science},
+  year    = {2015},
+  volume  = {79},
+  pages   = {149--162},
+  doi     = {10.1016/j.ssci.2015.06.006}
+}
+
+@article{murray2007,
+  author  = {Murray, Alan T. and Matisziw, Timothy C. and Grubesic, Tony H.},
+  title   = {Critical network infrastructure analysis: interdiction and system flow},
+  journal = {Journal of Geographical Systems},
+  year    = {2007},
+  volume  = {9},
+  number  = {2},
+  pages   = {103--117},
+  doi     = {10.1007/s10109-006-0039-4}
+}
+
+@article{matisziw2009,
+  author  = {Matisziw, Timothy C. and Murray, Alan T.},
+  title   = {Modeling s--t path availability to support disaster vulnerability assessment of network infrastructure},
+  journal = {Computers \& Operations Research},
+  year    = {2009},
+  volume  = {36},
+  number  = {1},
+  pages   = {16--26},
+  doi     = {10.1016/j.cor.2007.09.004}
+}
+
+@article{michalak2013,
+  author  = {Michalak, T. P. and Aadithya, K. V. and Szczepa{\'n}ski, P. L. and Ravindran, B. and Jennings, N. R.},
+  title   = {Efficient Computation of the Shapley Value for Game-Theoretic Network Centrality},
+  journal = {Journal of Artificial Intelligence Research},
+  year    = {2013},
+  volume  = {46},
+  pages   = {607--650},
+  doi     = {10.1613/jair.3806}
+}
+
+@misc{sousa2018,
+  author        = {Sousa, Sandro Ferreira and Rodrigues Neto, Camilo and Ferreira, Fernando Fagundes},
+  title         = {Structure and robustness of Sao Paulo public transport network},
+  year          = {2018},
+  eprint        = {1808.08117},
+  archivePrefix = {arXiv},
+  primaryClass  = {physics.soc-ph},
+  doi           = {10.48550/arXiv.1808.08117}
+}
+
+
+% ------------------------------------------------------------------ 02_estimacion_od.md
+@article{Barry2002,
+  author  = {Barry, James J. and Newhouser, Robert and Rahbee, Adam and Sayeda, Shermeen},
+  title   = {Origin and Destination Estimation in {New York City} with Automated Fare System Data},
+  journal = {Transportation Research Record},
+  volume  = {1817},
+  number  = {1},
+  pages   = {183--187},
+  year    = {2002},
+  doi     = {10.3141/1817-24}
+}
+
+@article{Trepanier2007,
+  author  = {Tr{\'e}panier, Martin and Tranchant, Nicolas and Chapleau, Robert},
+  title   = {Individual Trip Destination Estimation in a Transit Smart Card Automated Fare Collection System},
+  journal = {Journal of Intelligent Transportation Systems},
+  volume  = {11},
+  number  = {1},
+  pages   = {1--14},
+  year    = {2007},
+  doi     = {10.1080/15472450601122256}
+}
+
+@article{Zhao2007,
+  author  = {Zhao, Jinhua and Rahbee, Adam and Wilson, Nigel H. M.},
+  title   = {Estimating a Rail Passenger Trip Origin-Destination Matrix Using Automatic Data Collection Systems},
+  journal = {Computer-Aided Civil and Infrastructure Engineering},
+  volume  = {22},
+  number  = {5},
+  pages   = {376--387},
+  year    = {2007},
+  doi     = {10.1111/j.1467-8667.2007.00494.x}
+}
+
+@article{Munizaga2012,
+  author  = {Munizaga, Marcela A. and Palma, Carolina},
+  title   = {Estimation of a disaggregate multimodal public transport Origin--Destination matrix from passive smartcard data from {Santiago, Chile}},
+  journal = {Transportation Research Part C: Emerging Technologies},
+  volume  = {24},
+  pages   = {9--18},
+  year    = {2012},
+  doi     = {10.1016/j.trc.2012.01.007}
+}
+
+@article{Pelletier2011,
+  author  = {Pelletier, Marie-Pier and Tr{\'e}panier, Martin and Morency, Catherine},
+  title   = {Smart card data use in public transit: A literature review},
+  journal = {Transportation Research Part C: Emerging Technologies},
+  volume  = {19},
+  number  = {4},
+  pages   = {557--568},
+  year    = {2011},
+  doi     = {10.1016/j.trc.2010.12.003}
+}
+
+@article{Hussain2021,
+  author  = {Hussain, Etikaf and Bhaskar, Ashish and Chung, Edward},
+  title   = {Transit {OD} matrix estimation using smartcard data: Recent developments and future research challenges},
+  journal = {Transportation Research Part C: Emerging Technologies},
+  volume  = {125},
+  pages   = {103044},
+  year    = {2021},
+  doi     = {10.1016/j.trc.2021.103044}
+}
+
+@article{Deming1940,
+  author  = {Deming, W. Edwards and Stephan, Frederick F.},
+  title   = {On a Least Squares Adjustment of a Sampled Frequency Table When the Expected Marginal Totals are Known},
+  journal = {The Annals of Mathematical Statistics},
+  volume  = {11},
+  number  = {4},
+  pages   = {427--444},
+  year    = {1940},
+  doi     = {10.1214/aoms/1177731829}
+}
+
+@article{VanZuylen1980,
+  author  = {Van Zuylen, Henk J. and Willumsen, Luis G.},
+  title   = {The most likely trip matrix estimated from traffic counts},
+  journal = {Transportation Research Part B: Methodological},
+  volume  = {14},
+  number  = {3},
+  pages   = {281--293},
+  year    = {1980},
+  doi     = {10.1016/0191-2615(80)90008-9}
+}
+
+@article{Cascetta1984,
+  author  = {Cascetta, Ennio},
+  title   = {Estimation of trip matrices from traffic counts and survey data: A generalized least squares estimator},
+  journal = {Transportation Research Part B: Methodological},
+  volume  = {18},
+  number  = {4-5},
+  pages   = {289--299},
+  year    = {1984},
+  doi     = {10.1016/0191-2615(84)90012-2}
+}
+
+@article{Spiess1987,
+  author  = {Spiess, Heinz},
+  title   = {A maximum likelihood model for estimating origin-destination matrices},
+  journal = {Transportation Research Part B: Methodological},
+  volume  = {21},
+  number  = {5},
+  pages   = {395--412},
+  year    = {1987},
+  doi     = {10.1016/0191-2615(87)90037-3}
+}
+
+@article{Flowerdew1982,
+  author  = {Flowerdew, Robin and Aitkin, Murray},
+  title   = {A Method of Fitting the Gravity Model Based on the {Poisson} Distribution},
+  journal = {Journal of Regional Science},
+  volume  = {22},
+  number  = {2},
+  pages   = {191--202},
+  year    = {1982},
+  doi     = {10.1111/j.1467-9787.1982.tb00744.x}
+}
+
+@article{AitAli2022,
+  author  = {Ait-Ali, Abderrahman and Eliasson, Jonas},
+  title   = {The value of additional data for public transport origin--destination matrix estimation},
+  journal = {Public Transport},
+  volume  = {14},
+  number  = {2},
+  pages   = {419--439},
+  year    = {2022},
+  doi     = {10.1007/s12469-021-00282-0}
+}
+
+@article{Maher1983,
+  author  = {Maher, M. J.},
+  title   = {Inferences on trip matrices from observations on link volumes: A {Bayesian} statistical approach},
+  journal = {Transportation Research Part B: Methodological},
+  volume  = {17},
+  number  = {6},
+  pages   = {435--447},
+  year    = {1983},
+  doi     = {10.1016/0191-2615(83)90030-9}
+}
+
+@article{Hazelton2001,
+  author  = {Hazelton, Martin L.},
+  title   = {Inference for origin--destination matrices: estimation, prediction and reconstruction},
+  journal = {Transportation Research Part B: Methodological},
+  volume  = {35},
+  number  = {7},
+  pages   = {667--676},
+  year    = {2001},
+  doi     = {10.1016/S0191-2615(00)00009-6}
+}
+
+@article{Hazelton2015,
+  author  = {Hazelton, Martin L.},
+  title   = {Network tomography for integer-valued traffic},
+  journal = {The Annals of Applied Statistics},
+  volume  = {9},
+  number  = {1},
+  pages   = {474--506},
+  year    = {2015},
+  doi     = {10.1214/15-AOAS805}
+}
+
+@article{Li2009,
+  author  = {Li, Baibing},
+  title   = {Markov models for {Bayesian} analysis about transit route origin--destination matrices},
+  journal = {Transportation Research Part B: Methodological},
+  volume  = {43},
+  number  = {3},
+  pages   = {301--310},
+  year    = {2009},
+  doi     = {10.1016/j.trb.2008.07.001}
+}
+
+@article{Perrakis2015,
+  author  = {Perrakis, Konstantinos and Karlis, Dimitris and Cools, Mario and Janssens, Davy},
+  title   = {Bayesian Inference for Transportation Origin--Destination Matrices: the {Poisson}--Inverse {Gaussian} and Other {Poisson} Mixtures},
+  journal = {Journal of the Royal Statistical Society Series A: Statistics in Society},
+  volume  = {178},
+  number  = {1},
+  pages   = {271--296},
+  year    = {2015},
+  doi     = {10.1111/rssa.12057}
+}
+
+@article{Carvalho2014,
+  author  = {Carvalho, Luis},
+  title   = {A {Bayesian} Statistical Approach for Inference on Static Origin--Destination Matrices in Transportation Studies},
+  journal = {Technometrics},
+  volume  = {56},
+  number  = {2},
+  pages   = {225--237},
+  year    = {2014},
+  doi     = {10.1080/00401706.2013.826144}
+}
+
+@article{PitombeiraNeto2020,
+  author  = {Pitombeira-Neto, Anselmo Ramalho and Loureiro, Carlos Felipe Grangeiro and Carvalho, Luis Eduardo},
+  title   = {A Dynamic Hierarchical {Bayesian} Model for the Estimation of day-to-day Origin-destination Flows in Transportation Networks},
+  journal = {Networks and Spatial Economics},
+  volume  = {20},
+  number  = {2},
+  pages   = {499--527},
+  year    = {2020},
+  doi     = {10.1007/s11067-019-09490-5}
+}
+
+@article{Blume2022,
+  author  = {Blume, Steffen O. P. and Corman, Francesco and Sansavini, Giovanni},
+  title   = {Bayesian origin-destination estimation in networked transit systems using nodal in- and outflow counts},
+  journal = {Transportation Research Part B: Methodological},
+  volume  = {161},
+  pages   = {60--94},
+  year    = {2022},
+  doi     = {10.1016/j.trb.2022.04.006}
+}
+
+@article{Chen2025,
+  author  = {Chen, Xiaoxu and Cheng, Zhanhong and Sun, Lijun},
+  title   = {Bayesian inference of time-varying origin--destination matrices from boarding and alighting counts for transit services},
+  journal = {Transportation Research Part B: Methodological},
+  volume  = {199},
+  pages   = {103278},
+  year    = {2025},
+  doi     = {10.1016/j.trb.2025.103278}
+}
+
+@article{Parry2012,
+  author  = {Parry, Katharina and Hazelton, Martin L.},
+  title   = {Estimation of origin--destination matrices from link counts and sporadic routing data},
+  journal = {Transportation Research Part B: Methodological},
+  volume  = {46},
+  number  = {1},
+  pages   = {175--188},
+  year    = {2012},
+  doi     = {10.1016/j.trb.2011.09.009}
+}
+
+@article{Ji2015,
+  author  = {Ji, Yuxiong and Mishalani, Rabi G. and McCord, Mark R.},
+  title   = {Transit passenger origin--destination flow estimation: Efficiently combining onboard survey and large automatic passenger count datasets},
+  journal = {Transportation Research Part C: Emerging Technologies},
+  volume  = {58},
+  pages   = {178--192},
+  year    = {2015},
+  doi     = {10.1016/j.trc.2015.04.021}
+}
+
+@article{Munizaga2020,
+  author  = {Munizaga, Marcela A. and Gschwender, Antonio and Gallegos, Nestor},
+  title   = {Fare evasion correction for smartcard-based origin-destination matrices},
+  journal = {Transportation Research Part A: Policy and Practice},
+  volume  = {141},
+  pages   = {307--322},
+  year    = {2020},
+  doi     = {10.1016/j.tra.2020.09.008}
+}
+
+@article{Farzin2008,
+  author  = {Farzin, Janine M.},
+  title   = {Constructing an Automated Bus Origin--Destination Matrix Using Farecard and Global Positioning System Data in {S}{\~a}o {Paulo, Brazil}},
+  journal = {Transportation Research Record},
+  volume  = {2072},
+  number  = {1},
+  pages   = {30--37},
+  year    = {2008},
+  doi     = {10.3141/2072-04}
+}
+
+@article{Tamblay2016,
+  author  = {Tamblay, Sebasti{\'a}n and Galilea, Patricia and Iglesias, Paula and Raveau, Sebasti{\'a}n and Mu{\~n}oz, Juan Carlos},
+  title   = {A zonal inference model based on observed smart-card transactions for {Santiago de Chile}},
+  journal = {Transportation Research Part A: Policy and Practice},
+  volume  = {84},
+  pages   = {44--54},
+  year    = {2016},
+  doi     = {10.1016/j.tra.2015.10.007}
+}
+
+@article{Jimenez2016,
+  author  = {Jim{\'e}nez Narv{\'a}ez, Marvin Luis and Soto Mej{\'i}a, Jos{\'e} A.},
+  title   = {Utilizaci{\'o}n de tarjetas inteligentes para estimar matrices origen-destino. Aplicaci{\'o}n al sistema Megab{\'u}s, Pereira},
+  journal = {Ciencia e Ingenier{\'i}a Neogranadina},
+  volume  = {26},
+  number  = {2},
+  pages   = {73--93},
+  year    = {2016},
+  doi     = {10.18359/rcin.1661}
+}
+
+@article{Grosso2019,
+  author  = {Grosso Bernal, Liseth Daniela and Quiroga, Camilo and Quiroga G{\'o}mez, Laura Katherine},
+  title   = {{DFSS} para la estimaci{\'o}n eficiente de la matriz origen-destino del sistema {BRT} de {Bogot{\'a}}},
+  journal = {Revista Latino-Americana de Inova{\c{c}}{\~a}o e Engenharia de Produ{\c{c}}{\~a}o},
+  volume  = {7},
+  number  = {12},
+  year    = {2019},
+  doi     = {10.5380/relainep.v7i12.70711}
+}
+
+@misc{Villalobos2021,
+  author        = {Villalobos, Gabriel and Garcia-Arteaga, Juan D. and Arg{\"u}elles, Arturo},
+  title         = {Passenger Network Ridership Model Through a {BRT} System, the case of {TransMilenio} in {Bogot{\'a}}},
+  year          = {2021},
+  eprint        = {2112.04009},
+  archivePrefix = {arXiv},
+  primaryClass  = {nlin.CG},
+  doi           = {10.48550/arXiv.2112.04009},
+  note          = {Preprint, v2 2024}
+}
+
+@article{Munizaga2014,
+  author  = {Munizaga, Marcela and Devillaine, Flavio and Navarrete, Claudio and Silva, Diego},
+  title   = {Validating travel behavior estimated from smartcard data},
+  journal = {Transportation Research Part C: Emerging Technologies},
+  volume  = {44},
+  pages   = {70--79},
+  year    = {2014},
+  doi     = {10.1016/j.trc.2014.03.008}
+}
+
+@article{Alsger2016,
+  author  = {Alsger, Azalden and Assemi, Behrang and Mesbah, Mahmoud and Ferreira, Luis},
+  title   = {Validating and improving public transport origin--destination estimation algorithm using smart card fare data},
+  journal = {Transportation Research Part C: Emerging Technologies},
+  volume  = {68},
+  pages   = {490--506},
+  year    = {2016},
+  doi     = {10.1016/j.trc.2016.05.004}
+}
+
+@article{Egu2020,
+  author  = {Egu, Oscar and Bonnel, Patrick},
+  title   = {How comparable are origin-destination matrices estimated from automatic fare collection, origin-destination surveys and household travel survey? {An} empirical investigation in {Lyon}},
+  journal = {Transportation Research Part A: Policy and Practice},
+  volume  = {138},
+  pages   = {267--282},
+  year    = {2020},
+  doi     = {10.1016/j.tra.2020.05.021}
+}
+
+
+% ------------------------------------------------------------------ 03_transmilenio_bogota.md
+@mastersthesis{alayonMartinez2025,
+  author  = {Alay{\'o}n Mart{\'i}nez, Juan Felipe},
+  title   = {An{\'a}lisis de datos de acceso al Sistema Integrado de Transporte Urbano de {Bogot{\'a}}},
+  school  = {Universidad Nacional de Colombia, Departamento de F{\'i}sica},
+  address = {Bogot{\'a}},
+  year    = {2025},
+  type    = {Tesis de Maestr{\'i}a en Ciencias -- F{\'i}sica},
+  note    = {Director: Alejandro P{\'e}rez Riascos},
+  url     = {https://repositorio.unal.edu.co/handle/unal/89183}
+}
+
+@article{guzman2018c,
+  author  = {Guzman, Luis A. and Moncada, Carlos A. and G{\'o}mez, Santiago},
+  title   = {Fare discrimination and daily demand distribution in the {BRT} system in {Bogot{\'a}}},
+  journal = {Public Transport},
+  year    = {2018},
+  volume  = {10},
+  number  = {2},
+  pages   = {191--216},
+  doi     = {10.1007/s12469-018-0181-7}
+}
+
+@article{velasquez2009,
+  author  = {Vel{\'a}squez, Juan Miguel},
+  title   = {An{\'a}lisis de factores que inciden en la demanda del sistema {TransMilenio} en {Bogot{\'a}}, {Colombia}},
+  journal = {Revista de Ingenier{\'i}a},
+  year    = {2009},
+  number  = {30},
+  pages   = {56--64},
+  doi     = {10.16924/revinge.30.7}
+}
+
+@article{vergelTovar2023,
+  author  = {Vergel-Tovar, C. Erik and Goldwyn, Eric and Leape, Jonathan},
+  title   = {Digital traces: Mapping {Bogot{\'a}}'s unmapped transit network using smartphones and networked databases},
+  journal = {Environment and Planning B: Urban Analytics and City Science},
+  year    = {2023},
+  volume  = {50},
+  number  = {2},
+  pages   = {469--486},
+  doi     = {10.1177/23998083221117831}
+}
+
+@inproceedings{morenoTrivino2021,
+  author    = {Moreno Trivi{\~n}o, John and Castro Garc{\'i}a, William},
+  title     = {General guidelines for the design of {BRT} routes in the Public Transport Integrated System of {Bogot{\'a}}},
+  booktitle = {R-Evolucionando el transporte. XIV Congreso de Ingenier{\'i}a del Transporte (CIT 2021)},
+  publisher = {Universidad de Burgos},
+  year      = {2021},
+  pages     = {3445--3464},
+  isbn      = {978-84-18465-12-3},
+  doi       = {10.36443/10259/7052},
+  url       = {http://hdl.handle.net/10259/7052}
+}
+
+@article{pena2016,
+  author  = {Pe{\~n}a, Francisco J. and Jim{\'e}nez Mart{\'i}n, Antonio and Mateos, Alfonso},
+  title   = {Optimising {TransMilenio} {BRT} system operation: a mathematical model},
+  journal = {International Journal of Operational Research},
+  year    = {2016},
+  volume  = {25},
+  number  = {4},
+  pages   = {416--436},
+  doi     = {10.1504/IJOR.2016.075289}
+}
+
+@article{hidalgo2013b,
+  author  = {Hidalgo, Dario and Lleras, Germ{\'a}n and Hern{\'a}ndez, Enrique},
+  title   = {Methodology for calculating passenger capacity in bus rapid transit systems: Application to the {TransMilenio} system in {Bogot{\'a}}, {Colombia}},
+  journal = {Research in Transportation Economics},
+  year    = {2013},
+  volume  = {39},
+  number  = {1},
+  pages   = {139--142},
+  doi     = {10.1016/j.retrec.2012.06.006}
+}
+
+@article{rojasGaleano2014,
+  author  = {Rojas-Galeano, Sergio A. and Rodr{\'i}guez Garz{\'o}n, Camilo Alfonso},
+  title   = {A discrete Model of {TransMilenio} Station Occupation: Representation and algorithms},
+  journal = {Revista de Ingenier{\'i}a},
+  year    = {2014},
+  number  = {40},
+  pages   = {27--32},
+  doi     = {10.16924/revinge.40.4}
+}
+
+@inproceedings{rojasGaleano2015,
+  author    = {Rojas-Galeano, Sergio A.},
+  title     = {Some thoughts on adaptive stop tables for {TransMilenio} services},
+  booktitle = {2015 Workshop on Engineering Applications -- International Congress on Engineering (WEA)},
+  publisher = {IEEE},
+  year      = {2015},
+  pages     = {1--4},
+  doi       = {10.1109/wea.2015.7370153}
+}
+
+@inproceedings{campos2015,
+  author    = {Campos, Miguel R. and {\'A}lvarez, Juan P. and Amaya, Ciro A.},
+  title     = {Discrete Event Simulation in a {BRT} System -- {Transmilenio} Case},
+  booktitle = {Proceedings of the 5th International Conference on Simulation and Modeling Methodologies, Technologies and Applications (SIMULTECH)},
+  publisher = {SciTePress},
+  year      = {2015},
+  pages     = {476--481},
+  doi       = {10.5220/0005515004760481}
+}
+
+@mastersthesis{camposMurcia2016,
+  author  = {Campos Murcia, Miguel Roberto},
+  title   = {Strategies for modelling {BRT} massive transportation systems -- {Transmilenio} case},
+  school  = {Universidad de los Andes},
+  year    = {2016},
+  type    = {Tesis de Maestr{\'i}a en Ingenier{\'i}a Industrial},
+  url     = {http://hdl.handle.net/1992/13486}
+}
+
+@article{echeverry2005,
+  author  = {Echeverry, Juan Carlos and Ib{\'a}{\~n}ez, Ana Mar{\'i}a and Moya, Andr{\'e}s and Hill{\'o}n, Luis Carlos},
+  title   = {The Economics of {TransMilenio}, a Mass Transit System for {Bogota}},
+  journal = {Econom{\'i}a},
+  year    = {2005},
+  volume  = {5},
+  number  = {2},
+  pages   = {151--196},
+  doi     = {10.1353/eco.2005.0014}
+}
+
+@article{hidalgo2013a,
+  author  = {Hidalgo, Dar{\'i}o and Pereira, Liliana and Estupi{\~n}{\'a}n, Nicol{\'a}s and Jim{\'e}nez, Pedro Luis},
+  title   = {{TransMilenio} {BRT} system in {Bogota}, high performance and positive impact -- Main results of an ex-post evaluation},
+  journal = {Research in Transportation Economics},
+  year    = {2013},
+  volume  = {39},
+  number  = {1},
+  pages   = {133--138},
+  doi     = {10.1016/j.retrec.2012.06.005}
+}
+
+@article{gilbert2008,
+  author  = {Gilbert, Alan},
+  title   = {Bus Rapid Transit: Is {Transmilenio} a Miracle Cure?},
+  journal = {Transport Reviews},
+  year    = {2008},
+  volume  = {28},
+  number  = {4},
+  pages   = {439--467},
+  doi     = {10.1080/01441640701785733}
+}
+
+@article{tsivanidis2026,
+  author  = {Tsivanidis, Nick},
+  title   = {Evaluating the Impact of Urban Transit Infrastructure: Evidence from {Bogot{\'a}}'s {TransMilenio}},
+  journal = {American Economic Review},
+  year    = {2026},
+  volume  = {116},
+  number  = {2},
+  pages   = {418--463},
+  doi     = {10.1257/aer.20190874}
+}
+
+@article{rodriguez2009,
+  author  = {Rodr{\'i}guez, Daniel A. and Mojica, Carlos H.},
+  title   = {Capitalization of {BRT} network expansions effects into prices of non-expansion areas},
+  journal = {Transportation Research Part A: Policy and Practice},
+  year    = {2009},
+  volume  = {43},
+  number  = {5},
+  pages   = {560--571},
+  doi     = {10.1016/j.tra.2009.02.003}
+}
+
+@article{munozRaskin2010,
+  author  = {Munoz-Raskin, Ramon},
+  title   = {Walking accessibility to bus rapid transit: Does it affect property values? The case of {Bogot{\'a}}, {Colombia}},
+  journal = {Transport Policy},
+  year    = {2010},
+  volume  = {17},
+  number  = {2},
+  pages   = {72--84},
+  doi     = {10.1016/j.tranpol.2009.11.002}
+}
+
+@article{bocarejo2013,
+  author  = {Bocarejo, Juan Pablo and Portilla, Ingrid and P{\'e}rez, Maria Ang{\'e}lica},
+  title   = {Impact of {Transmilenio} on density, land use, and land value in {Bogot{\'a}}},
+  journal = {Research in Transportation Economics},
+  year    = {2013},
+  volume  = {40},
+  number  = {1},
+  pages   = {78--86},
+  doi     = {10.1016/j.retrec.2012.06.030}
+}
+
+@article{bocarejo2012b,
+  author  = {Bocarejo, Juan Pablo and Velasquez, Juan Miguel and D{\'i}az, Claudia Andrea and Tafur, Luis Eduardo},
+  title   = {Impact of Bus Rapid Transit Systems on Road Safety},
+  journal = {Transportation Research Record},
+  year    = {2012},
+  volume  = {2317},
+  number  = {1},
+  pages   = {1--7},
+  doi     = {10.3141/2317-01}
+}
+
+@article{lemoine2016,
+  author  = {Lemoine, Pablo D. and Sarmiento, Olga L. and Pinz{\'o}n, Jose David and Meisel, Jose D. and Montes, Felipe and Hidalgo, Dario and Pratt, Michael and Zambrano, Juan Manuel and Cordovez, Juan Manuel and Zarama, Roberto},
+  title   = {{TransMilenio}, a Scalable Bus Rapid Transit System for Promoting Physical Activity},
+  journal = {Journal of Urban Health},
+  year    = {2016},
+  volume  = {93},
+  number  = {2},
+  pages   = {256--270},
+  doi     = {10.1007/s11524-015-0019-4}
+}
+
+@article{vergelTovar2022,
+  author  = {Vergel-Tovar, C. Erik and Rodriguez, Daniel A.},
+  title   = {Bus rapid transit impacts on land uses and development over time in {Bogot{\'a}} and {Quito}},
+  journal = {Journal of Transport and Land Use},
+  year    = {2022},
+  volume  = {15},
+  number  = {1},
+  pages   = {425--462},
+  doi     = {10.5198/jtlu.2022.1888}
+}
+
+@article{bocarejo2012a,
+  author  = {Bocarejo S., Juan Pablo and Oviedo H., Daniel Ricardo},
+  title   = {Transport accessibility and social inequities: a tool for identification of mobility needs and evaluation of transport investments},
+  journal = {Journal of Transport Geography},
+  year    = {2012},
+  volume  = {24},
+  pages   = {142--154},
+  doi     = {10.1016/j.jtrangeo.2011.12.004}
+}
+
+@article{guzman2017,
+  author  = {Guzman, Luis A. and Oviedo, Daniel and Rivera, Carlos},
+  title   = {Assessing equity in transport accessibility to work and study: The {Bogot{\'a}} region},
+  journal = {Journal of Transport Geography},
+  year    = {2017},
+  volume  = {58},
+  pages   = {236--246},
+  doi     = {10.1016/j.jtrangeo.2016.12.016}
+}
+
+@article{guzman2018a,
+  author  = {Guzman, Luis A. and Oviedo, Daniel},
+  title   = {Accessibility, affordability and equity: Assessing `pro-poor' public transport subsidies in {Bogot{\'a}}},
+  journal = {Transport Policy},
+  year    = {2018},
+  volume  = {68},
+  pages   = {37--51},
+  doi     = {10.1016/j.tranpol.2018.04.012}
+}
+
+@article{guzman2018b,
+  author  = {Guzman, Luis A. and Oviedo, Daniel and Cardona, Rafael},
+  title   = {Accessibility Changes: Analysis of the Integrated Public Transport System of {Bogot{\'a}}},
+  journal = {Sustainability},
+  year    = {2018},
+  volume  = {10},
+  number  = {11},
+  pages   = {3958},
+  doi     = {10.3390/su10113958}
+}
+
+@article{bocarejo2016,
+  author  = {Bocarejo, Juan Pablo and Escobar, Daniel and Oviedo Hernandez, Daniel and Galarza, Diana},
+  title   = {Accessibility analysis of the integrated transit system of {Bogot{\'a}}},
+  journal = {International Journal of Sustainable Transportation},
+  year    = {2016},
+  volume  = {10},
+  number  = {4},
+  pages   = {308--320},
+  doi     = {10.1080/15568318.2014.926435},
+  note    = {Publicado en l{\'i}nea en 2014}
+}
+
+@article{bocarejo2022,
+  author  = {Bocarejo, Juan Pablo and Urrego, Luis Felipe},
+  title   = {The impacts of formalization and integration of public transport in social equity: The case of {Bogota}},
+  journal = {Research in Transportation Business \& Management},
+  year    = {2022},
+  volume  = {42},
+  pages   = {100560},
+  doi     = {10.1016/j.rtbm.2020.100560}
+}
+
+@article{guzman2023,
+  author  = {Guzman, Luis A. and Cantillo-Garcia, Victor A. and Oviedo, Daniel and Arellana, Julian},
+  title   = {How much is accessibility worth? Utility-based accessibility to evaluate transport policies},
+  journal = {Journal of Transport Geography},
+  year    = {2023},
+  volume  = {112},
+  pages   = {103683},
+  doi     = {10.1016/j.jtrangeo.2023.103683}
+}
+
+@article{oviedo2025,
+  author  = {Oviedo, Daniel and Guzm{\'a}n, Luis A. and Oviedo-D{\'a}vila, Nicol{\'a}s},
+  title   = {Productive exclusion: Accessibility inequalities and informal employment in {Bogot{\'a}}},
+  journal = {Geoforum},
+  year    = {2025},
+  volume  = {159},
+  pages   = {104208},
+  doi     = {10.1016/j.geoforum.2025.104208}
+}
+
+@article{cardonaUrrea2026,
+  author  = {Cardona-Urrea, Santiago and Soza-Parra, Jaime and Ettema, Dick},
+  title   = {Flying the gap: Evaluating the impact of aerial cable car on accessibility to discretionary activities: The case of {TransMiCable} in {Bogot{\'a}}},
+  journal = {Journal of Transport Geography},
+  year    = {2026},
+  volume  = {134},
+  pages   = {104693},
+  doi     = {10.1016/j.jtrangeo.2026.104693}
+}
+
+@mastersthesis{cortesCifuentes2018,
+  author  = {Cort{\'e}s Cifuentes, Valeria},
+  title   = {Accesibilidad territorial urbana ofrecida por la red de {Transmilenio} seg{\'u}n condici{\'o}n socioecon{\'o}mica. Caso {Bogot{\'a}}},
+  school  = {Universidad Nacional de Colombia, Facultad de Ingenier{\'i}a},
+  address = {Bogot{\'a}},
+  year    = {2018},
+  type    = {Tesis de Maestr{\'i}a en Ingenier{\'i}a -- Transporte},
+  note    = {Directores: Carlos Felipe Uraz{\'a}n Bonells y Diego Alexander Escobar Garc{\'i}a},
+  url     = {https://repositorio.unal.edu.co/handle/unal/69574}
+}
+
+@article{sosa2022,
+  author  = {Sosa, Juan and Betancourt, Brenda},
+  title   = {A latent space model for multilayer network data},
+  journal = {Computational Statistics \& Data Analysis},
+  year    = {2022},
+  volume  = {169},
+  pages   = {107432},
+  doi     = {10.1016/j.csda.2022.107432}
+}
+
+@article{leiva2010,
+  author  = {Leiva, Carola and Mu{\~n}oz, Juan Carlos and Giesen, Ricardo and Larrain, Homero},
+  title   = {Design of limited-stop services for an urban bus corridor with capacity constraints},
+  journal = {Transportation Research Part B: Methodological},
+  year    = {2010},
+  volume  = {44},
+  number  = {10},
+  pages   = {1186--1201},
+  doi     = {10.1016/j.trb.2010.01.003}
+}
+
+@article{batarce2016,
+  author  = {Batarce, Marco and Mu{\~n}oz, Juan Carlos and Ort{\'u}zar, Juan de Dios},
+  title   = {Valuing crowding in public transport: Implications for cost-benefit analysis},
+  journal = {Transportation Research Part A: Policy and Practice},
+  year    = {2016},
+  volume  = {91},
+  pages   = {358--378},
+  doi     = {10.1016/j.tra.2016.06.025}
+}
+
+@article{hidalgo2024,
+  author  = {Hidalgo, Dar{\'i}o and Giesen, Ricardo and Mu{\~n}oz, Juan Carlos},
+  title   = {Bus Rapid Transit: End of trend in {Latin America}?},
+  journal = {Data \& Policy},
+  year    = {2024},
+  volume  = {6},
+  pages   = {e2},
+  doi     = {10.1017/dap.2023.44}
+}
+
+@techreport{scholl2018,
+  author      = {Scholl, Lynn and Oviedo, Daniel and Innao, Marco and Pedraza, Lauramar{\'i}a},
+  title       = {Do Bus Rapid Transit Systems Improve Accessibility to Jobs? {The} Case of {Lima}, {Peru}},
+  institution = {Inter-American Development Bank},
+  year        = {2018},
+  doi         = {10.18235/0001525}
+}
+
+@misc{walker2026,
+  author       = {Walker, Jarrett},
+  title        = {Bogot{\'a}: The Price of Service Complexity},
+  howpublished = {Human Transit (blog)},
+  year         = {2026},
+  month        = mar,
+  url          = {https://humantransit.org/2026/03/bogota-the-price-of-service-complexity.html},
+  note         = {Literatura gris}
+}
+
+
+% ------------------------------------------------------------------ 04_asignacion_eleccion_ruta.md
+@article{Chriqui1975,
+  author  = {Chriqui, Claude and Robillard, Pierre},
+  title   = {Common Bus Lines},
+  journal = {Transportation Science},
+  year    = {1975}, volume = {9}, number = {2}, pages = {115--121},
+  doi     = {10.1287/trsc.9.2.115}
+}
+
+@article{Nguyen1988,
+  author  = {Nguyen, S. and Pallottino, S.},
+  title   = {Equilibrium traffic assignment for large scale transit networks},
+  journal = {European Journal of Operational Research},
+  year    = {1988}, volume = {37}, number = {2}, pages = {176--186},
+  doi     = {10.1016/0377-2217(88)90327-X}
+}
+
+@article{Cominetti2001,
+  author  = {Cominetti, Roberto and Correa, Jos{\'e}},
+  title   = {Common-Lines and Passenger Assignment in Congested Transit Networks},
+  journal = {Transportation Science},
+  year    = {2001}, volume = {35}, number = {3}, pages = {250--267},
+  doi     = {10.1287/trsc.35.3.250.10154}
+}
+
+@article{Cepeda2006,
+  author  = {Cepeda, M. and Cominetti, R. and Florian, M.},
+  title   = {A frequency-based assignment model for congested transit networks with strict capacity constraints: characterization and computation of equilibria},
+  journal = {Transportation Research Part B: Methodological},
+  year    = {2006}, volume = {40}, number = {6}, pages = {437--459},
+  doi     = {10.1016/j.trb.2005.05.006}
+}
+
+@article{Schmocker2008,
+  author  = {Schm{\"o}cker, Jan-Dirk and Bell, Michael G. H. and Kurauchi, Fumitaka},
+  title   = {A quasi-dynamic capacity constrained frequency-based transit assignment model},
+  journal = {Transportation Research Part B: Methodological},
+  year    = {2008}, volume = {42}, number = {10}, pages = {925--945},
+  doi     = {10.1016/j.trb.2008.02.001}
+}
+
+@article{Trozzi2013,
+  author  = {Trozzi, Valentina and Gentile, Guido and Bell, Michael G. H. and Kaparias, Ioannis},
+  title   = {Dynamic user equilibrium in public transport networks with passenger congestion and hyperpaths},
+  journal = {Transportation Research Part B: Methodological},
+  year    = {2013}, volume = {57}, pages = {266--285},
+  doi     = {10.1016/j.trb.2013.06.011}
+}
+
+@article{Hamdouch2008,
+  author  = {Hamdouch, Younes and Lawphongpanich, Siriphong},
+  title   = {Schedule-based transit assignment model with travel strategies and capacity constraints},
+  journal = {Transportation Research Part B: Methodological},
+  year    = {2008}, volume = {42}, number = {7-8}, pages = {663--684},
+  doi     = {10.1016/j.trb.2007.11.005}
+}
+
+@article{Nuzzolo2012,
+  author  = {Nuzzolo, Agostino and Crisalli, Umberto and Rosati, Luca},
+  title   = {A schedule-based assignment model with explicit capacity constraints for congested transit networks},
+  journal = {Transportation Research Part C: Emerging Technologies},
+  year    = {2012}, volume = {20}, number = {1}, pages = {16--33},
+  doi     = {10.1016/j.trc.2011.02.007}
+}
+
+@article{Cats2016b,
+  author  = {Cats, Oded and West, Jens and Eliasson, Jonas},
+  title   = {A dynamic stochastic model for evaluating congestion and crowding effects in transit systems},
+  journal = {Transportation Research Part B: Methodological},
+  year    = {2016}, volume = {89}, pages = {43--57},
+  doi     = {10.1016/j.trb.2016.04.001}
+}
+
+@article{Liu2010,
+  author  = {Liu, Yulin and Bunker, Jonathan and Ferreira, Luis},
+  title   = {Transit Users' Route-Choice Modelling in Transit Assignment: A Review},
+  journal = {Transport Reviews},
+  year    = {2010}, volume = {30}, number = {6}, pages = {753--769},
+  doi     = {10.1080/01441641003744261}
+}
+
+@article{Fu2012,
+  author  = {Fu, Qian and Liu, Ronghui and Hess, Stephane},
+  title   = {A Review on Transit Assignment Modelling Approaches to Congested Networks: A New Perspective},
+  journal = {Procedia - Social and Behavioral Sciences},
+  year    = {2012}, volume = {54}, pages = {1145--1155},
+  doi     = {10.1016/j.sbspro.2012.09.829}
+}
+
+@book{Gentile2016,
+  editor    = {Gentile, Guido and Noekel, Klaus},
+  title     = {Modelling Public Transport Passenger Flows in the Era of Intelligent Transport Systems},
+  series    = {Springer Tracts on Transportation and Traffic},
+  publisher = {Springer International Publishing},
+  address   = {Cham},
+  year      = {2016},
+  doi       = {10.1007/978-3-319-25082-3}
+}
+
+@article{Wardman2004,
+  author  = {Wardman, Mark},
+  title   = {Public transport values of time},
+  journal = {Transport Policy},
+  year    = {2004}, volume = {11}, number = {4}, pages = {363--377},
+  doi     = {10.1016/j.tranpol.2004.05.001}
+}
+
+@article{Abrantes2011,
+  author  = {Abrantes, Pedro A. L. and Wardman, Mark R.},
+  title   = {Meta-analysis of {UK} values of travel time: An update},
+  journal = {Transportation Research Part A: Policy and Practice},
+  year    = {2011}, volume = {45}, number = {1}, pages = {1--17},
+  doi     = {10.1016/j.tra.2010.08.003}
+}
+
+@article{Guo2011,
+  author  = {Guo, Zhan and Wilson, Nigel H. M.},
+  title   = {Assessing the cost of transfer inconvenience in public transport systems: A case study of the London Underground},
+  journal = {Transportation Research Part A: Policy and Practice},
+  year    = {2011}, volume = {45}, number = {2}, pages = {91--104},
+  doi     = {10.1016/j.tra.2010.11.002}
+}
+
+@article{Raveau2011,
+  author  = {Raveau, Sebasti{\'a}n and Mu{\~n}oz, Juan Carlos and de Grange, Louis},
+  title   = {A topological route choice model for metro},
+  journal = {Transportation Research Part A: Policy and Practice},
+  year    = {2011}, volume = {45}, number = {2}, pages = {138--147},
+  doi     = {10.1016/j.tra.2010.12.004}
+}
+
+@article{Raveau2014,
+  author  = {Raveau, Sebasti{\'a}n and Guo, Zhan and Mu{\~n}oz, Juan Carlos and Wilson, Nigel H. M.},
+  title   = {A behavioural comparison of route choice on metro networks: Time, transfers, crowding, topology and socio-demographics},
+  journal = {Transportation Research Part A: Policy and Practice},
+  year    = {2014}, volume = {66}, pages = {185--195},
+  doi     = {10.1016/j.tra.2014.05.010}
+}
+
+@article{Arentze2013,
+  author  = {Arentze, Theo A. and Molin, Eric J. E.},
+  title   = {Travelers' preferences in multimodal networks: Design and results of a comprehensive series of choice experiments},
+  journal = {Transportation Research Part A: Policy and Practice},
+  year    = {2013}, volume = {58}, pages = {15--28},
+  doi     = {10.1016/j.tra.2013.10.005}
+}
+
+@article{GarciaMartinez2018,
+  author  = {Garcia-Martinez, Andres and Cascajo, Rocio and Jara-Diaz, Sergio R. and Chowdhury, Subeh and Monzon, Andres},
+  title   = {Transfer penalties in multimodal public transport networks},
+  journal = {Transportation Research Part A: Policy and Practice},
+  year    = {2018}, volume = {114}, pages = {52--66},
+  doi     = {10.1016/j.tra.2018.01.016}
+}
+
+@article{Tirachini2013,
+  author  = {Tirachini, Alejandro and Hensher, David A. and Rose, John M.},
+  title   = {Crowding in public transport systems: Effects on users, operation and implications for the estimation of demand},
+  journal = {Transportation Research Part A: Policy and Practice},
+  year    = {2013}, volume = {53}, pages = {36--52},
+  doi     = {10.1016/j.tra.2013.06.005}
+}
+
+@article{Janosikova2014,
+  author  = {J{\'a}no{\v{s}}{\'\i}kov{\'a}, {\v{L}}udmila and Slav{\'\i}k, Ji{\v{r}}{\'\i} and Koh{\'a}ni, Michal},
+  title   = {Estimation of a route choice model for urban public transport using smart card data},
+  journal = {Transportation Planning and Technology},
+  year    = {2014}, volume = {37}, number = {7}, pages = {638--648},
+  doi     = {10.1080/03081060.2014.935570}
+}
+
+@article{Nassir2019,
+  author  = {Nassir, Neema and Hickman, Mark and Ma, Zhen-Liang},
+  title   = {A strategy-based recursive path choice model for public transit smart card data},
+  journal = {Transportation Research Part B: Methodological},
+  year    = {2019}, volume = {126}, pages = {528--548},
+  doi     = {10.1016/j.trb.2018.01.002}
+}
+
+@article{Ingvardson2024,
+  author  = {Ingvardson, Jesper Bl{\'a}foss and Thorhauge, Mikkel and Nielsen, Otto Anker and Eltved, Morten},
+  title   = {Public transport route choice modelling: Reducing estimation bias when using smart card data},
+  journal = {Transportation Research Part A: Policy and Practice},
+  year    = {2024}, volume = {179}, pages = {103929},
+  doi     = {10.1016/j.tra.2023.103929}
+}
+
+@inproceedings{Fonzone2013,
+  author    = {Fonzone, Achille and Schm{\"o}cker, Jan-Dirk and Kurauchi, Fumitaka and Hassan, Seham M.},
+  title     = {Strategy Choice in Transit Networks},
+  booktitle = {Proceedings of the Eastern Asia Society for Transportation Studies},
+  volume    = {9},
+  year      = {2013},
+  url       = {https://easts.info/on-line/proceedings/vol9/PDF/P163.pdf}
+}
+
+@article{Larrain2010,
+  author  = {Larrain, Homero and Giesen, Ricardo and Mu{\~n}oz, Juan Carlos},
+  title   = {Choosing the Right Express Services for Bus Corridor with Capacity Restrictions},
+  journal = {Transportation Research Record},
+  year    = {2010}, volume = {2197}, number = {1}, pages = {63--70},
+  doi     = {10.3141/2197-08}
+}
+
+@article{Soto2017,
+  author  = {Soto, Guillermo and Larrain, Homero and Mu{\~n}oz, Juan Carlos},
+  title   = {A new solution framework for the limited-stop bus service design problem},
+  journal = {Transportation Research Part B: Methodological},
+  year    = {2017}, volume = {105}, pages = {67--85},
+  doi     = {10.1016/j.trb.2017.08.026}
+}
+
+@article{Larrain2020,
+  author  = {Larrain, Homero and Mu{\~n}oz, Juan Carlos},
+  title   = {The danger zone of express services: When increasing frequencies can deteriorate the level of service},
+  journal = {Transportation Research Part C: Emerging Technologies},
+  year    = {2020}, volume = {113}, pages = {213--227},
+  doi     = {10.1016/j.trc.2019.05.013}
+}
+
+@article{Galindres2020,
+  author  = {Galindres Guancha, Diego Armando and Soto Mej{\'\i}a, Jose Adalberto},
+  title   = {Modelo de asignaci{\'o}n de demanda de pasajeros en un sistema de buses de tr{\'a}nsito r{\'a}pido considerando la congesti{\'o}n del sistema y la percepci{\'o}n de comodidad del pasajero},
+  journal = {Revista EIA},
+  year    = {2020}, volume = {17}, number = {34}, pages = {1--12},
+  doi     = {10.24050/reia.v17i34.1250}
+}
+
+@article{Pereira2021,
+  author  = {Pereira, Rafael H. M. and Saraiva, Marcus and Herszenhut, Daniel and Braga, Carlos Kaue Vieira and Conway, Matthew Wigginton},
+  title   = {r5r: Rapid Realistic Routing on Multimodal Transport Networks with {R}$^5$ in {R}},
+  journal = {Findings},
+  year    = {2021},
+  doi     = {10.32866/001c.21262}
+}
+
+@misc{AequilibraE2026,
+  author       = {{AequilibraE developers}},
+  title        = {{AequilibraE}: Python package for transportation modeling},
+  howpublished = {\url{https://github.com/AequilibraE/aequilibrae}},
+  note         = {Software de c{\'o}digo abierto; consultado 2026-10-04},
+  year         = {2026}
+}
+
+
+% ------------------------------------------------------------------ 05_diseno_rutas.md
+@article{Kepaptsoglou2009b,
+  author = {Kepaptsoglou, Konstantinos and Karlaftis, Matthew},
+  title = {Transit Route Network Design Problem: Review},
+  journal = {Journal of Transportation Engineering},
+  year = {2009}, volume = {135}, number = {8}, pages = {491--505},
+  doi = {10.1061/(ASCE)0733-947X(2009)135:8(491)}
+}
+
+@article{IbarraRojas2015,
+  author = {Ibarra-Rojas, O. J. and Delgado, F. and Giesen, R. and Mu{\~n}oz, J. C.},
+  title = {Planning, operation, and control of bus transport systems: A literature review},
+  journal = {Transportation Research Part B: Methodological},
+  year = {2015}, volume = {77}, pages = {38--75},
+  doi = {10.1016/j.trb.2015.03.002}
+}
+
+@article{Iliopoulou2019,
+  author = {Iliopoulou, Christina and Kepaptsoglou, Konstantinos and Vlahogianni, Eleni},
+  title = {Metaheuristics for the transit route network design problem: a review and comparative analysis},
+  journal = {Public Transport},
+  year = {2019}, volume = {11}, number = {3}, pages = {487--521},
+  doi = {10.1007/s12469-019-00211-2}
+}
+
+@article{DuranMicco2022,
+  author = {Dur{\'a}n-Micco, Javier and Vansteenwegen, Pieter},
+  title = {A survey on the transit network design and frequency setting problem},
+  journal = {Public Transport},
+  year = {2022}, volume = {14}, number = {1}, pages = {155--190},
+  doi = {10.1007/s12469-021-00284-y}
+}
+
+@article{Mandl1980,
+  author = {Mandl, Christoph E.},
+  title = {Evaluation and optimization of urban public transportation networks},
+  journal = {European Journal of Operational Research},
+  year = {1980}, volume = {5}, number = {6}, pages = {396--404},
+  doi = {10.1016/0377-2217(80)90126-5}
+}
+
+@article{Baaj1991,
+  author = {Baaj, M. Hadi and Mahmassani, Hani S.},
+  title = {An {AI}-based approach for transit route system planning and design},
+  journal = {Journal of Advanced Transportation},
+  year = {1991}, volume = {25}, number = {2}, pages = {187--209},
+  doi = {10.1002/atr.5670250205}
+}
+
+@article{Fan2006,
+  author = {Fan, Wei and Machemehl, Randy B.},
+  title = {Using a Simulated Annealing Algorithm to Solve the Transit Route Network Design Problem},
+  journal = {Journal of Transportation Engineering},
+  year = {2006}, volume = {132}, number = {2}, pages = {122--132},
+  doi = {10.1061/(ASCE)0733-947X(2006)132:2(122)}
+}
+
+@inproceedings{Mumford2013,
+  author = {Mumford, Christine L.},
+  title = {New heuristic and evolutionary operators for the multi-objective urban transit routing problem},
+  booktitle = {2013 IEEE Congress on Evolutionary Computation},
+  year = {2013}, pages = {939--946},
+  doi = {10.1109/CEC.2013.6557668}
+}
+
+@article{Ahmed2019,
+  author = {Ahmed, Leena and Mumford, Christine and Kheiri, Ahmed},
+  title = {Solving urban transit route design problem using selection hyper-heuristics},
+  journal = {European Journal of Operational Research},
+  year = {2019}, volume = {274}, number = {2}, pages = {545--559},
+  doi = {10.1016/j.ejor.2018.10.022}
+}
+
+@article{Cancela2015,
+  author = {Cancela, H{\'e}ctor and Mauttone, Antonio and Urquhart, Mar{\'i}a E.},
+  title = {Mathematical programming formulations for transit network design},
+  journal = {Transportation Research Part B: Methodological},
+  year = {2015}, volume = {77}, pages = {17--37},
+  doi = {10.1016/j.trb.2015.03.006}
+}
+
+@article{Larrain2015,
+  author = {Larrain, Homero and Mu{\~n}oz, Juan Carlos and Giesen, Ricardo},
+  title = {Generation and design heuristics for zonal express services},
+  journal = {Transportation Research Part E: Logistics and Transportation Review},
+  year = {2015}, volume = {79}, pages = {201--212},
+  doi = {10.1016/j.tre.2015.04.008}
+}
+
+@article{Larrain2016,
+  author = {Larrain, Homero and Mu{\~n}oz, Juan Carlos},
+  title = {When and where are limited-stop bus services justified?},
+  journal = {Transportmetrica A: Transport Science},
+  year = {2016}, volume = {12}, number = {9}, pages = {811--831},
+  doi = {10.1080/23249935.2016.1177135}
+}
+
+@book{Munoz2016,
+  editor = {Mu{\~n}oz, Juan Carlos and Paget-Seekins, Laurel},
+  title = {Restructuring Public Transport through Bus Rapid Transit: An International and Interdisciplinary Perspective},
+  publisher = {Policy Press},
+  address = {Bristol},
+  year = {2016},
+  isbn = {9781447326182},
+  doi = {10.56687/9781447326182}
+}
+
+@article{Munoz2014,
+  author = {Mu{\~n}oz, Juan Carlos and Batarce, Marco and Hidalgo, Dario},
+  title = {Transantiago, five years after its launch},
+  journal = {Research in Transportation Economics},
+  year = {2014}, volume = {48}, pages = {184--193},
+  doi = {10.1016/j.retrec.2014.09.041}
+}
+
+@article{Estrada2011,
+  author = {Estrada, M. and Roca-Riu, M. and Badia, H. and Robust{\'e}, F. and Daganzo, C. F.},
+  title = {Design and implementation of efficient transit networks: Procedure, case study and validity test},
+  journal = {Transportation Research Part A: Policy and Practice},
+  year = {2011}, volume = {45}, number = {9}, pages = {935--950},
+  doi = {10.1016/j.tra.2011.04.006}
+}
+
+@article{LibenNowell2007,
+  author = {Liben-Nowell, David and Kleinberg, Jon},
+  title = {The link-prediction problem for social networks},
+  journal = {Journal of the American Society for Information Science and Technology},
+  year = {2007}, volume = {58}, number = {7}, pages = {1019--1031},
+  doi = {10.1002/asi.20591}
+}
+
+@article{Schobel2012,
+  author = {Sch{\"o}bel, Anita},
+  title = {Line planning in public transportation: models and methods},
+  journal = {OR Spectrum},
+  year = {2012}, volume = {34}, number = {3}, pages = {491--510},
+  doi = {10.1007/s00291-011-0251-6}
+}
+
+@article{Gattermann2017,
+  author = {Gattermann, Philine and Harbering, Jonas and Sch{\"o}bel, Anita},
+  title = {Line pool generation},
+  journal = {Public Transport},
+  year = {2017}, volume = {9}, number = {1-2}, pages = {7--32},
+  doi = {10.1007/s12469-016-0127-x}
+}
+
+@article{Mauttone2009,
+  author = {Mauttone, Antonio and Urquhart, Mar{\'i}a E.},
+  title = {A route set construction algorithm for the transit network design problem},
+  journal = {Computers \& Operations Research},
+  year = {2009}, volume = {36}, number = {8}, pages = {2440--2449},
+  doi = {10.1016/j.cor.2008.09.014}
+}
+
+@article{Cipriani2012,
+  author = {Cipriani, Ernesto and Gori, Stefano and Petrelli, Marco},
+  title = {Transit network design: A procedure and an application to a large urban area},
+  journal = {Transportation Research Part C: Emerging Technologies},
+  year = {2012}, volume = {20}, number = {1}, pages = {3--14},
+  doi = {10.1016/j.trc.2010.09.003}
+}
+
+@article{Kilic2014,
+  author = {K{\i}l{\i}{\c{c}}, Fatih and G{\"o}k, Mustafa},
+  title = {A demand based route generation algorithm for public transit network design},
+  journal = {Computers \& Operations Research},
+  year = {2014}, volume = {51}, pages = {21--29},
+  doi = {10.1016/j.cor.2014.05.001}
+}
+
+
+% ------------------------------------------------------------------ 06_accesibilidad_equidad.md
+@article{Paez2012,
+  author  = {P{\'a}ez, Antonio and Scott, Darren M. and Morency, Catherine},
+  title   = {Measuring accessibility: positive and normative implementations of various accessibility indicators},
+  journal = {Journal of Transport Geography},
+  year    = {2012}, volume = {25}, pages = {141--153},
+  doi     = {10.1016/j.jtrangeo.2012.03.016}
+}
+
+@article{ElGeneidy2016,
+  author  = {El-Geneidy, Ahmed and Levinson, David and Diab, Ehab and Boisjoly, Genevi{\`e}ve and Verbich, David and Loong, Charis},
+  title   = {The cost of equity: Assessing transit accessibility and social disparity using total travel cost},
+  journal = {Transportation Research Part A: Policy and Practice},
+  year    = {2016}, volume = {91}, pages = {302--316},
+  doi     = {10.1016/j.tra.2016.07.003}
+}
+
+@article{Kapatsila2023,
+  author  = {Kapatsila, Bogdan and Palacios, Manuel Santana and Gris{\'e}, Emily and El-Geneidy, Ahmed},
+  title   = {Resolving the accessibility dilemma: Comparing cumulative and gravity-based measures of accessibility in eight {Canadian} cities},
+  journal = {Journal of Transport Geography},
+  year    = {2023}, volume = {107}, pages = {103530},
+  doi     = {10.1016/j.jtrangeo.2023.103530}
+}
+
+@article{SantanaPalacios2022,
+  author  = {Santana Palacios, Manuel and El-Geneidy, Ahmed},
+  title   = {Cumulative versus Gravity-based Accessibility Measures: Which One to Use?},
+  journal = {Findings},
+  year    = {2022},
+  doi     = {10.32866/001c.32444}
+}
+
+@article{Shen1998,
+  author  = {Shen, Qing},
+  title   = {Location Characteristics of Inner-City Neighborhoods and Employment Accessibility of Low-Wage Workers},
+  journal = {Environment and Planning B: Planning and Design},
+  year    = {1998}, volume = {25}, number = {3}, pages = {345--365},
+  doi     = {10.1068/b250345}
+}
+
+@book{Martens2016,
+  author    = {Martens, Karel},
+  title     = {Transport Justice: Designing Fair Transportation Systems},
+  publisher = {Routledge},
+  address   = {New York},
+  year      = {2016},
+  doi       = {10.4324/9781315746852}
+}
+
+@article{Pereira2017,
+  author  = {Pereira, Rafael H. M. and Schwanen, Tim and Banister, David},
+  title   = {Distributive justice and equity in transportation},
+  journal = {Transport Reviews},
+  year    = {2017}, volume = {37}, number = {2}, pages = {170--191},
+  doi     = {10.1080/01441647.2016.1257660}
+}
+
+@article{Delbosc2011,
+  author  = {Delbosc, Alexa and Currie, Graham},
+  title   = {Using {Lorenz} curves to assess public transport equity},
+  journal = {Journal of Transport Geography},
+  year    = {2011}, volume = {19}, number = {6}, pages = {1252--1259},
+  doi     = {10.1016/j.jtrangeo.2011.02.008}
+}
+
+@article{Lucas2016,
+  author  = {Lucas, Karen and van Wee, Bert and Maat, Kees},
+  title   = {A method to evaluate equitable accessibility: combining ethical theories and accessibility-based approaches},
+  journal = {Transportation},
+  year    = {2016}, volume = {43}, number = {3}, pages = {473--490},
+  doi     = {10.1007/s11116-015-9585-2}
+}
+
+@article{Allen2019,
+  author  = {Allen, Jeff and Farber, Steven},
+  title   = {Sizing up transport poverty: A national scale accounting of low-income households suffering from inaccessibility in {Canada}, and what to do about it},
+  journal = {Transport Policy},
+  year    = {2019}, volume = {74}, pages = {214--223},
+  doi     = {10.1016/j.tranpol.2018.11.018}
+}
+
+@article{Shorrocks1980,
+  author  = {Shorrocks, A. F.},
+  title   = {The Class of Additively Decomposable Inequality Measures},
+  journal = {Econometrica},
+  year    = {1980}, volume = {48}, number = {3}, pages = {613--625},
+  doi     = {10.2307/1913126}
+}
+
+@article{Cobham2016,
+  author  = {Cobham, Alex and Schl{\"o}gl, Lukas and Sumner, Andy},
+  title   = {Inequality and the Tails: the {Palma} Proposition and Ratio},
+  journal = {Global Policy},
+  year    = {2016}, volume = {7}, number = {1}, pages = {25--36},
+  doi     = {10.1111/1758-5899.12320}
+}
+
+@article{Pereira2019a,
+  author  = {Pereira, Rafael H. M. and Banister, David and Schwanen, Tim and Wessel, Nate},
+  title   = {Distributional effects of transport policies on inequalities in access to opportunities in {Rio de Janeiro}},
+  journal = {Journal of Transport and Land Use},
+  year    = {2019}, volume = {12}, number = {1},
+  doi     = {10.5198/jtlu.2019.1523}
+}
+
+@article{Pereira2019b,
+  author  = {Pereira, Rafael H. M.},
+  title   = {Future accessibility impacts of transport policy scenarios: Equity and sensitivity to travel time thresholds for Bus Rapid Transit expansion in {Rio de Janeiro}},
+  journal = {Journal of Transport Geography},
+  year    = {2019}, volume = {74}, pages = {321--332},
+  doi     = {10.1016/j.jtrangeo.2018.12.005}
+}
+
+@article{Karner2015,
+  author  = {Karner, Alex and Golub, Aaron},
+  title   = {Comparison of Two Common Approaches to Public Transit Service Equity Evaluation},
+  journal = {Transportation Research Record: Journal of the Transportation Research Board},
+  year    = {2015}, volume = {2531}, number = {1}, pages = {170--179},
+  doi     = {10.3141/2531-20}
+}
+
+@article{Karner2018,
+  author  = {Karner, Alex},
+  title   = {Assessing public transit service equity using route-level accessibility measures and public data},
+  journal = {Journal of Transport Geography},
+  year    = {2018}, volume = {67}, pages = {24--32},
+  doi     = {10.1016/j.jtrangeo.2018.01.005}
+}
+
+@article{Bills2017,
+  author  = {Bills, Tierra S. and Walker, Joan L.},
+  title   = {Looking beyond the mean for equity analysis: Examining distributional impacts of transportation improvements},
+  journal = {Transport Policy},
+  year    = {2017}, volume = {54}, pages = {61--69},
+  doi     = {10.1016/j.tranpol.2016.08.003}
+}
+
+@article{Delmelle2012,
+  author  = {Delmelle, Elizabeth Cahill and Casas, Irene},
+  title   = {Evaluating the spatial equity of bus rapid transit-based accessibility patterns in a developing country: The case of {Cali, Colombia}},
+  journal = {Transport Policy},
+  year    = {2012}, volume = {20}, pages = {36--46},
+  doi     = {10.1016/j.tranpol.2011.12.001}
+}
+
+@article{Boisjoly2020,
+  author  = {Boisjoly, Genevi{\`e}ve and Serra, Bernardo and Oliveira, Gabriel T. and El-Geneidy, Ahmed},
+  title   = {Accessibility measurements in {S{\~a}o Paulo, Rio de Janeiro, Curitiba} and {Recife, Brazil}},
+  journal = {Journal of Transport Geography},
+  year    = {2020}, volume = {82}, pages = {102551},
+  doi     = {10.1016/j.jtrangeo.2019.102551}
+}
+
+@article{Herszenhut2022,
+  author  = {Herszenhut, Daniel and Pereira, Rafael H. M. and Portugal, Licinio da Silva and Oliveira, Matheus Henrique de Sousa},
+  title   = {The impact of transit monetary costs on transport inequality},
+  journal = {Journal of Transport Geography},
+  year    = {2022}, volume = {99}, pages = {103309},
+  doi     = {10.1016/j.jtrangeo.2022.103309}
+}
+
+@techreport{Pereira2019c,
+  author      = {Pereira, Rafael H. M. and Braga, Carlos Kau{\^e} Vieira and Serra, Bernardo and Nadalin, Vanessa Gapriotti},
+  title       = {Desigualdades socioespaciais de acesso a oportunidades nas cidades brasileiras -- 2019},
+  institution = {Instituto de Pesquisa Econ{\^o}mica Aplicada (Ipea)},
+  type        = {Texto para Discuss{\~a}o},
+  number      = {2535},
+  address     = {Bras{\'i}lia},
+  year        = {2019},
+  url         = {https://www.ipea.gov.br/acessooportunidades/publication/2019_td2535_aop_primeiro/}
+}
+
+@article{SantanaPalacios2025,
+  author  = {Santana Palacios, Manuel A.},
+  title   = {Unpacking data representation issues in distributional accessibility impact assessments: Lessons from {Bogot{\'a}}'s urban gondola},
+  journal = {Journal of Transport Geography},
+  year    = {2025}, volume = {127}, pages = {104258},
+  doi     = {10.1016/j.jtrangeo.2025.104258}
+}
+
+@article{Alkire2011,
+  author  = {Alkire, Sabina and Foster, James},
+  title   = {Counting and multidimensional poverty measurement},
+  journal = {Journal of Public Economics},
+  year    = {2011}, volume = {95}, number = {7--8}, pages = {476--487},
+  doi     = {10.1016/j.jpubeco.2010.11.006}
+}
+
+@misc{DANE2020,
+  author       = {{Departamento Administrativo Nacional de Estad{\'i}stica -- DANE}},
+  title        = {Medida de Pobreza Multidimensional de fuente censal ({CNPV} 2018) a nivel de manzana para cabeceras municipales},
+  howpublished = {Comunicado del 3 de abril de 2020 y geovisor},
+  year         = {2020},
+  url          = {https://www.dane.gov.co/index.php/actualidad-dane/5186-el-dane-presenta-por-primera-vez-la-medida-de-la-pobreza-multidimensional-de-las-cabeceras-municipales-a-nivel-de-manzana},
+  note         = {Geovisor: http://geoportal.dane.gov.co/visipm/}
+}
+
+@article{Fotheringham1991,
+  author  = {Fotheringham, A. S. and Wong, D. W. S.},
+  title   = {The Modifiable Areal Unit Problem in Multivariate Statistical Analysis},
+  journal = {Environment and Planning A: Economy and Space},
+  year    = {1991}, volume = {23}, number = {7}, pages = {1025--1044},
+  doi     = {10.1068/a231025}
+}
+
+@article{Kwan2012,
+  author  = {Kwan, Mei-Po},
+  title   = {The Uncertain Geographic Context Problem},
+  journal = {Annals of the Association of American Geographers},
+  year    = {2012}, volume = {102}, number = {5}, pages = {958--968},
+  doi     = {10.1080/00045608.2012.687349}
+}
+
+@manual{Pereira2026,
+  author = {Pereira, Rafael H. M. and Herszenhut, Daniel and Soukhov, Anastasia},
+  title  = {accessibility: Transport Accessibility Measures},
+  note   = {R package version 1.5.0},
+  year   = {2026},
+  doi    = {10.32614/CRAN.package.accessibility},
+  url    = {https://CRAN.R-project.org/package=accessibility}
+}
+
+
+% ------------------------------------------------------------------ 07_incertidumbre_y_nulos_espaciales.md
+@article{Rasouli2012,
+  author  = {Rasouli, Soora and Timmermans, Harry},
+  title   = {Uncertainty in travel demand forecasting models: literature review and research agenda},
+  journal = {Transportation Letters},
+  year    = {2012},
+  volume  = {4},
+  number  = {1},
+  pages   = {55--73},
+  doi     = {10.3328/TL.2012.04.01.55-73}
+}
+
+@article{Zhao2002,
+  author  = {Zhao, Yong and Kockelman, Kara Maria},
+  title   = {The propagation of uncertainty through travel demand models: An exploratory analysis},
+  journal = {The Annals of Regional Science},
+  year    = {2002},
+  volume  = {36},
+  number  = {1},
+  pages   = {145--163},
+  doi     = {10.1007/s001680200072}
+}
+
+@article{Flyvbjerg2005,
+  author  = {Flyvbjerg, Bent and Skamris Holm, Mette K. and Buhl, S{\o}ren L.},
+  title   = {How (In)accurate Are Demand Forecasts in Public Works Projects? The Case of Transportation},
+  journal = {Journal of the American Planning Association},
+  year    = {2005},
+  volume  = {71},
+  number  = {2},
+  pages   = {131--146},
+  doi     = {10.1080/01944360508976688}
+}
+
+@article{deJong2007,
+  author  = {de Jong, Gerard and Daly, Andrew and Pieters, Marits and Miller, Stephen and Plasmeijer, Ronald and Hofman, Frank},
+  title   = {Uncertainty in traffic forecasts: literature review and new results for The Netherlands},
+  journal = {Transportation},
+  year    = {2007},
+  volume  = {34},
+  number  = {4},
+  pages   = {375--395},
+  doi     = {10.1007/s11116-006-9110-8}
+}
+
+@article{Manzo2015,
+  author  = {Manzo, Stefano and Nielsen, Otto Anker and Prato, Carlo Giacomo},
+  title   = {How uncertainty in input and parameters influences transport model output: A four-stage model case-study},
+  journal = {Transport Policy},
+  year    = {2015},
+  volume  = {38},
+  pages   = {64--72},
+  doi     = {10.1016/j.tranpol.2014.12.004}
+}
+
+@article{Petrik2016,
+  author  = {Petrik, Olga and Moura, Filipe and de Abreu e Silva, Jo{\~a}o},
+  title   = {Measuring uncertainty in discrete choice travel demand forecasting models},
+  journal = {Transportation Planning and Technology},
+  year    = {2016},
+  volume  = {39},
+  number  = {2},
+  pages   = {218--237},
+  doi     = {10.1080/03081060.2015.1127542}
+}
+
+@article{Ciuffo2014,
+  author  = {Ciuffo, Biagio and Lima Azevedo, Carlos},
+  title   = {A Sensitivity-Analysis-Based Approach for the Calibration of Traffic Simulation Models},
+  journal = {IEEE Transactions on Intelligent Transportation Systems},
+  year    = {2014},
+  volume  = {15},
+  number  = {3},
+  pages   = {1298--1309},
+  doi     = {10.1109/TITS.2014.2302674}
+}
+
+@article{Punzo2015,
+  author  = {Punzo, Vincenzo and Montanino, Marcello and Ciuffo, Biagio},
+  title   = {Do We Really Need to Calibrate All the Parameters? Variance-Based Sensitivity Analysis to Simplify Microscopic Traffic Flow Models},
+  journal = {IEEE Transactions on Intelligent Transportation Systems},
+  year    = {2015},
+  volume  = {16},
+  number  = {1},
+  pages   = {184--193},
+  doi     = {10.1109/TITS.2014.2331453}
+}
+
+@article{Molina2005,
+  author  = {Molina, German and Bayarri, M. J. and Berger, James O.},
+  title   = {Statistical Inverse Analysis for a Network Microsimulator},
+  journal = {Technometrics},
+  year    = {2005},
+  volume  = {47},
+  number  = {4},
+  pages   = {388--398},
+  doi     = {10.1198/004017005000000409}
+}
+
+@article{Flotterod2011,
+  author  = {Fl{\"o}tter{\"o}d, Gunnar and Bierlaire, Michel and Nagel, Kai},
+  title   = {Bayesian Demand Calibration for Dynamic Traffic Simulations},
+  journal = {Transportation Science},
+  year    = {2011},
+  volume  = {45},
+  number  = {4},
+  pages   = {541--561},
+  doi     = {10.1287/trsc.1100.0367}
+}
+
+@article{Sun2015,
+  author  = {Sun, Lijun and Lu, Yang and Jin, Jian Gang and Lee, Der-Horng and Axhausen, Kay W.},
+  title   = {An integrated Bayesian approach for passenger flow assignment in metro networks},
+  journal = {Transportation Research Part C: Emerging Technologies},
+  year    = {2015},
+  volume  = {52},
+  pages   = {116--131},
+  doi     = {10.1016/j.trc.2015.01.001}
+}
+
+@article{Rahbar2019,
+  author  = {Rahbar, Mohadeseh and Hickman, Mark and Mesbah, Mahmoud and Tavassoli, Ahmad},
+  title   = {Calibrating a Bayesian Transit Assignment Model Using Smart Card Data},
+  journal = {IEEE Transactions on Intelligent Transportation Systems},
+  year    = {2019},
+  volume  = {20},
+  number  = {4},
+  pages   = {1574--1583},
+  doi     = {10.1109/TITS.2018.2852726}
+}
+
+@article{Chen2012,
+  author  = {Chen, Bi Yu and Lam, William H. K. and Sumalee, Agachai and Li, Qingquan and Li, Zhi-Chun},
+  title   = {Vulnerability analysis for large-scale and congested road networks with demand uncertainty},
+  journal = {Transportation Research Part A: Policy and Practice},
+  year    = {2012},
+  volume  = {46},
+  number  = {3},
+  pages   = {501--516},
+  doi     = {10.1016/j.tra.2011.11.018}
+}
+
+@article{Sullivan2010,
+  author  = {Sullivan, J. L. and Novak, D. C. and Aultman-Hall, L. and Scott, D. M.},
+  title   = {Identifying critical road segments and measuring system-wide robustness in transportation networks with isolating links: A link-based capacity-reduction approach},
+  journal = {Transportation Research Part A: Policy and Practice},
+  year    = {2010},
+  volume  = {44},
+  number  = {5},
+  pages   = {323--336},
+  doi     = {10.1016/j.tra.2010.02.003}
+}
+
+@article{Haghighi2018,
+  author  = {Haghighi, Nima and Fayyaz, S. Kiavash and Liu, Xiaoyue Cathy and Grubesic, Tony H. and Wei, Ran},
+  title   = {A Multi-Scenario Probabilistic Simulation Approach for Critical Transportation Network Risk Assessment},
+  journal = {Networks and Spatial Economics},
+  year    = {2018},
+  volume  = {18},
+  number  = {1},
+  pages   = {181--203},
+  doi     = {10.1007/s11067-018-9392-3}
+}
+
+@article{Maslov2002,
+  author  = {Maslov, Sergei and Sneppen, Kim},
+  title   = {Specificity and Stability in Topology of Protein Networks},
+  journal = {Science},
+  year    = {2002},
+  volume  = {296},
+  number  = {5569},
+  pages   = {910--913},
+  doi     = {10.1126/science.1065103}
+}
+
+@article{Bianconi2009,
+  author  = {Bianconi, Ginestra and Pin, Paolo and Marsili, Matteo},
+  title   = {Assessing the relevance of node features for network structure},
+  journal = {Proceedings of the National Academy of Sciences},
+  year    = {2009},
+  volume  = {106},
+  number  = {28},
+  pages   = {11433--11438},
+  doi     = {10.1073/pnas.0811511106}
+}
+
+@article{Halu2014,
+  author  = {Halu, Arda and Mukherjee, Satyam and Bianconi, Ginestra},
+  title   = {Emergence of overlap in ensembles of spatial multiplexes and statistical mechanics of spatial interacting network ensembles},
+  journal = {Physical Review E},
+  year    = {2014},
+  volume  = {89},
+  number  = {1},
+  pages   = {012806},
+  doi     = {10.1103/PhysRevE.89.012806}
+}
+
+@article{Gastner2006,
+  author  = {Gastner, Michael T. and Newman, M. E. J.},
+  title   = {The spatial structure of networks},
+  journal = {The European Physical Journal B},
+  year    = {2006},
+  volume  = {49},
+  number  = {2},
+  pages   = {247--252},
+  doi     = {10.1140/epjb/e2006-00046-8}
+}
+
+@article{Cardillo2006,
+  author  = {Cardillo, Alessio and Scellato, Salvatore and Latora, Vito and Porta, Sergio},
+  title   = {Structural properties of planar graphs of urban street patterns},
+  journal = {Physical Review E},
+  year    = {2006},
+  volume  = {73},
+  number  = {6},
+  pages   = {066107},
+  doi     = {10.1103/PhysRevE.73.066107}
+}
+
+@article{Roberts2016,
+  author  = {Roberts, James A. and Perry, Alistair and Lord, Anton R. and Roberts, Gloria and Mitchell, Philip B. and Smith, Robert E. and Calamante, Fernando and Breakspear, Michael},
+  title   = {The contribution of geometry to the human connectome},
+  journal = {NeuroImage},
+  year    = {2016},
+  volume  = {124},
+  pages   = {379--393},
+  doi     = {10.1016/j.neuroimage.2015.09.009}
+}
+
+@article{Masucci2013,
+  author  = {Masucci, A. Paolo and Serras, Joan and Johansson, Anders and Batty, Michael},
+  title   = {Gravity versus radiation models: On the importance of scale and heterogeneity in commuting flows},
+  journal = {Physical Review E},
+  year    = {2013},
+  volume  = {88},
+  number  = {2},
+  pages   = {022812},
+  doi     = {10.1103/PhysRevE.88.022812}
+}
+
+@article{Kirkpatrick1983,
+  author  = {Kirkpatrick, S. and Gelatt, C. D. and Vecchi, M. P.},
+  title   = {Optimization by Simulated Annealing},
+  journal = {Science},
+  year    = {1983},
+  volume  = {220},
+  number  = {4598},
+  pages   = {671--680},
+  doi     = {10.1126/science.220.4598.671}
+}
+
+@article{Betzel2018,
+  author  = {Betzel, Richard F. and Bassett, Danielle S.},
+  title   = {Specificity and robustness of long-distance connections in weighted, interareal connectomes},
+  journal = {Proceedings of the National Academy of Sciences},
+  year    = {2018},
+  volume  = {115},
+  number  = {21},
+  pages   = {E4880--E4889},
+  doi     = {10.1073/pnas.1720186115}
+}
+
+@article{Metropolis1953,
+  author  = {Metropolis, Nicholas and Rosenbluth, Arianna W. and Rosenbluth, Marshall N. and Teller, Augusta H. and Teller, Edward},
+  title   = {Equation of State Calculations by Fast Computing Machines},
+  journal = {The Journal of Chemical Physics},
+  year    = {1953},
+  volume  = {21},
+  number  = {6},
+  pages   = {1087--1092},
+  doi     = {10.1063/1.1699114}
+}
+
+@article{Dall2002,
+  author  = {Dall, Jesper and Christensen, Michael},
+  title   = {Random geometric graphs},
+  journal = {Physical Review E},
+  year    = {2002},
+  volume  = {66},
+  number  = {1},
+  pages   = {016121},
+  doi     = {10.1103/PhysRevE.66.016121}
+}
+
+@article{Rubinov2016,
+  author  = {Rubinov, Mikail},
+  title   = {Constraints and spandrels of interareal connectomes},
+  journal = {Nature Communications},
+  year    = {2016},
+  volume  = {7},
+  pages   = {13812},
+  doi     = {10.1038/ncomms13812}
+}
+
+@article{Stiso2018,
+  author  = {Stiso, Jennifer and Bassett, Danielle S.},
+  title   = {Spatial Embedding Imposes Constraints on Neuronal Network Architectures},
+  journal = {Trends in Cognitive Sciences},
+  year    = {2018},
+  volume  = {22},
+  number  = {12},
+  pages   = {1127--1142},
+  doi     = {10.1016/j.tics.2018.09.007}
+}
+
+@article{Roth2012,
+  author  = {Roth, Camille and Kang, Soong Moon and Batty, Michael and Barthelemy, Marc},
+  title   = {A long-time limit for world subway networks},
+  journal = {Journal of The Royal Society Interface},
+  year    = {2012},
+  volume  = {9},
+  number  = {75},
+  pages   = {2540--2550},
+  doi     = {10.1098/rsif.2012.0259}
+}
+
+@article{Ge2014,
+  author  = {Ge, Qiao and Ciuffo, Biagio and Menendez, Monica},
+  title   = {An Exploratory Study of Two Efficient Approaches for the Sensitivity Analysis of Computationally Expensive Traffic Simulation Models},
+  journal = {IEEE Transactions on Intelligent Transportation Systems},
+  year    = {2014},
+  volume  = {15},
+  number  = {3},
+  pages   = {1288--1297},
+  doi     = {10.1109/TITS.2014.2311161}
+}
+
+@article{Taylor2006,
+  author  = {Taylor, Michael A. P. and Sekhar, Somenahalli V. C. and D'Este, Glen M.},
+  title   = {Application of Accessibility Based Methods for Vulnerability Analysis of Strategic Road Networks},
+  journal = {Networks and Spatial Economics},
+  year    = {2006},
+  volume  = {6},
+  number  = {3--4},
+  pages   = {267--291},
+  doi     = {10.1007/s11067-006-9284-9}
+}
+
+

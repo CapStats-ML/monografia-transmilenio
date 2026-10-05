@@ -1,0 +1,50 @@
+% ------------------------------------------------------------------------------------------------
+% PORTADA Y CONTRAPORTADA (orden de la plantilla UNAL 2023)
+% ------------------------------------------------------------------------------------------------
+\hypersetup{pageanchor=false}  % evita anclas de página duplicadas entre las dos portadas
+\begin{titlepage}
+  \centering\sffamily
+  \vspace*{2cm}
+  {\LARGE\bfseries \titulo\par}
+  \vspace{0.5cm}
+  {\Large \subtitulo\par}
+  \vspace{3cm}
+  {\Large \autor\par}
+  \vfill
+  {\large Universidad Nacional de Colombia\par}
+  {\large \facultad\par}
+  {\large \departamento\par}
+  {\large \sede, Colombia\par}
+  {\large \anio\par}
+\end{titlepage}
+
+\cleardoublepage
+
+\begin{titlepage}
+  \centering\sffamily
+  \vspace*{1cm}
+  {\LARGE\bfseries \titulo\par}
+  \vspace{0.5cm}
+  {\Large \subtitulo\par}
+  \vspace{2cm}
+  {\Large \autor\par}
+  \vspace{2cm}
+  {\large \modalidad\ presentada como requisito parcial para optar al título de:\par}
+  {\large\bfseries \tituloaoptar\par}
+  \vspace{1.5cm}
+  {\large Director:\par}
+  {\large \director\par}
+  {\normalsize \cargodirector\par}
+  \ifdefempty{\lineainvestigacion}{}{%
+    \vspace{1cm}{\large Línea de investigación:\par}{\large \lineainvestigacion\par}}
+  \ifdefempty{\grupoinvestigacion}{}{%
+    \vspace{0.5cm}{\large Grupo de investigación:\par}{\large \grupoinvestigacion\par}}
+  \vfill
+  {\large Universidad Nacional de Colombia\par}
+  {\large \facultad, \departamento\par}
+  {\large \sede, Colombia\par}
+  {\large \anio\par}
+\end{titlepage}
+
+\cleardoublepage
+\hypersetup{pageanchor=true}

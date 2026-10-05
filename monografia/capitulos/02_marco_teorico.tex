@@ -1,0 +1,396 @@
+\chapter{Marco teórico}\label{cap:marco}
+% Borrador del 4 de octubre de 2026. Conceptos y métodos en los que se apoya el trabajo; los
+% estudios previos que los aplican van en el capítulo 3.
+
+Este capítulo reúne las herramientas que usa el trabajo, en el orden en que intervienen en el
+análisis: cómo representar la red (\cref{sec:representaciones}), cómo se ha medido su fragilidad y
+por qué conviene medirla sobre flujos de pasajeros (\cref{sec:robustez}), cómo estimar la demanda
+entre estaciones (\cref{sec:teoria-od}) y repartirla sobre la red (\cref{sec:teoria-asignacion}),
+cómo evaluar una intervención (\cref{sec:teoria-contrafactual}), cómo se formula el diseño de rutas
+(\cref{sec:teoria-tndp}) y cómo medir sus efectos distributivos (\cref{sec:teoria-equidad}).
+
+% ================================================================================================
+\section{Redes y representaciones de redes de transporte}\label{sec:representaciones}
+
+\subsection{Conceptos básicos}
+
+Un grafo dirigido y ponderado es una tripla $G = (V, E, w)$, donde $V$ es un conjunto de $n$
+vértices, $E \subseteq V \times V$ un conjunto de aristas dirigidas y $w : E \to \mathbb{R}_{>0}$
+una función de pesos \citep{newman2010, kolaczyk2020}. El grado de salida $k_i^{\text{out}}$ y de
+entrada $k_i^{\text{in}}$ de un vértice cuentan sus aristas salientes y entrantes; la
+\emph{fuerza} $s_i = \sum_j w_{ij}$ es su análogo ponderado. Un camino de $i$ a $j$ es una secuencia
+de aristas consecutivas; si cada arista tiene un costo $c_e \ge 0$, la distancia $d_{ij}$ es el
+costo del camino más barato. Un grafo dirigido es \emph{fuertemente conexo} si existe un camino
+dirigido entre todo par ordenado de vértices, y \emph{débilmente conexo} si eso ocurre al ignorar
+la dirección de las aristas. Esta distinción importa al medir robustez, porque el tamaño de la
+mayor componente depende de cuál de las dos nociones se use.
+
+La \emph{intermediación} de una arista $e$ mide qué tan seguido aparece en los caminos más cortos
+entre pares de vértices \citep{freeman1977}:
+\begin{equation}\label{eq:intermediacion}
+  B_e = \sum_{i \ne j} \frac{\sigma_{ij}(e)}{\sigma_{ij}},
+\end{equation}
+donde $\sigma_{ij}$ es el número de caminos más cortos de $i$ a $j$ y $\sigma_{ij}(e)$ el número de
+ellos que pasa por $e$. Se calcula en tiempo $O(|V||E|)$ con el algoritmo de \citet{brandes2001}.
+La ecuación~\eqref{eq:intermediacion} pondera por igual a todos los pares $(i,j)$. Si cada par
+tiene una demanda $Z_{ij}$ y los viajeros siguen los caminos más cortos, la cantidad
+\begin{equation}\label{eq:carga-od}
+  f_e = \sum_{i \ne j} Z_{ij}\, \frac{\sigma_{ij}(e)}{\sigma_{ij}}
+\end{equation}
+es el flujo de pasajeros por $e$. La diferencia entre~\eqref{eq:intermediacion}
+y~\eqref{eq:carga-od} es la diferencia entre una medida topológica y una medida de carga: la
+primera solo coincide con la segunda si la demanda es uniforme.
+
+\subsection{Representaciones de una red de transporte público}
+
+Un sistema de transporte público admite varias representaciones como grafo, y la elección cambia
+las conclusiones \citep{vonferber2009}. Las más usadas son:
+
+\begin{description}
+  \item[Espacio L.] Los vértices son estaciones y hay una arista entre dos estaciones si son
+        paradas consecutivas de alguna ruta \citep{vonferber2009}. La distancia
+        cuenta estaciones recorridas. Es la representación del trabajo previo
+        (\cref{cap:introduccion}).
+  \item[Espacio P.] Los vértices son estaciones y hay una arista entre dos estaciones si alguna
+        ruta las sirve a ambas. La distancia entre dos estaciones es el número de vehículos que hay
+        que tomar, es decir, uno más que el número de transbordos.
+  \item[Espacio B.] Grafo bipartito entre estaciones y rutas: cada ruta se conecta con las
+        estaciones que sirve.
+\end{description}
+
+El espacio L describe bien la infraestructura pero trata los transbordos como gratuitos: un camino
+que cambia tres veces de ruta cuesta lo mismo que uno directo con igual número de estaciones. El
+espacio P captura los transbordos pero pierde la longitud del recorrido. Ninguno de los dos
+representa frecuencias ni tiempos de espera.
+
+\subsection{Red de estados estación-ruta}\label{sec:red-estados}
+
+Una representación que combina ambas cosas es la red de estados estación-ruta, un caso de red
+multicapa en el que cada ruta forma una capa \citep{kivela2014}. Sus vértices son pares $(v, r)$,
+que representan estar en la estación $v$ a bordo de (o esperando) la ruta $r$, más un vértice
+de \emph{andén} por estación física. Las aristas son de tres tipos:
+\begin{itemize}
+  \item \emph{de recorrido}, de $(v, r)$ a $(v', r)$ cuando $v'$ es la parada siguiente a $v$ en
+        la ruta $r$, con costo igual al tiempo de viaje en el vehículo;
+  \item \emph{de abordaje}, del andén de $v$ a $(v, r)$, con costo igual al tiempo de espera de la
+        ruta $r$, que depende de su frecuencia;
+  \item \emph{de descenso}, de $(v, r)$ al andén de $v$, con costo nulo o igual a una penalidad
+        por transbordo.
+\end{itemize}
+Un viaje de la estación $i$ a la $j$ es un camino desde el andén de $i$ hasta el andén de $j$, y
+cada paso por un andén intermedio es un transbordo con su espera y su penalidad. Así, el costo del
+camino incorpora a la vez tiempo en vehículo, espera y transbordos. Con 139 estaciones y 111 rutas,
+la red tiene a lo sumo unos pocos miles de vértices, un tamaño manejable.
+
+% ================================================================================================
+\section{Robustez y vulnerabilidad}\label{sec:robustez}
+
+\subsection{Robustez topológica}
+
+La teoría de percolación estudia qué ocurre con la conectividad de una red cuando se eliminan
+vértices o aristas \citep{cohen2010, barabasi2016}. Si se elimina al azar una fracción $f$ de los
+vértices, la red conserva una componente gigante (de tamaño proporcional a $n$) mientras $f$ no
+supere un umbral crítico $f_c$. Para redes aleatorias sin correlaciones con distribución de grado
+dada, el criterio de \citet{molloy1995} establece que existe componente gigante si
+$\kappa = \langle k^2 \rangle / \langle k \rangle > 2$, de donde \citep{cohen2000}
+\begin{equation}\label{eq:fc}
+  f_c = 1 - \frac{1}{\kappa - 1}.
+\end{equation}
+Las redes con distribución de grado muy heterogénea son robustas frente a fallas aleatorias y
+frágiles frente a ataques dirigidos a los vértices de mayor grado \citep{albert2000}.
+
+Para comparar la robustez de redes concretas frente a una secuencia de remociones,
+\citet{schneider2011} proponen el índice
+\begin{equation}\label{eq:indice-R}
+  R = \frac{1}{n} \sum_{q=1}^{n} s(q),
+\end{equation}
+donde $s(q)$ es la fracción de vértices en la mayor componente conexa tras eliminar $q$ vértices.
+$R$ es el área bajo la curva de degradación y toma valores en $(0, 1/2]$. En un grafo dirigido hay
+que precisar si $s(q)$ se refiere a la componente fuerte o débil.
+
+Para juzgar si un valor observado de $R$ es alto o bajo se compara con un \emph{modelo nulo}: un
+conjunto de grafos aleatorios que conservan algunas propiedades del observado. El modelo de
+configuración conserva la secuencia de grados \citep{newman2010, kolaczyk2020}. En una red
+espacial, sin embargo, esa comparación es desigual: el modelo de configuración destruye la
+geometría, y el embebimiento en el espacio por sí solo alarga los caminos y reduce la robustez
+\citep{cohen2010}. Un modelo nulo informativo para una red de transporte debe conservar también
+restricciones espaciales, como la distribución de longitudes de las aristas.
+
+\subsection{Cascadas por sobrecarga}\label{sec:cascadas}
+
+En los modelos de cascada por sobrecarga, cada elemento tiene una carga y una capacidad, y la falla
+de uno redistribuye su carga sobre los demás. En el modelo de \citet{motter2002}, la carga $L_i$ de
+un vértice es su intermediación y la capacidad es proporcional a la carga inicial,
+\begin{equation}\label{eq:motter-lai}
+  C_i = (1 + \alpha)\, L_i^{(0)},
+\end{equation}
+con $\alpha \ge 0$ un margen de tolerancia. Tras una falla inicial se recalculan las cargas, fallan
+los elementos con $L_i > C_i$ y el proceso se repite hasta que no hay fallas nuevas. La revisión de
+\citet{valdez2020} muestra que el resultado de estos modelos depende de detalles de la dinámica,
+como si los elementos sobrecargados se eliminan todos a la vez o uno por uno.
+
+Estos modelos se desarrollaron para redes eléctricas, donde un elemento sobrecargado sí se
+desconecta. En un sistema de buses la sobrecarga no elimina el tramo: produce mayor ocupación,
+colas y esperas. Por eso la falla binaria es una analogía discutible para el transporte público,
+y conviene describir la saturación de forma continua (\cref{sec:asig-congestion}).
+
+\subsection{Vulnerabilidad de sistemas de transporte}
+
+La literatura de transporte define la vulnerabilidad en términos de las consecuencias para los
+usuarios y no de la conectividad del grafo \citep{mattsson2015}. \citet{jenelius2006} definen la
+\emph{importancia} de un elemento como el aumento del costo de viaje del sistema cuando ese
+elemento se interrumpe, y la \emph{exposición} de una zona como el aumento del costo de viaje de
+sus habitantes. Ambas son cantidades contrafactuales del mismo tipo que $\Dmenos(r)$
+(\cref{eq:delta-menos}): exigen conocer la demanda y recalcular cómo viajarían los usuarios sin el
+elemento. Este es el enfoque que adopta el trabajo.
+
+% ================================================================================================
+\section{Demanda origen-destino y su estimación}\label{sec:teoria-od}
+
+\subsection{La matriz origen-destino}
+
+Sea $Z = (Z_{ij})$ la matriz \gls{od}, donde $Z_{ij}$ es el número de viajes de la estación $i$ a
+la estación $j$ en un periodo dado. Sus totales por fila y columna,
+\begin{equation}\label{eq:marginales}
+  Z_{i+} = \sum_j Z_{ij}, \qquad Z_{+j} = \sum_i Z_{ij},
+\end{equation}
+son las entradas por la estación $i$ y las salidas por la estación $j$. En \gls{tm} los totales
+$Z_{i+}$ y $Z_{+j}$ se observan por los registros de validación y salida, pero las celdas $Z_{ij}$
+no: cada pasajero se registra al entrar y al salir sin que se vincule un registro con el otro. Con
+$n$ estaciones hay $n^2$ incógnitas y solo $2n$ ecuaciones, de modo que la matriz no queda
+identificada por los totales.
+
+\subsection{Modelo de gravedad}
+
+El modelo de gravedad postula que el número esperado de viajes entre dos lugares crece con su
+capacidad de generar y atraer viajes, y decrece con el costo de viajar entre ellos
+\citep{ortuzar2011, kolaczyk2020}:
+\begin{equation}\label{eq:gravedad}
+  \mathbb{E}(Z_{ij}) = h_O(i)\, h_D(j)\, h_S(c_{ij}),
+\end{equation}
+donde $h_S$ es una función de disuasión decreciente, por ejemplo $h_S(c) = c^{-\theta}$ o
+$h_S(c) = e^{-\theta c}$. Si $Z_{ij}$ se observa, \eqref{eq:gravedad} con $Z_{ij}$ Poisson es un
+modelo lineal generalizado con enlace logarítmico,
+\begin{equation}\label{eq:gravedad-glm}
+  Z_{ij} \sim \operatorname{Poisson}(\lambda_{ij}), \qquad
+  \log \lambda_{ij} = \alpha_i + \beta_j - \theta\, g(c_{ij}),
+\end{equation}
+con efectos de origen $\alpha_i$, de destino $\beta_j$ y $g$ una transformación del costo.
+
+\subsection{Estimación a partir de conteos: tomografía de redes}
+
+Cuando no se observan las celdas sino conteos agregados, el problema es una \emph{tomografía de
+redes} \citep{vardi1996}. Si $X$ es un vector de conteos observados (por ejemplo, flujos por tramo)
+y $B$ la matriz de ruteo, con $B_{e,(ij)} = 1$ si los viajes de $i$ a $j$ pasan por $e$, entonces
+\begin{equation}\label{eq:tomografia}
+  X = B\, Z,
+\end{equation}
+con $Z$ escrita como vector. El sistema tiene muchas más incógnitas que ecuaciones y requiere
+información adicional. El método \emph{tomogravity} de \citet{zhang2003} parte de una solución de
+gravedad sin costo, $\mu_{ij}^{0} = Z_{i+} Z_{+j} / Z_{++}$, y busca la matriz más cercana a ella
+que sea compatible con~\eqref{eq:tomografia}, usando la entropía relativa como medida de distancia
+\citep[cap.~9]{kolaczyk2020}.
+
+\subsection{Formulación bayesiana jerárquica}
+
+La estadística bayesiana trata las celdas $Z_{ij}$ como cantidades desconocidas con una
+distribución a priori y combina de forma coherente todas las fuentes de información, propagando la
+incertidumbre \citep{tebaldi1998, hazelton2008, gelman2013}. Una formulación posible para este
+trabajo, que se precisa en el \cref{cap:metodologia}, es la siguiente. La demanda tiene un nivel
+latente de tipo gravedad,
+\begin{equation}\label{eq:od-latente}
+  Z_{ij} \mid \lambda_{ij} \sim \operatorname{Poisson}(\lambda_{ij}), \qquad
+  \log \lambda_{ij} = \alpha_i + \beta_j - \theta\, g(c_{ij}) + \varepsilon_{ij},
+\end{equation}
+con efectos de origen y destino, un efecto del costo y un término $\varepsilon_{ij}$ que recoge la
+afinidad particular de cada par. Sobre este nivel latente se observan dos tipos de datos:
+\begin{itemize}
+  \item los totales $Z_{i+}$ y $Z_{+j}$ de los conteos de validación y salida, que restringen la
+        suma de cada fila y columna;
+  \item los viajes $y_{ij}$ registrados en una encuesta. Si la encuesta selecciona cada viaje de
+        forma independiente con probabilidad $\pi_{ij}$, la propiedad de adelgazamiento de la
+        distribución de Poisson implica $y_{ij} \sim \operatorname{Poisson}(\pi_{ij} \lambda_{ij})$,
+        de modo que la encuesta informa directamente sobre $\lambda_{ij}$.
+\end{itemize}
+La distribución a posteriori de $Z$ se obtiene por simulación (cadenas de Markov Monte Carlo), y
+cualquier cantidad derivada de la matriz, incluidas $\Dmenos(r)$ y $\Dmas(\rho)$, hereda su
+incertidumbre.
+
+% ================================================================================================
+\section{Asignación de pasajeros en transporte público}\label{sec:teoria-asignacion}
+
+La asignación es la etapa que reparte la matriz \gls{od} sobre los caminos de la red y produce el
+flujo $f_e$ de cada tramo \citep{ortuzar2011}. Requiere especificar cuánto cuesta cada camino para
+el usuario y cómo elige el usuario entre caminos.
+
+\subsection{Costo generalizado}
+
+El costo generalizado de un camino $k$ combina sus componentes en una sola escala, usualmente
+minutos equivalentes de viaje en vehículo:
+\begin{equation}\label{eq:costo-generalizado}
+  c_k = t_k + \beta_1 w_k + \beta_2 x_k + \beta_3 a_k,
+\end{equation}
+donde $t_k$ es el tiempo en vehículo, $w_k$ el tiempo de espera, $x_k$ el número de transbordos y
+$a_k$ el tiempo de caminata de acceso, egreso y transbordo. Los coeficientes reflejan que los
+usuarios perciben la espera y la caminata como más costosas que el tiempo a bordo, y que cada
+transbordo tiene una penalidad propia; se calibran con datos de comportamiento o se toman de la
+literatura y se someten a análisis de sensibilidad \citep{ortuzar2011}.
+
+\subsection{Espera y líneas comunes}
+
+Si una ruta pasa con frecuencia $\varphi$ (vehículos por unidad de tiempo) y los pasajeros llegan al
+azar, la espera media es $\eta/\varphi$, con $\eta = 1/2$ si los intervalos son regulares y $\eta =
+1$ si son exponenciales. Cuando varias rutas $a \in A$ sirven el mismo trayecto, al pasajero le
+conviene tomar la primera que llegue: la espera se reduce a $\eta / \sum_{a \in A} \varphi_a$ y la
+ruta $a$ se aborda con probabilidad $\varphi_a / \sum_{a' \in A} \varphi_{a'}$. Este es el
+\emph{problema de líneas comunes}. \citet{spiess1989} lo generalizan con el concepto de
+\emph{estrategia óptima}: en cada parada, el usuario elige un conjunto de rutas atractivas y aborda
+la primera que llega. El resultado es una asignación que reparte los flujos según las frecuencias,
+algo especialmente relevante en \gls{tm}, donde muchos tramos están servidos por varias rutas.
+
+\subsection{Elección de ruta}
+
+La asignación más simple envía todos los viajes de cada par por el camino de menor costo
+generalizado (asignación todo o nada). Es poco realista cuando hay alternativas de costo parecido.
+Los modelos de elección discreta asignan en cambio una probabilidad a cada camino $k$ de un
+conjunto $K_{ij}$; en el modelo logit multinomial,
+\begin{equation}\label{eq:logit}
+  P(k \mid i, j) = \frac{\exp(-\mu\, c_k)}{\sum_{l \in K_{ij}} \exp(-\mu\, c_l)},
+\end{equation}
+donde $\mu > 0$ controla qué tan sensibles son los usuarios a las diferencias de costo
+\citep{ortuzar2011}. El flujo esperado por un tramo es la suma, sobre pares y caminos, de
+$Z_{ij}\, P(k \mid i,j)$ para los caminos que lo usan.
+
+\subsection{Congestión y equilibrio}\label{sec:asig-congestion}
+
+La capacidad operacional de un tramo es el número de pasajeros que puede transportar por unidad de
+tiempo,
+\begin{equation}\label{eq:capacidad}
+  \kappa_e = \sum_{r \ni e} \varphi_r\, Q_r,
+\end{equation}
+donde la suma recorre las rutas que pasan por $e$, $\varphi_r$ es la frecuencia de la ruta y $Q_r$
+la capacidad de sus vehículos. La razón $u_e = f_e / \kappa_e$ es la \emph{utilización} del
+tramo. Cuando $u_e$ se acerca a uno, los pasajeros no logran abordar el primer vehículo, las
+esperas crecen y viajar es más incómodo. Los modelos de asignación con congestión representan esto
+haciendo que el costo dependa del flujo, y buscan un estado en el que ningún usuario pueda reducir
+su costo cambiando de camino: el equilibrio de usuario de \citet{wardrop1952}, adaptado al
+transporte público por \citet{decea1993}. Al quitar una ruta, sus pasajeros se trasladan a las
+demás, aumenta $u_e$ en los tramos que absorben ese flujo y con ello el costo para todos sus
+usuarios. Este mecanismo continuo reemplaza la falla binaria de los modelos de cascada.
+
+% ================================================================================================
+\section{Evaluación contrafactual de intervenciones}\label{sec:teoria-contrafactual}
+
+\subsection{Medidas de desempeño}
+
+Dada una red $G$ y la asignación de la demanda sobre ella, el desempeño se resume con medidas como:
+\begin{itemize}
+  \item el tiempo total de viaje, $\mathrm{TT}(G) = \sum_{i,j} Z_{ij}\, \bar c_{ij}(G)$, con
+        $\bar c_{ij}$ el costo medio de los caminos usados entre $i$ y $j$;
+  \item la demanda sin servicio, es decir, los viajes de pares que quedan desconectados o cuyo costo
+        supera un umbral razonable;
+  \item el número total de transbordos y el tiempo total de espera;
+  \item la proporción de tramos con utilización $u_e$ por encima de un nivel dado, o la utilización
+        máxima en cada corredor.
+\end{itemize}
+El efecto de una intervención es la diferencia entre la medida con y sin ella, como
+en~\eqref{eq:delta-menos} y~\eqref{eq:delta-mas}. Al reportar varias medidas a la vez, la
+comparación entre rutas es un problema de decisión multicriterio: una ruta puede ser crítica por el
+tiempo que añade y otra por los pasajeros que deja sin servicio.
+
+\subsection{Criticidad con interacciones: valores de Shapley}
+
+Eliminar las rutas una a una no captura sus interacciones. Dos rutas paralelas pueden tener, cada
+una, un efecto pequeño al eliminarse, porque la otra absorbe a sus pasajeros, y un efecto grande al
+eliminarse juntas. La teoría de juegos cooperativos ofrece una forma de repartir el desempeño del
+sistema entre sus componentes teniendo en cuenta esas interacciones \citep{shapley1953}. Sea
+$\mathcal{R}$ el conjunto de rutas y $v(S)$ el desempeño de la red operada solo con las rutas del
+subconjunto $S \subseteq \mathcal{R}$, por ejemplo $v(S) = -\mathrm{TT}(G_S)$ con una penalidad
+finita por la demanda sin servicio. El valor de Shapley de la ruta $r$ es
+\begin{equation}\label{eq:shapley}
+  \phi_r = \sum_{S \subseteq \mathcal{R} \setminus \{r\}}
+           \frac{|S|!\,(|\mathcal{R}| - |S| - 1)!}{|\mathcal{R}|!}
+           \bigl[ v(S \cup \{r\}) - v(S) \bigr],
+\end{equation}
+el aporte marginal promedio de $r$ sobre todos los órdenes posibles en que las rutas podrían
+agregarse al sistema. Es la única asignación que cumple simultáneamente eficiencia
+($\sum_r \phi_r = v(\mathcal{R}) - v(\emptyset)$), simetría, jugador nulo y aditividad. Con 111 rutas
+el cálculo exacto exige $2^{110}$ evaluaciones; en la práctica se estima promediando el aporte
+marginal sobre permutaciones aleatorias, un estimador insesgado cuya varianza se controla con el
+número de permutaciones \citep{castro2009}.
+
+\subsection{Interdicción de redes}
+
+La pregunta inversa es cuáles son las $k$ rutas cuya eliminación conjunta causa el mayor daño:
+\begin{equation}\label{eq:interdiccion}
+  \max_{S \subseteq \mathcal{R},\ |S| \le k} \; F(G_{-S}) - F(G).
+\end{equation}
+Es un problema de interdicción de redes \citep{wood1993}: un problema de optimización de dos
+niveles, porque para cada $S$ hay que resolver de nuevo la asignación. Es combinatorio y se aborda
+con heurísticas o con formulaciones de programación entera cuando la asignación es sencilla. Este
+análisis corresponde a las contingencias de orden $k$ de la literatura de infraestructura.
+
+% ================================================================================================
+\section{Diseño de redes de transporte}\label{sec:teoria-tndp}
+
+El problema de diseño de redes de transporte público (\gls{tndp}) consiste en elegir un conjunto de
+rutas y sus frecuencias \citep{guihaire2008, farahani2013}. Una ruta es una secuencia factible de
+estaciones $\rho = (v_1, \dots, v_m)$ sobre la infraestructura disponible. Una formulación general es
+\begin{equation}\label{eq:tndp}
+  \min_{\mathcal{R}',\ \varphi} \; \mathrm{TT}(\mathcal{R}', \varphi)
+     + \lambda_1\, U(\mathcal{R}', \varphi) + \lambda_2\, O(\mathcal{R}', \varphi)
+  \quad \text{s.\,a.} \quad \sum_{r \in \mathcal{R}'} \varphi_r\, T_r \le W,
+\end{equation}
+donde $U$ es la demanda sin servicio, $O$ una medida de sobrecarga, $T_r$ el tiempo de ciclo de la
+ruta $r$ y $W$ la flota disponible: una ruta con frecuencia $\varphi_r$ y ciclo $T_r$ necesita
+$\varphi_r T_r$ vehículos. Se agregan restricciones de longitud máxima, frecuencias mínimas,
+capacidad y corredores disponibles. El problema es NP-difícil y en sistemas reales se resuelve con
+heurísticas de construcción de rutas \citep{ceder1986} o metaheurísticas (algoritmos genéticos,
+recocido simulado, búsqueda tabú).
+
+Una versión acotada del problema fija un conjunto finito de rutas candidatas construidas con
+criterios operativos y evalúa $\Dmas(\rho)$ para cada una. No garantiza encontrar la mejor ruta
+posible, pero responde la pregunta de cuánto aporta cada candidata con el mismo modelo de demanda y
+asignación usado para la eliminación.
+
+% ================================================================================================
+\section{Accesibilidad y equidad}\label{sec:teoria-equidad}
+
+\subsection{Accesibilidad}
+
+La accesibilidad mide qué tan fácil es alcanzar oportunidades (empleos, centros educativos,
+servicios de salud) desde un lugar, dado el sistema de transporte \citep{geurs2004}. La medida
+gravitacional de \citet{hansen1959} es
+\begin{equation}\label{eq:hansen}
+  A_i(G) = \sum_j O_j\, f\bigl(c_{ij}(G)\bigr),
+\end{equation}
+donde $O_j$ son las oportunidades en el destino $j$, $c_{ij}(G)$ el costo generalizado de viajar de
+$i$ a $j$ en la red $G$ y $f$ una función decreciente, por ejemplo $f(c) = e^{-\beta c}$ o la
+indicadora $f(c) = \mathbb{1}\{c \le \tau\}$, que cuenta las oportunidades alcanzables en menos de
+$\tau$ minutos. La accesibilidad de un grupo $g$ es el promedio de $A_i$ sobre las zonas, ponderado
+por la población del grupo en cada una, y el efecto de una intervención sobre el grupo es
+\begin{equation}\label{eq:delta-acceso}
+  \Delta A_g = A_g(\tilde G) - A_g(G),
+\end{equation}
+con $\tilde G$ la red intervenida. Esta formulación pregunta directamente a quién le cambia el
+acceso cuando cambia la red, en lugar de preguntar si una característica socioeconómica se asocia
+con la posición de una estación en el grafo.
+
+\subsection{Medidas de desigualdad}
+
+Para comparar la distribución de la accesibilidad entre personas o grupos se usan medidas de
+desigualdad. Si $x_1, \dots, x_N$ son valores no negativos con media $\bar x$, el coeficiente de
+Gini es
+\begin{equation}\label{eq:gini}
+  \mathrm{Gini} = \frac{1}{2 N^2 \bar x} \sum_{a=1}^{N} \sum_{b=1}^{N} |x_a - x_b|,
+\end{equation}
+y el índice de \citet{theil1967} es
+\begin{equation}\label{eq:theil}
+  T = \frac{1}{N} \sum_{a=1}^{N} \frac{x_a}{\bar x} \ln \frac{x_a}{\bar x}.
+\end{equation}
+El índice de Theil se descompone exactamente en una parte de desigualdad \emph{entre} grupos y otra
+\emph{dentro} de los grupos, lo que permite saber qué parte del cambio en la desigualdad se debe a
+diferencias entre grupos socioeconómicos. Se complementan con razones entre cuantiles
+(por ejemplo, el percentil 90 sobre el 10) y con los cambios relativos $\Delta A_g / A_g$ por grupo.
+La literatura sobre exclusión social relacionada con el transporte enfatiza que una misma pérdida
+absoluta de accesibilidad pesa más para quienes tienen menos alternativas \citep{lucas2012}.

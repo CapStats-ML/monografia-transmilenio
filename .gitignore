@@ -1,0 +1,14 @@
+# Datos descargados y resultados intermedios: los scripts los regeneran
+datos/
+analisis/resultados/
+
+# R
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini

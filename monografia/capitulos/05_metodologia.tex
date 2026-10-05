@@ -1,0 +1,30 @@
+\chapter{Metodología}\label{cap:metodologia}
+% Un apartado por eslabón de la cadena:
+% red estación-ruta → demanda OD → asignación → intervención → reasignación → desempeño y equidad
+
+\section{Red estación-ruta con transbordos explícitos}\label{sec:red-estacion-ruta}
+\pendiente{nodos = pares (estación, ruta); aristas de avance y de transbordo con costo;
+verificación: la distancia media debe aumentar frente al espacio L}
+
+\section{Modelo de demanda origen-destino}\label{sec:modelo-od}
+\pendiente{modelo bayesiano jerárquico: la \gls{eodi} y la \gls{eodh} como información previa;
+validaciones y salidas como datos de conteo; propagación de la incertidumbre}
+
+\section{Asignación de pasajeros}\label{sec:asignacion}
+\pendiente{costo generalizado y elección de ruta; capacidad operacional
+$\kappa_e$ = vehículos por hora $\times$ capacidad por vehículo; saturación
+$u_e = f_e/\kappa_e$ (\cref{eq:capacidad}) con costos crecientes; validación contra los transbordos de la \gls{eodi}}
+
+\section{Diseño de los experimentos contrafactuales}\label{sec:experimentos}
+\pendiente{eliminación de cada ruta (\cref{eq:delta-menos}); construcción del conjunto de rutas
+candidatas factibles sobre corredores existentes (\cref{eq:delta-mas})}
+
+\section{Medidas de desempeño y análisis multicriterio}\label{sec:medidas}
+\pendiente{horas-pasajero, pasajeros sin servicio, transbordos adicionales, tramos sobre
+capacidad; valores de Shapley por muestreo de permutaciones; interdiction para $k$ rutas}
+
+\section{Accesibilidad y equidad}\label{sec:metodo-equidad}
+\pendiente{oportunidades $O_j$; función de impedancia; $\Delta A_g$ por grupo de \gls{ipm}}
+
+\section{Reproducibilidad}\label{sec:reproducibilidad}
+\pendiente{software, versiones, semillas, repositorio}

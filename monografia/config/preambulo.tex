@@ -1,0 +1,93 @@
+% ------------------------------------------------------------------------------------------------
+% PREÁMBULO
+% Formato inspirado en la plantilla oficial UNAL 2023 (Dirección Nacional de Bibliotecas, CC BY 4.0)
+% y en la NTC 1486: márgenes 3 cm superior/izquierdo y 2 cm inferior/derecho, interlineado 1,5,
+% preliminares en números romanos.
+% ------------------------------------------------------------------------------------------------
+
+% --- Idioma y codificación
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot,es-lcroman]{babel}  % «Tabla», 0,5 con coma, romanos en minúscula
+% Nombres como en la plantilla UNAL 2023
+\addto\captionsspanish{%
+  \renewcommand{\contentsname}{Contenido}%
+  \renewcommand{\listfigurename}{Lista de figuras}%
+  \renewcommand{\listtablename}{Lista de tablas}%
+  \renewcommand{\appendixname}{Anexo}%
+  \renewcommand{\bibname}{Referencias}%
+}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% --- Página
+\usepackage[letterpaper, top=3cm, left=3cm, bottom=2cm, right=2cm, headheight=15pt]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+
+% --- Encabezados
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\small\thepage}
+\fancyhead[RE]{\small\nouppercase{\leftmark}}
+\fancyhead[LO]{\small\nouppercase{\rightmark}}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% --- Títulos de capítulo
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\sffamily\huge\bfseries}{\chaptertitlename\ \thechapter}{12pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{0pt}{30pt}
+\titleformat{\section}{\normalfont\sffamily\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\sffamily\large\bfseries}{\thesubsection}{1em}{}
+
+% --- Matemáticas
+\usepackage{amsmath, amssymb, amsthm, mathtools}
+\usepackage{bm}
+
+% --- Figuras, tablas y código
+\usepackage{graphicx}
+\graphicspath{{figuras/}}
+\usepackage{booktabs, tabularx, longtable, multirow}
+\usepackage[font=small, labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\small, breaklines=true, frame=single, columns=fullflexible}
+
+% --- Listas
+\usepackage{enumitem}
+\setlist{itemsep=0.2em}
+
+% --- Siglas y abreviaturas
+\usepackage[nonumberlist, nopostdot, acronym, toc=false]{glossaries}
+\makenoidxglossaries
+
+% --- Bibliografía (APA aproximado; natbib + bibtex funciona en Overleaf y en cualquier instalación)
+\usepackage[authoryear, round]{natbib}
+\bibliographystyle{apalike}
+
+% --- Utilidades
+\usepackage{etoolbox}   % \ifdefempty en la portada
+\usepackage{emptypage}  % páginas en blanco sin número ni encabezado
+
+% --- Enlaces (va casi al final)
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink, noabbrev, spanish]{cleveref}
+
+% --- Notas de trabajo: aparecen resaltadas en el PDF mientras el documento está en borrador.
+%     Para la versión final, cambiar \borradortrue por \borradorfalse y desaparecen.
+\newif\ifborrador
+\borradortrue
+\newcommand{\pendiente}[1]{\ifborrador{\color{orange!80!black}\sffamily\small [Pendiente: #1]}\fi}
+\newcommand{\fuente}[1]{\ifborrador{\color{blue!60!black}\sffamily\small [Material: #1]}\fi}
+
+% --- Notación del trabajo
+\newcommand{\Dmenos}{\Delta^{-}}
+\newcommand{\Dmas}{\Delta^{+}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}

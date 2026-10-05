@@ -1,0 +1,265 @@
+\chapter{Estado del arte}\label{cap:estado-arte}
+% Borrador del 4 de octubre de 2026, versión recortada: se citan las revisiones que organizan cada
+% eje, los antecedentes directos con los que se compara el trabajo y los métodos que se usan. El
+% catálogo completo de referencias verificadas está en bib/referencias.bib.
+
+Este capítulo revisa los trabajos previos en los frentes que combina la monografía: la
+vulnerabilidad de las redes de transporte público (\cref{sec:ea-robustez}), la estimación de
+matrices \gls{od} (\cref{sec:ea-od}), la asignación de pasajeros (\cref{sec:ea-asignacion}), el
+diseño de rutas (\cref{sec:ea-diseno}), la accesibilidad y la equidad (\cref{sec:ea-equidad}) y la
+incertidumbre en los modelos de transporte (\cref{sec:ea-incertidumbre}). La \cref{sec:ea-tm}
+reúne lo publicado sobre \gls{tm}, y la \cref{sec:brecha} identifica el vacío que aborda este
+trabajo.
+
+La revisión se hizo en octubre de 2026 en bases bibliográficas generales, revistas de transporte,
+estadística y física de redes, y repositorios institucionales colombianos, priorizando las revisiones
+de literatura, los trabajos de 2010 a 2026 y los clásicos de cada línea. Los datos bibliográficos de
+cada referencia se verificaron contra su registro oficial.
+
+% ================================================================================================
+\section{Robustez y vulnerabilidad de redes de transporte público}\label{sec:ea-robustez}
+
+La literatura sobre la fragilidad de los sistemas de transporte se divide en dos tradiciones
+\citep{mattsson2015}. La primera, de origen topológico, mide la robustez como la persistencia de la
+conectividad cuando se eliminan vértices o aristas. La segunda mide el impacto de una falla como el
+aumento del costo de viaje de quienes usan la red.
+
+\subsection{La tradición topológica}
+
+Aplicados al transporte público, los estudios topológicos muestran que las propiedades de la red
+dependen fuertemente de su representación \citep{vonferber2009} y que la existencia de caminos
+alternativos es un buen indicador de robustez en redes de metro \citep{derrible2010}. Su limitación
+central se conoce desde hace dos décadas: la intermediación topológica no aproxima la carga real,
+porque ignora el tráfico que circula sobre la infraestructura \citep{kurant2006}.
+
+Una segunda limitación es el término de comparación. Las redes de transporte están embebidas en el
+espacio, y los modelos nulos que solo conservan los grados destruyen esa estructura. La física de
+redes cuenta con modelos nulos espaciales maduros \citep{barthelemy2011}, entre ellos intercambios
+de enlaces que preservan a la vez el grado y la distribución de longitudes \citep{wiedermann2016},
+pero casi no se han usado para evaluar la robustez de sistemas de transporte, y ninguno restringe los
+enlaces a los corredores físicamente disponibles.
+
+\subsection{La vulnerabilidad basada en el usuario}
+
+La segunda tradición se origina en \citet{jenelius2006}, que definen la \emph{importancia} de un
+enlace como el aumento del costo total de viaje, ponderado por la demanda, cuando ese enlace se
+cierra. \citet{rodrigueznunez2014} trasladaron el enfoque al metro de Madrid, y \citet{cats2022}
+lo combinaron con una asignación congestionada en el metro de Ámsterdam: la interrupción del enlace
+más crítico en hora pico cuesta del orden de mil horas-pasajero y afecta, en promedio, a unos siete
+enlaces vecinos. Esta tradición también ha valorado la \emph{adición} de elementos:
+\citet{jenelius2015} miden el valor de una nueva línea de tren ligero en Estocolmo por su efecto
+sobre el bienestar de los pasajeros bajo disrupción.
+
+\subsection{Líneas completas y criticidad con interacciones}
+
+Tomar la \emph{línea} completa como unidad de falla es más reciente. \citet{sun2016} lo hicieron en
+el metro de Shanghái, redistribuyendo los flujos de pasajeros en cada escenario, y
+\citet{cicchini2026} eliminaron líneas de bus completas en Ciudad de México, Río de Janeiro y Buenos
+Aires con una medida de robustez basada en la factibilidad y el costo de los viajes. Es el trabajo
+más cercano a esta monografía en el contexto latinoamericano, pero no modela la capacidad de los
+vehículos ni la congestión. Encontrar las combinaciones de elementos más dañinas es un problema de
+interdicción de redes, con formulaciones y algoritmos bien estudiados \citep{smith2020}.
+
+El valor de Shapley apenas empieza a aplicarse al transporte. \citet{gnecco2021} lo calcularon para
+los puntos de transbordo de una red de transporte público, con una función que integra topología y
+demanda \gls{od}, y \citet{mansoor2026} para enlaces viales, con una función evaluada mediante
+equilibrio estocástico; encontraron que captura mejor la criticidad que la contribución marginal
+respecto a la red completa. Ninguno de los dos trata las rutas como jugadores. El índice de
+interacción entre pares de \citet{grabisch1999}, que distingue elementos complementarios de
+sustitutos, no se ha aplicado a redes de transporte.
+
+% ================================================================================================
+\section{Estimación de matrices origen-destino}\label{sec:ea-od}
+
+Cuando un sistema registra solo la entrada de cada pasajero, el destino se infiere por
+\emph{encadenamiento de viajes}: el destino de una etapa se supone igual al origen de la siguiente.
+El método se aplicó a gran escala en Santiago \citep{Munizaga2012}, y la revisión de
+\citet{Hussain2021} señala como retos pendientes su validación y la cuantificación de la
+incertidumbre. Requiere microdatos por tarjeta y produce matrices deterministas.
+
+La alternativa trata la matriz como un parámetro desconocido de un problema inverso del que solo se
+observan conteos agregados. En la versión bayesiana, iniciada por \citet{tebaldi1998}, los flujos son
+variables Poisson latentes con previas jerárquicas; la falta de identificación hace que el resultado
+dependa de la previa. \citet{Hazelton2015} mostró cómo muestrear correctamente flujos enteros
+compatibles con los conteos, y \citet{Perrakis2015} propusieron mezclas de Poisson con covariables,
+comparando MCMC con INLA.
+
+Dos trabajos recientes están muy cerca del problema de esta monografía. \citet{Blume2022}
+estimaron la matriz \gls{od} del metro de Nueva York usando \emph{solo} los conteos de entrada y
+salida de los torniquetes de cada estación, con Hamiltonian Monte Carlo y un modelo del desfase
+entre entrada y salida. \citet{Chen2025} estimaron matrices variables en el tiempo a partir de
+subidas y bajadas, con una parametrización multinomial que supera al ajuste proporcional iterativo y
+cuantifica la incertidumbre.
+
+Combinar una muestra con información de destino y conteos completos es un problema antiguo.
+\citet{Spiess1987} modeló la encuesta como una observación adelgazada de flujos Poisson, y
+\citet{Parry2012} mostraron, en un marco bayesiano, que una muestra pequeña con información de ruta
+reduce mucho la incertidumbre de la matriz.
+
+% ================================================================================================
+\section{Asignación de pasajeros y elección de ruta}\label{sec:ea-asignacion}
+
+La asignación basada en frecuencias es la familia dominante para sistemas de alta frecuencia como
+las troncales de \gls{tm} \citep{Liu2010}. Parte de las estrategias óptimas de \citet{spiess1989} y
+se extendió a redes congestionadas haciendo que el costo crezca con la carga \citep{decea1993} o
+imponiendo capacidades estrictas mediante frecuencias efectivas que disminuyen con la carga
+\citep{Cepeda2006}.
+
+Los parámetros del costo generalizado tienen una literatura propia. Los metaanálisis británicos
+sitúan el valor de un minuto de espera en 1,76 minutos de viaje a bordo y el de un minuto de
+caminata en 1,68 \citep{Wardman2004}, y la penalidad pura por transbordo se ha estimado entre 15 y
+18 minutos equivalentes \citep{GarciaMartinez2018}. Estos valores no se transfieren bien entre
+ciudades, de modo que conviene calibrarlos con datos locales. La estimación y validación de la
+elección de ruta usa hoy datos de tarjeta con registro de entrada y salida
+\citep[por ejemplo,][]{Nassir2019}, que \gls{tm} no tiene.
+
+En los sistemas BRT con servicios expresos, la asignación por líneas comunes con capacidad se ha
+usado para diseñar servicios en un corredor \citep{leiva2010}. Para Bogotá, \citet{hidalgo2013b}
+documentaron la capacidad práctica del sistema: hasta 43.000 pasajeros por hora y sentido, con una
+ocupación media de 150 pasajeros por articulado.
+
+% ================================================================================================
+\section{Diseño de rutas de transporte público}\label{sec:ea-diseno}
+
+El diseño de redes de transporte público es un problema de dos niveles: el planificador elige rutas
+y frecuencias, y los pasajeros responden según un modelo de asignación \citep{farahani2013}. La
+revisión más reciente concluye que, por su complejidad, todavía no hay técnicas de optimización
+listas para usarse en redes reales \citep{DuranMicco2022}. Casi todos los métodos comparten un
+núcleo: generar rutas candidatas ---por ejemplo, a partir de los caminos más cortos de los pares
+\gls{od} con más demanda \citep{Baaj1991}---, asignar la demanda y calcular indicadores.
+
+En la planeación de líneas, una línea se elige de un \emph{conjunto de candidatas} dado de antemano
+\citep{Schobel2012}, y la calidad de ese conjunto condiciona la del resultado \citep{Gattermann2017}.
+Para los corredores BRT, \citet{Larrain2016} identificaron cuándo se justifican los servicios de
+parada limitada: sus beneficios crecen con la concentración de la demanda y la carga del tramo
+crítico. Este paradigma ---generar candidatas y evaluarlas con un modelo de demanda y asignación---
+es distinto de la predicción de enlaces, que estima qué aristas aparecerán en una red a partir de su
+topología \citep{LibenNowell2007}.
+
+% ================================================================================================
+\section{Accesibilidad y equidad}\label{sec:ea-equidad}
+
+Las medidas de accesibilidad más usadas, gravitacionales o de oportunidades acumuladas, producen
+ordenamientos muy correlacionados \citep{Kapatsila2023}, pero la magnitud de un \emph{cambio} de
+accesibilidad sí depende del umbral elegido \citep{Pereira2019b}. La equidad se entiende hoy como
+un problema de justicia distributiva sobre la accesibilidad \citep{Pereira2017}, y entre los índices
+de desigualdad solo el de Theil se descompone exactamente en desigualdad entre y dentro de grupos
+\citep{Shorrocks1980}.
+
+Los trabajos más cercanos a esta monografía evalúan cómo cambia la distribución de la
+accesibilidad cuando cambia la oferta. En Río de Janeiro, las expansiones del BRT beneficiaron más a
+los grupos de mayores ingresos y los recortes de servicio perjudicaron más a los más pobres
+\citep{Pereira2019a}. \citet{Karner2018} propuso evaluar la equidad de los cambios de servicio
+ruta por ruta con accesibilidad, en lugar de contar la población dentro de un área de influencia.
+
+En Bogotá, \citet{bocarejo2012a} propusieron una accesibilidad al empleo que combina tiempo y gasto
+en transporte, y \citet{guzman2017} documentaron fuertes desigualdades de accesibilidad por grupo de
+ingreso en la ciudad-región. \citet{SantanaPalacios2025} mostró, para TransMiCable, que un área de
+influencia fija subestima a los beneficiarios en un orden de magnitud. Estos estudios agrupan a la
+población por estrato o por ingreso zonal; ninguno usa el \gls{ipm} por manzana, que el DANE publicó
+por primera vez en 2020 a partir del Censo de 2018 \citep{DANE2020}.
+
+% ================================================================================================
+\section{Incertidumbre en los modelos de transporte}\label{sec:ea-incertidumbre}
+
+La incertidumbre de las entradas y los parámetros de un modelo de transporte se propaga a lo largo
+de la cadena de modelos y suele acumularse entre etapas \citep{Zhao2002}; las revisiones concluyen
+que un pronóstico puntual sin intervalo es engañoso \citep{Rasouli2012}. Existe una tradición de
+calibración bayesiana de modelos de red, que propaga la distribución a posteriori de los parámetros
+hasta las salidas del modelo \citep{Molina2005}, y en transporte público se han estimado modelos
+bayesianos de asignación con datos de tarjeta \citep{Rahbar2019}.
+
+En el análisis de vulnerabilidad, ignorar la incertidumbre de la demanda puede identificar mal los
+elementos más críticos \citep{Chen2012}. Sin embargo, la literatura trata esa incertidumbre como
+aleatoriedad de escenarios. No se encontró ningún trabajo que propague la distribución a posteriori
+de una matriz \gls{od} estimada hasta los indicadores de criticidad de las rutas, ni que reporte
+intervalos creíbles para el efecto de eliminar o agregar una ruta.
+
+% ================================================================================================
+\section{Estudios sobre TransMilenio y Bogotá}\label{sec:ea-tm}
+
+\textbf{Datos y demanda.} \citet{garciaarteaga2023} construyeron redes diarias de viajes con las
+validaciones de \gls{tm} para medir las disrupciones de la pandemia. \citet{Villalobos2021}
+propusieron un modelo de trayectorias para la red troncal que infiere los destinos por simetría,
+asigna rutas con caminos mínimos dependientes del horario y estima la ocupación de cada bus; es el
+antecedente técnico más cercano a la asignación de este trabajo. \citet{romero2017}, en un trabajo de
+maestría en la Universidad de los Andes, estimaron la matriz \gls{od} de la troncal por encadenamiento
+de viajes con 14,2 millones de validaciones de una semana de 2016, y la compararon con la matriz que
+\gls{tmsa} recibe cada semestre del operador de recaudo. \citet{alayon2026}, con más de 2.300 millones
+de validaciones entre 2023 y 2025, construyeron una matriz \gls{od} de 2.828 zonas y mostraron que es
+estable entre semestres. Todas estas matrices son deterministas: ninguna cuantifica su incertidumbre
+ni combina la Encuesta de Movilidad con los conteos de entradas y salidas.
+
+\textbf{Diseño de servicios.} \gls{tmsa} ha documentado sus propios métodos. \citet{tmsa2021}
+describen cómo un modelo de optimización produjo un diseño inicial de rutas para la hora pico, que
+después se ajustó a las restricciones de flota y de capacidad en las paradas, entre otras cosas
+\emph{eliminando rutas de baja demanda} y recalculando las frecuencias con un modelo de asignación.
+\citet{morenoTrivino2021} evaluaron escenarios de estructura de rutas y recomiendan mantener las
+rutas diametrales en el corto plazo para no colapsar las estaciones centrales por transbordos. Son
+los trabajos más cercanos a esta monografía, pero su objetivo es un diseño operacional factible: no
+reportan efectos por ruta, incertidumbre ni equidad.
+
+\textbf{Evaluaciones de impacto y equidad.} La evaluación contrafactual más sólida de \gls{tm} es la
+de \citet{tsivanidis2026}, un modelo urbano de equilibrio general en el que el valor del tiempo capta
+solo el 52\,\% de las ganancias de bienestar; un análisis de red de corto plazo, sin relocalización,
+mide solo una parte del efecto de una intervención. En equidad, \citet{bocarejo2016} evaluaron con
+un modelo de cuatro etapas el efecto de distintos esquemas tarifarios del \gls{sitp} sobre la
+accesibilidad por nivel socioeconómico, y en la Universidad Nacional \citet{cortesCifuentes2018}
+evaluó la accesibilidad de la red por condición socioeconómica con nuevas troncales. Estos escenarios
+se refieren a tarifas o a nueva infraestructura; ninguno evalúa servicios troncales individuales.
+No se encontró ninguna medida de criticidad de rutas de \gls{tm}.
+
+% ================================================================================================
+\section{Síntesis: la brecha que aborda este trabajo}\label{sec:brecha}
+
+Cada componente de este trabajo tiene antecedentes sólidos, pero su combinación no se ha hecho, y en
+particular no para \gls{tm}. La \cref{tab:brecha} resume, para cada componente, el trabajo más
+cercano y lo que falta.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Antecedentes más cercanos y aporte de este trabajo en cada componente.}
+  \label{tab:brecha}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm}
+                               >{\raggedright\arraybackslash}X
+                               >{\raggedright\arraybackslash}X}
+    \toprule
+    Componente & Antecedente más cercano & Lo que falta y aporta este trabajo \\
+    \midrule
+    Vulnerabilidad de rutas &
+      Eliminación de líneas completas, sin capacidad \citep{cicchini2026}; importancia ponderada
+      por demanda \citep{jenelius2006} &
+      Efecto de eliminar cada ruta troncal con asignación de pasajeros y capacidad, en un BRT con
+      servicios superpuestos \\
+    Adición de rutas &
+      Valor de nuevas líneas \citep{jenelius2015}; selección en un conjunto de candidatas
+      \citep{Schobel2012} &
+      Eliminación y adición evaluadas con las mismas métricas y el mismo modelo \\
+    Criticidad con interacciones &
+      Shapley para transbordos \citep{gnecco2021} y enlaces viales \citep{mansoor2026} &
+      Shapley con las rutas como jugadores y la asignación como función característica \\
+    Matriz \gls{od} &
+      \gls{od} bayesiana desde entradas y salidas \citep{Blume2022}; \gls{od} determinista de
+      Bogotá \citep{alayon2026} &
+      Primera \gls{od} de \gls{tm} con incertidumbre, combinando conteos y encuesta de
+      interceptación \\
+    Asignación &
+      Asignación de la red troncal sin datos de salida \citep{Villalobos2021} &
+      Validación contra los transbordos declarados por 46.046 pasajeros \\
+    Equidad &
+      Cambios de red y accesibilidad por ingreso \citep{Pereira2019a}; escenarios tarifarios en
+      Bogotá \citep{bocarejo2016} &
+      Cambio de accesibilidad por grupo de \gls{ipm} atribuible a cada ruta troncal \\
+    Incertidumbre &
+      Vulnerabilidad con escenarios de demanda \citep{Chen2012} &
+      Intervalos creíbles para $\Dmenos$, $\Dmas$, los valores de Shapley y $\Delta A_g$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+En síntesis, el aporte de este trabajo no es un método nuevo en ninguno de los componentes, sino su
+integración en un marco contrafactual coherente para la red troncal de \gls{tm}, con la
+incertidumbre de la demanda propagada hasta las conclusiones. Los trabajos de \gls{tmsa}
+\citep{tmsa2021, morenoTrivino2021} son los más cercanos en el objeto, y este trabajo se distingue de
+ellos en el objetivo: no busca un diseño operacional factible, sino medir, con su incertidumbre,
+cuánto aporta cada ruta al desempeño del sistema y a la accesibilidad de cada grupo.

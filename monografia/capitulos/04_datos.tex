@@ -1,0 +1,301 @@
+\chapter{Datos}\label{cap:datos}
+% Borrador del 4 de octubre de 2026. Los valores marcados como pendientes salen de los scripts
+% analisis/02_gtfs_oferta.R, 03_demanda_conteos.R, 04_encuesta_2023.R y 05_caracterizacion_red.R.
+
+% Figura opcional: si el archivo todavía no existe, se muestra una nota en lugar de un error
+\newcommand{\figurasiexiste}[3]{%
+  \begin{figure}[htbp]
+    \centering
+    \IfFileExists{figuras/#1}{\includegraphics[width=\textwidth]{#1}}%
+      {\fbox{\parbox{0.8\textwidth}{\centering\pendiente{figura \texttt{\detokenize{#1}}: correr el script correspondiente}}}}
+    \caption{#2}\label{#3}
+  \end{figure}}
+
+El trabajo combina tres tipos de información: la oferta del sistema, descrita por el \gls{gtfs}; la
+demanda observada, en los conteos de entradas y salidas por estación, y la demanda declarada, en la
+Encuesta de Movilidad 2023. Este capítulo describe cada fuente (\cref{sec:fuentes}), cómo se
+cruzan (\cref{sec:cruces}), los problemas de calidad encontrados (\cref{sec:calidad}) y la estructura
+de la red troncal que resulta (\cref{sec:descriptivo}). Todo el procesamiento está en scripts de R
+reproducibles (\cref{anx:reproducibilidad}).
+
+% ================================================================================================
+\section{Fuentes}\label{sec:fuentes}
+
+\subsection{Oferta: el GTFS de TransMilenio}
+
+El \gls{gtfs} es el formato estándar en el que los operadores publican su oferta programada: rutas,
+paradas, viajes y horarios. \gls{tmsa} publica una versión casi a diario; se usa la del 30 de
+septiembre de 2026, para que la oferta corresponda al mismo periodo que los conteos de demanda. La
+elección importa: el corredor de la avenida Ciudad de Cali Sur, con las estaciones Tibanica,
+Laureles e Islandia, empezó a operar en agosto de 2026 y no aparece en las versiones anteriores.
+De sus once archivos se usan cinco: \texttt{routes} (rutas),
+\texttt{trips} (viajes), \texttt{stop\_times} (hora de paso de cada viaje por cada parada),
+\texttt{stops} (paradas y estaciones) y \texttt{calendar} (días de operación de cada servicio). La
+red troncal se identifica por el operador \texttt{agency\_id = 1}; los demás corresponden a
+alimentadores, servicios zonales y TransMiCable.
+
+La red troncal tiene 113 rutas y 40.599 viajes programados: 17.799 en día hábil, 14.061 el sábado y
+8.739 el domingo. A diferencia de muchos \gls{gtfs}, este no describe la oferta por frecuencias sino
+con horarios explícitos para cada viaje, y los tiempos de recorrido de una misma ruta cambian a lo
+largo del día: son mayores en las horas de más tráfico. Dos limitaciones deben tenerse en cuenta:
+todas las horas están marcadas como aproximadas (\texttt{timepoint = 0}) y ninguna parada tiene
+tiempo de detención, porque la hora de llegada coincide siempre con la de salida.
+
+Una misma ruta puede tener varios patrones de parada, por ejemplo una variante que recorre solo
+una parte del trazado: en día hábil, 37 de las 113 rutas tienen más de un patrón, y ninguna más de
+seis. Un viaje típico pasa por 15 estaciones (entre 10 y 24 en el 90\,\% central de los viajes) y
+dura 56 minutos (entre 26 y 94). En la punta de la mañana, entre las 6:00 y las 8:00, operan 98 rutas
+con un intervalo mediano de 4,4 minutos ---entre 3,1 y 7,1 minutos para el 80\,\% central de las
+rutas---, lo que suma unos 1.375 buses por hora en toda la red. La hora con más salidas programadas es
+la de 6:00 a 7:00, con 1.441 viajes (\cref{fig:viajes-hora}).
+
+\figurasiexiste{viajes_por_hora.pdf}{Viajes troncales programados en un día hábil según la hora de
+salida. Fuente: GTFS de \gls{tmsa}, 30 de septiembre de 2026.}{fig:viajes-hora}
+
+\subsection{Demanda observada: entradas y salidas por estación}
+
+\gls{tmsa} publica diariamente, desde el 1 de marzo de 2024, los registros de entradas y salidas de
+cada torniquete del sistema troncal, agregados cada 15 minutos. Se toma como periodo de referencia
+los 22 días hábiles de septiembre de 2026. En ese periodo se registraron en promedio 1,91 millones de
+entradas y 2,20 millones de salidas diarias, con poca variación entre días (entre 1,85 y 1,97
+millones de entradas). La demanda se concentra en la mañana: la hora de 6:00 a 7:00 es la de más
+entradas, con unas 205.000, y entre las 6:00 y las 8:00 entra el 21\,\% de los pasajeros del día
+(\cref{fig:demanda-hora}). Las salidas alcanzan su máximo una hora después, entre las 7:00 y las
+8:00. Los portales concentran la demanda: los diez puntos con más entradas son portales o cabeceras,
+encabezados por Portal El Dorado, con unas 81.000 entradas diarias contando las de su corral de
+alimentadores, y por Portal Norte y Portal Américas, con unas 70.000 cada uno.
+
+Los registros identifican a cada pasajero solo al entrar o al salir, sin vincular la entrada con la
+salida. Por eso informan los totales de filas y columnas de la matriz \gls{od}
+(\cref{eq:marginales}), pero no sus celdas. Además, esos totales no coinciden: en el periodo se
+registraron 1,153 salidas por cada entrada. La razón varía mucho entre estaciones: para el 80\,\%
+central está entre 0,95 y 1,50, pero llega a 1,9 en Avenida Jiménez y a 3,4 en Calle 22, mientras que
+en Avenida Ciudad de Cali es de 0,74. Los corrales de alimentadores registran el paso en un solo
+sentido ---el de Portal El Dorado casi solo entradas, el de Molinos casi solo salidas---, lo que da a
+esas estaciones razones extremas (0,72 y 2,26).
+
+La principal causa de la diferencia es la evasión del pago: quien se cuela no pasa por el torniquete
+de entrada, pero sí suele salir por el de salida. \gls{tmsa} mide la evasión por muestreo; la medición
+de línea base, hecha con la Universidad Nacional mediante el análisis de 13.800 horas de video en 40
+estaciones y portales, la estimó en 15,4\,\% de los usuarios del componente troncal
+\citep{tmsa2019evasion}. Las cifras más recientes la sitúan en 13,1\,\% en el segundo semestre de
+2024, 15,2\,\% en el segundo semestre de 2025 y 18,0\,\% en el primer semestre de 2026
+\citep{infobae2026evasion}. Los conteos son coherentes con esa magnitud: en septiembre de 2026 hubo en
+promedio unas 292.000 salidas más que entradas por día, y si las salidas registraran a todos los
+pasajeros, la razón de 1,153 implicaría que el 13\,\% de quienes viajan no validó al entrar. Que la
+cifra oficial sea algo mayor es esperable, porque una parte de los evasores también sale sin pasar por
+un torniquete.
+
+Para el modelo de demanda esto tiene dos consecuencias. Las entradas subestiman la demanda real, de
+modo que los totales de fila de la matriz \gls{od} no pueden tomarse directamente de las
+validaciones. Y como la evasión no es uniforme entre estaciones, la corrección debe ser específica de
+cada una o, al menos, de cada corredor. Las estaciones del centro sobre la Caracas, con razones muy
+altas, pueden reflejar además los accesos temporales habilitados durante las obras del metro.
+\pendiente{solicitar a TMSA el estudio de evasión por estación o corredor (ver 04\_datos\_a\_solicitar.md)}
+
+\figurasiexiste{demanda_por_hora.pdf}{Entradas y salidas medias por hora en los días hábiles de
+septiembre de 2026.}{fig:demanda-hora}
+
+\subsection{Demanda declarada: la Encuesta de Movilidad 2023}
+
+La Encuesta de Movilidad 2023 de la Secretaría Distrital de Movilidad \citep{sdm2024} es la más
+reciente: se realiza cada cuatro años, y la siguiente correspondería a 2027. Tiene dos componentes
+útiles para este trabajo.
+
+\textbf{La encuesta de hogares} (\gls{eodh}) recoge todos los viajes de un día de 22.755 hogares de
+Bogotá y 20 municipios vecinos, divididos en etapas. Registra 13.076 etapas en \gls{tm}, que
+representan unos 2,14 millones de etapas diarias una vez aplicados los factores de expansión. Para
+cada una, la estación de abordaje aparece codificada (variable \texttt{d15}) en el 87,4\,\% de los
+casos, y la estación de bajada como texto libre (\texttt{d20}). La estación de abordaje solo está en
+la base sin procesar; la base procesada que publica la Secretaría la elimina.
+
+\textbf{La encuesta de interceptación} (\gls{eodi}) entrevistó a 46.046 usuarios del BRT en 130
+estaciones, en las puntas de la mañana (18.842) y de la tarde (27.204). Cada registro indica la
+estación donde se hizo la encuesta, la estación por la que el usuario saldrá del sistema, si hará un
+transbordo y en qué estación, el origen y el destino del viaje completo, los modos de acceso y
+egreso, y el estrato del usuario, con un factor de expansión. Es, en la práctica, una muestra de la
+matriz \gls{od} entre estaciones en hora pico, con información adicional sobre la ruta seguida.
+
+\subsection{Información socioeconómica y territorial}
+\pendiente{\gls{ipm} y población por manzana (Censo 2018, \citealp{DANE2020}); zonas \gls{zat} de la
+encuesta; localidades. Se incorpora cuando se construya la capa de equidad}
+
+% ================================================================================================
+\section{Procesamiento y cruces}\label{sec:cruces}
+
+La unidad común de todas las fuentes es la \emph{estación troncal}. Cada fuente la identifica de
+manera distinta, y cada cruce requiere una regla propia (\cref{tab:cruces}).
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Identificación de las estaciones en cada fuente y regla de cruce con el GTFS.}
+  \label{tab:cruces}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.3cm}
+                               >{\raggedright\arraybackslash}X
+                               >{\raggedright\arraybackslash}X}
+    \toprule
+    Fuente & Cómo identifica la estación & Regla de cruce \\
+    \midrule
+    GTFS & Paradas por vagón, agrupadas en estaciones (\texttt{parent\_station}) & Se usa la estación como nodo \\
+    Entradas y salidas & Código de \gls{tmsa}, a veces distinto por plataforma o punto temporal &
+      Código numérico, con una tabla de equivalencias para 19 códigos (plataformas y accesos
+      temporales, el corredor Av. Cali Sur, los corrales de alimentadores y Granja - Carrera 77) y
+      6 códigos excluidos por no ser estaciones troncales (TransMiCable y bicicleteros) \\
+    \gls{eodh}, abordaje & Código de la encuesta (\texttt{d15}) con su nombre & Nombre de la estación \\
+    \gls{eodh}, bajada & Texto libre & Nombre exacto, nombre contenido en el texto o similitud de
+      Jaro-Winkler \\
+    \gls{eodi}, encuesta & Código del punto y coordenadas & Estación del GTFS más cercana \\
+    \gls{eodi}, salida y transbordo & Nombre & Igual que la bajada de la \gls{eodh} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+En los conteos, las 143 estaciones de la red tienen registros, y todas las entradas quedan asignadas
+a una estación salvo las de TransMiCable y los bicicleteros. La tabla de equivalencias heredada del
+trabajo previo se corrigió en dos puntos: los corrales de alimentadores y la estación Granja - Carrera
+77 estaban excluidos, aunque registran unas 31.000 y 5.900 entradas diarias, respectivamente.
+En las encuestas, los nombres se emparejan en cuatro pasos sucesivos: coincidencia exacta del nombre
+---también sin la parte que corresponde al patrocinador, porque el \gls{gtfs} llama, por ejemplo,
+«Calle 100 - Marketmedios» a la estación que los encuestados llaman «Calle 100»---; todas las
+palabras del texto contenidas en el nombre de una sola estación; el nombre de una estación contenido
+en un texto más largo, y similitud de Jaro-Winkler. Se agregaron además alias para estaciones que
+cambiaron de nombre después de 2023 (Simón Bolívar es hoy Movistar Arena, y Recinto Ferial,
+Corferias) y equivalencias para los intercambios que tienen dos registros en el \gls{gtfs}, como
+Ricaurte y Avenida Jiménez. La \cref{tab:encuestas} resume el resultado.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Cruce de las encuestas con las estaciones. «Red de 2026» son las 143 estaciones con
+  servicio troncal en septiembre de 2026; los pares posibles entre ellas son $143 \times 142 =
+  20.306$.}
+  \label{tab:encuestas}
+  \begin{tabular}{lrr}
+    \toprule
+    & \gls{eodh} & \gls{eodi} \\
+    \midrule
+    Registros en \gls{tm} & 13.076 etapas & 46.046 encuestas \\
+    Estación de abordaje cruzada con una estación (con la red de 2026) & 85,8\,\% (80,2\,\%) & 127 de 130 puntos \\
+    Estación de bajada o salida cruzada (con la red de 2026) & 84,9\,\% (80,6\,\%) & 97,8\,\% (90,9\,\%) \\
+    Registros con origen y destino en la red de 2026 & 8.281 & 36.617 \\
+    Pares \gls{od} distintos observados & 3.851 (19\,\%) & 9.884 (49\,\%) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+En la \gls{eodi}, la estación donde se hizo cada encuesta se ubica por sus coordenadas: la estación
+más cercana está a una mediana de 23\,m. Tres de los 130 puntos de encuesta quedan a más de 2\,km de
+cualquier estación, en el extremo sur de la ciudad, y se descartan; uno de ellos traía además la
+longitud con el signo invertido. La estación de transbordo se identifica en todos los casos en que el
+encuestado declara transbordar, el 34\,\% del total. Las únicas salidas que no corresponden a una
+estación troncal son las de TransMiCable y las respuestas «no sabe o no responde».
+
+La encuesta de interceptación observa casi la mitad de los pares de estaciones posibles, pero con
+pocas encuestas por par: la mediana es de 2 y el percentil 90, de 8. Es una muestra informativa de la
+estructura de la matriz \gls{od} en hora pico, pero no basta por sí sola para estimar cada celda, lo
+que justifica combinarla con los conteos en un modelo estadístico (\cref{cap:metodologia}).
+
+% ================================================================================================
+\section{Calidad de los datos}\label{sec:calidad}
+
+La revisión de la red construida en el trabajo previo encontró tres problemas.
+
+\textbf{Bucles dentro de una ruta.} Dos rutas (A60 y una de las rutas 5) no formaban caminos simples:
+alguna estación tenía dos sucesores o dos predecesores dentro de la misma ruta. Ambas tienen dos
+patrones de parada en día hábil, y aquella construcción reunía en una sola secuencia las paradas de
+todas las variantes de una ruta, de modo que unía estaciones que ningún bus recorre de forma
+consecutiva. La red de este trabajo se construye viaje por viaje, a partir de la secuencia de paradas
+de cada viaje programado, lo que elimina el problema.
+
+\textbf{Autolazos.} En una ruta, cada uno de sus 673 viajes programados se detiene en dos vagones
+consecutivos de la misma estación. Al agrupar los vagones en estaciones, esas paradas producen una
+arista de una estación a sí misma, que se descarta.
+
+\textbf{Tramos largos.} De los tramos de la red, 26 superan los 5\,km y 2 los 10\,km; el mayor, de
+16,8\,km, une Bosa con Calle 100. No son errores sino servicios expresos que saltan estaciones, pero
+tienen una consecuencia para el análisis: en una medida basada en número de saltos, un tramo expreso
+de 17\,km cuenta igual que uno de 1,4\,km, la longitud mediana de un tramo. Por eso la carga se mide
+en este trabajo con tiempos y flujos de pasajeros, no con saltos.
+
+Con estas correcciones, la red troncal de día hábil de septiembre de 2026 tiene 143 estaciones y
+746 tramos dirigidos. Cada tramo está servido en promedio por dos rutas, y el más compartido por diez.
+
+Las otras dos limitaciones relevantes son la discrepancia entre entradas y salidas ya descrita y la
+diferencia temporal entre fuentes. La encuesta es de 2023, mientras que la oferta y los conteos son de
+2026, y entre una fecha y otra la red cambió: abrió el corredor de la avenida Ciudad de Cali Sur y
+varias estaciones que aparecen en el \gls{gtfs} no tienen servicio troncal en septiembre de 2026.
+Son ocho: siete sobre la avenida Caracas (Calle 19, Calle 34, Calle 45, Calle 63, Calle 76, Hospital y
+Tercer Milenio), donde se construye la primera línea del metro, y SENA. En la encuesta de
+interceptación, 2.818 encuestas se hicieron en esas estaciones y 3.186 declararon salir por ellas; en
+la de hogares, 566 etapas terminan en ellas. Esa demanda existe en 2026, pero entra y sale por otras
+estaciones, de modo que el modelo de demanda debe reasignarla, por ejemplo a la estación abierta más
+cercana del mismo corredor.
+\pendiente{definir la regla de reasignación en el capítulo 5 (TMSA asigna los accesos temporales a
+estaciones vecinas en los conteos)}
+
+% ================================================================================================
+\section{Caracterización de la red troncal}\label{sec:descriptivo}
+
+Para describir la estructura de la red se usa la representación en espacio L
+(\cref{sec:representaciones}): los vértices son estaciones y hay un tramo dirigido de una estación a
+otra cuando algún viaje de día hábil pasa por ellas de forma consecutiva. La \cref{tab:red} resume
+sus propiedades.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Propiedades de la red troncal en espacio L, día hábil de septiembre de 2026. Las medidas
+  de grado, transitividad, asortatividad, conectividad y núcleo se calculan sobre el grafo no dirigido
+  subyacente.}
+  \label{tab:red}
+  \begin{tabular}{lr}
+    \toprule
+    Medida & Valor \\
+    \midrule
+    Estaciones & 143 \\
+    Tramos dirigidos (aristas no dirigidas) & 746 (377) \\
+    Densidad (dirigida) & 0,037 \\
+    Reciprocidad & 0,989 \\
+    Componentes fuertemente conexas & 1 \\
+    Diámetro (saltos) & 12 \\
+    Distancia media (saltos) & 4,73 \\
+    Grado medio, mediano y máximo & 5,27; 5; 16 \\
+    $\kappa = \langle k^2 \rangle / \langle k \rangle$ & 6,45 \\
+    Transitividad global & 0,359 \\
+    Asortatividad por grado & 0,247 \\
+    Conectividad de vértices y de aristas & 1 y 1 \\
+    Puntos de articulación & 13 \\
+    Núcleo máximo ($k$-core) y estaciones en él & 4; 78 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Conectividad.} La red es fuertemente conexa: desde cualquier estación se puede llegar a
+cualquier otra respetando el sentido de los tramos, y casi todos los tramos se recorren en ambos
+sentidos (reciprocidad de 0,989). Pero esa conectividad es frágil: basta eliminar una sola estación o
+un solo tramo para desconectarla, y 13 estaciones son puntos de articulación cuya pérdida separa
+alguna parte de la red. Un poco más de la mitad de las estaciones (78) forma un núcleo en el que cada
+una tiene al menos cuatro vecinas dentro del núcleo; el resto son ramales periféricos.
+
+\textbf{Grado.} La mayoría de las estaciones tiene entre 3 y 7 vecinas, y solo dos superan las diez:
+Avenida Jiménez (16) y Ricaurte (15), los grandes puntos de intercambio del sistema
+(\cref{fig:grado}). La distribución decae rápidamente, sin la cola larga de las redes libres de escala,
+como se espera en una red de transporte embebida en el espacio. La asortatividad positiva indica que
+las estaciones de grado alto tienden a conectarse entre sí y las de grado bajo también, lo que
+corresponde a corredores formados por cadenas de estaciones similares \citep{barabasi2016}. Por eso
+el umbral de percolación teórico que se obtendría con la ecuación~\eqref{eq:fc} ($f_c \approx 0{,}82$)
+no es aplicable aquí: supone una red sin correlaciones ni estructura espacial. La robustez de la red
+se evalúa por simulación en el \cref{anx:nulos}.
+
+\figurasiexiste{grado.pdf}{Distribución del grado de las estaciones en el grafo no dirigido
+subyacente: frecuencias (izquierda) y función de supervivencia en escala logarítmica
+(derecha).}{fig:grado}
+
+\textbf{Centralidad.} Las estaciones con mayor intermediación son Avenida Jiménez (0,253), Ricaurte
+(0,171), Ciudad Universitaria (0,118), Héroes (0,114) y Calle 40 Sur (0,106). Las que más viajes
+programados reciben son Ricaurte (10.258 al día), Avenida Jiménez (7.820), Toberín (7.194),
+Universidad Nacional (6.766) y Avenida 39 (6.698). Las dos medidas coinciden en los dos grandes
+intercambiadores, pero en general se parecen menos de lo que podría esperarse: la correlación de
+Spearman entre ellas es de 0,54. Calle 57, por ejemplo, está entre las diez estaciones con más
+viajes programados, con 5.868, pero su intermediación es casi nula (0,003), porque está en un
+corredor sin caminos alternativos. La intensidad del servicio responde a la demanda, que la
+topología no ve. Es la limitación señalada por \citet{kurant2006}, y la razón por la cual este
+trabajo mide la importancia de las rutas con flujos de pasajeros y no con la intermediación.
