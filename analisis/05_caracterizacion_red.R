@@ -12,8 +12,12 @@ g.nd <- if (exists('as_undirected')) as_undirected(g, mode = 'collapse') else as
 
 k <- degree(g.nd)
 
+# Viajes de día hábil que paran en cada estación, contados una vez (la suma de los viajes de los
+# tramos de entrada y de salida contaba casi dos veces cada viaje que pasa)
+pasan <- oferta$st[trip_id %in% oferta$viajes[habil == TRUE, trip_id] & !is.na(estacion),
+                   .(viajes = uniqueN(trip_id)), by = estacion]
 estaciones <- data.table(estacion = V(g)$name, nombre = V(g)$nombre, grado = k,
-                         viajes = strength(g, mode = 'all', weights = E(g)$viajes),
+                         viajes = pasan$viajes[match(V(g)$name, as.character(pasan$estacion))],
                          intermediacion = betweenness(g, directed = TRUE, weights = NA, normalized = TRUE),
                          nucleo = coreness(g.nd))
 

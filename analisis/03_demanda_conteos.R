@@ -17,7 +17,9 @@ leer.dia <- function(fecha) {
   x[, codigo := as.character(as.numeric(sub('^\\((\\d+)\\).*$', '\\1', Estacion)))]   # '(10000)Portal...' -> '10000'
   x[, .(entradas = sum(as.numeric(Entradas_E)), salidas = sum(as.numeric(Salidas_S))),
     by = .(fecha = Fecha_Transaccion, codigo, nombre = trimws(sub('^\\(\\d+\\)', '', Estacion)),
-           hora = as.integer(substr(Tiempo, 1, 2)))]
+           linea = trimws(sub('^\\(\\d+\\)', '', Linea)),
+           hora = as.integer(substr(Tiempo, 1, 2)),
+           cuarto = 60L * as.integer(substr(Tiempo, 1, 2)) + as.integer(substr(Tiempo, 4, 5)))]   # minuto del día
 }
 
 conteos <- rbindlist(lapply(fechas, leer.dia))
@@ -44,6 +46,17 @@ por.estacion <- conteos[!codigo %in% excluir & en.red == TRUE,
 por.estacion[oferta$estaciones, on = 'estacion', nombre := i.nombre]
 por.estacion[, razon := salidas / entradas]
 
+# Por estación y hora, para contrastar con los aforos de la EODI (06_diagnostico_od.R)
+estacion.hora <- conteos[!codigo %in% excluir & en.red == TRUE,
+                         .(entradas = sum(entradas) / n.dias, salidas = sum(salidas) / n.dias), by = .(estacion, hora)]
+
+# Por día y cuarto de hora, y la zona troncal de cada estación según TMSA, para el modelo OD (07_insumos_od.R).
+# La zona es la de más entradas, porque los códigos que se agregan a otra estación pueden traer otra
+dia.cuarto <- conteos[!codigo %in% excluir & en.red == TRUE,
+                      .(entradas = sum(entradas), salidas = sum(salidas)), by = .(fecha, estacion, cuarto)]
+zona <- conteos[!codigo %in% excluir & en.red == TRUE, .(entradas = sum(entradas)), by = .(estacion, linea)][
+  order(-entradas)][!duplicated(estacion), .(estacion, linea)]
+
 sin.cruce <- conteos[en.red == FALSE & !codigo %in% excluir, .(entradas = sum(entradas) / n.dias), by = .(codigo, nombre)]
 
 res <- resumen(
@@ -65,10 +78,22 @@ print(por.estacion[order(-entradas)][1:10])
 fwrite(res,          file.path(dir.resultados, 'demanda_resumen.csv'))
 fwrite(por.estacion, file.path(dir.resultados, 'demanda_estaciones.csv'))
 fwrite(por.hora,     file.path(dir.resultados, 'demanda_por_hora.csv'))
+fwrite(estacion.hora, file.path(dir.resultados, 'demanda_estacion_hora.csv'))
+fwrite(dia.cuarto,    file.path(dir.resultados, 'demanda_dia_cuarto.csv'))
+fwrite(zona,          file.path(dir.resultados, 'estacion_zona.csv'))
 
 pdf(file.path(dir.figuras, 'demanda_por_hora.pdf'), width = 7, height = 3.5)
 par(mar = c(4, 4.5, 1, 1))
-matplot(por.hora$hora, por.hora[, .(entradas, salidas)] / 1000, type = 'l', lty = 1:2, lwd = 2,
-        col = 'black', las = 1, xlab = 'Hora', ylab = 'Miles de pasajeros')
-legend('topright', c('Entradas', 'Salidas'), lty = 1:2, lwd = 2, bty = 'n')
+# Ventanas del análisis: entradas de 4:00 a 8:59 para el modelo OD y punta de 6:00 a 7:59 para la
+# asignación y los contrafactuales. Cada punto es la hora que empieza en él.
+matplot(por.hora$hora, por.hora[, .(entradas, salidas)] / 1000, type = 'n', las = 1,
+        xlab = 'Hora', ylab = 'Miles de pasajeros')
+usr <- par('usr')
+rect(3.5, usr[3], 8.5, usr[4], col = 'grey93', border = NA)
+rect(5.5, usr[3], 7.5, usr[4], col = 'grey82', border = NA)
+matlines(por.hora$hora, por.hora[, .(entradas, salidas)] / 1000, lty = 1:2, lwd = 2, col = 'black')
+box()
+legend(8.6, usr[4], c('Entradas', 'Salidas', 'Modelo OD (4:00-9:00)', 'Punta (6:00-8:00)'),
+       lty = c(1, 2, NA, NA), lwd = c(2, 2, NA, NA), pch = c(NA, NA, 15, 15), pt.cex = 2,
+       col = c('black', 'black', 'grey93', 'grey82'), bty = 'n', cex = 0.75)
 dev.off()

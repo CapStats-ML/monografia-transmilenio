@@ -146,5 +146,6 @@ print(cerradas)
 fwrite(res,      file.path(dir.resultados, 'encuesta_resumen.csv'))
 fwrite(cerradas, file.path(dir.resultados, 'encuesta_estaciones_cerradas.csv'))
 fwrite(tm[, .(KEY, PARENT_KEY, abordaje, bajada, bajada.metodo, fexp)], file.path(dir.resultados, 'eodh_etapas_tm.csv'))
-fwrite(brt[, .(abordaje, salida, transbordo, periodo, hara_transferencia, zat_origen, zat_destino, estrato, fexp)],
+fwrite(brt[, .(id_estacion, abordaje, salida, transbordo, periodo, sentido, tipo_vehiculo_servicio, utilizo_otro_medio,
+               hara_transferencia, zat_origen, zat_destino, sexo, edad, estrato, fexp)],
        file.path(dir.resultados, 'eodi_brt.csv'))

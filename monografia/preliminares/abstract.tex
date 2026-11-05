@@ -7,10 +7,28 @@
 \end{center}
 
 \begin{otherlanguage}{english}
-\pendiente{translation of the final Resumen}
+This work estimates, with its uncertainty, how much service on the TransMilenio trunk network
+worsens during the morning peak when each of its routes is removed. The network is represented as a
+station-route state network built from the September 2026 GTFS feed, with explicit frequencies and
+transfers. The origin-destination matrix among the 143 stations is estimated with a Bayesian model
+that combines the 2026 daily entry and exit counts with the 2023 intercept survey and smart-card
+matrix, and that estimates how far each source departs from a common gravity-type structure. The
+model identifies the destination distribution but not fare evasion, whose effect on total trips is
+about $\pm$5\,\% and does not change the comparison between routes. Demand is assigned with
+uncongested optimal strategies, and each of the 86 commercial route codes is removed over 400 draws
+from the posterior distribution of the matrix, so that the unobserved network without that route is
+built and compared with the current one. Removing a code makes each of its users travel between 2 and
+11 minutes longer on average, which over the two peak hours adds up to between 65 and 3,400
+passenger-hours; the most critical are long cross-city services between
+terminals, and their ranking holds under the uncertainty of the matrix, under an alternative model
+specification and under transfer penalties from 5 to 20 minutes. Almost no route leaves trips without
+a path, except two services that are the only ones reaching one end of the network, which rank among
+the least critical by passenger-hours; the two measures must therefore be read together. External
+validation shows that the model ranks observed loads well but underestimates their level, and that
+the destination sources disagree with each other more than sampling explains.
 
-\textbf{Keywords:} \pendiente{public transport, network analysis, travel demand, Bayesian
-statistics, accessibility}
+\textbf{Keywords:} public transport, origin-destination matrix, Bayesian statistics, transit
+assignment, network vulnerability, counterfactual evaluation.
 \end{otherlanguage}
 
 \cleardoublepage

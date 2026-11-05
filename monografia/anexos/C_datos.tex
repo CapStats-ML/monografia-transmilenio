@@ -1,0 +1,206 @@
+\chapter{Diccionario, cruces y calidad de los datos}\label{anx:datos}
+
+Este anexo detalla las variables que se usan de cada fuente, las reglas con que se cruzan con las
+estaciones del \gls{gtfs} y los problemas de calidad encontrados. El tratamiento general está en las \cref{sec:fuentes,sec:cruces}.
+
+\section{Variables usadas}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Variables usadas de cada fuente.}\label{tab:anx-variables}
+  \begin{tabularx}{\textwidth}{>{\raggedright}p{2.8cm} >{\raggedright}p{4.2cm} >{\raggedright\arraybackslash}X}
+    \toprule
+    Fuente & Variable & Uso \\
+    \midrule
+    \gls{gtfs} & \texttt{routes}, \texttt{trips}, \texttt{stop\_times}, \texttt{stops},
+      \texttt{calendar} & Rutas troncales (\texttt{agency\_id = 1}), secuencia y hora de paso de cada
+      viaje, estaciones (\texttt{parent\_station}), días de operación \\
+    \addlinespace
+    Entradas y salidas & \texttt{Estacion}, \texttt{Linea} & Código y nombre de la estación; zona
+      troncal (la de más entradas) \\
+    & \texttt{Fecha\_Transaccion}, \texttt{Tiempo} & Día y cuarto de hora \\
+    & \texttt{Entradas\_E}, \texttt{Salidas\_S} & Conteos por torniquete \\
+    \addlinespace
+    \gls{eodh} (etapas, base sin procesar) & \texttt{d13} & Modo de la etapa (1 = \gls{tm}) \\
+    & \texttt{d15}, \texttt{d20} & Estación de abordaje (codificada) y de bajada (texto) \\
+    & \texttt{Fexp} & Factor de expansión \\
+    \addlinespace
+    \gls{eodi} (base con factores y sin dobles conteos) & \texttt{categoria}, \texttt{periodo} &
+      Registros \gls{brt}; punta AM o PM \\
+    & \texttt{id\_estacion}, \texttt{latitud\_estacion}, \texttt{longitud\_estacion} & Punto de
+      encuesta, que es la estación de entrada \\
+    & \texttt{estacion\_sale} & Estación de salida (texto) \\
+    & \texttt{hara\_transferencia}, \texttt{cual\_estacion} & Transbordo declarado y su estación \\
+    & \texttt{fexp\_sin\_dc} & Factor de expansión; solo para el diagnóstico de la
+      \cref{sec:calidad} \\
+    \addlinespace
+    \gls{mod} (archivo 05-B, 2023-II) & \texttt{Origen}, \texttt{Destino} & Estación de subida y de
+      bajada, códigos con prefijo «E» \\
+    & \texttt{05h30}, \texttt{06h30}, \texttt{07h30} & Etapas en las horas móviles que cubren la ventana
+      de 5:30 a 8:30; suman cinco días hábiles \\
+    \addlinespace
+    FOV (mayo de 2026) & Punto, servicio, sentido, tipo de vehículo, ocupación & Validación de la
+      asignación \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Equivalencias de códigos de estación}
+
+Los conteos y la \gls{mod} identifican las estaciones con el código de \gls{tmsa}. La mayoría coincide
+con el \texttt{stop\_id} de la estación en el \gls{gtfs}; los que no, se reasignan según la
+\cref{tab:anx-equivalencias}. Se excluyen además seis códigos que no son estaciones troncales: 2305 y
+40000 a 40004, de TransMiCable y los bicicleteros. En la \gls{mod} se quita el prefijo «E» y se
+aplican las mismas equivalencias de Portal Usme y Suba Calle 100.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Códigos de \gls{tmsa} que corresponden a otra estación del \gls{gtfs}.}
+  \label{tab:anx-equivalencias}
+  \begin{tabular}{llll}
+    \toprule
+    Código \gls{tmsa} & Código \gls{gtfs} & Estación & Motivo \\
+    \midrule
+    12003 & 7111 & Ricaurte & Plataforma con código propio \\
+    57503, 59503 & 7503 & San Mateo & Plataformas \\
+    9125 & 9119 & Calle 57 & Acceso temporal (obras del metro) \\
+    9126 & 9118 & Marly & Acceso temporal \\
+    9127 & 9121 & Flores & Acceso temporal \\
+    9128 & 9110 & Avenida Jiménez & Acceso temporal \\
+    9129 & 9113 & Calle 22 & Acceso temporal \\
+    9130 & 9116 & Av. 39 & Acceso temporal \\
+    15001 & 90009 & Tibanica & Corredor Av. Ciudad de Cali Sur \\
+    15002 & 90010 & Laureles & Corredor Av. Ciudad de Cali Sur \\
+    15003 & 90011 & Islandia & Corredor Av. Ciudad de Cali Sur \\
+    50008 & 6000 & Portal El Dorado & Corral de alimentadores \\
+    50003 & 9001 & Molinos & Corral de alimentadores \\
+    50002 & 9100 & Calle 40 Sur & Corral de alimentadores \\
+    9000 & 90004 & Portal Usme & Antigua Cabecera Usme \\
+    9005 & 90008 & Danubio & Cambio de código \\
+    3011 & 90007 & Suba Calle 100 & Cambio de código \\
+    4100 & 4004 & Granja - Carrera 77 & Dos códigos para la misma estación \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Emparejamiento de nombres en las encuestas}
+
+Los nombres de estación de las encuestas se normalizan antes de compararlos: minúsculas, sin tildes ni
+signos, «u» como «universidad» y «1», «1a» o «1ra» como «primero», y sin palabras vacías («estación»,
+«avenida», «calle», «carrera» y sus abreviaturas, artículos y preposiciones). Del nombre del \gls{gtfs}
+se quita también el patrocinador, que va después de un guion. Luego se aplican, en orden, cuatro
+reglas, y cada texto queda con la primera que lo empareja:
+\begin{enumerate}
+  \item nombre idéntico, completo o sin patrocinador, siempre que no lo compartan dos estaciones;
+  \item todas las palabras del texto contenidas en el nombre de una sola estación;
+  \item el nombre de una estación, de al menos cuatro letras, contenido en el texto; si hay varias, la
+        de nombre más largo;
+  \item similitud de Jaro-Winkler, con distancia máxima de 0,12.
+\end{enumerate}
+Después se aplican alias para los nombres de 2023 (Recinto Ferial, Simón Bolívar y Madelena) y las
+equivalencias de las estaciones con dos registros en el \gls{gtfs} (Ricaurte, Avenida Jiménez y Suba
+Calle 100). En la \gls{eodi}, el punto de encuesta se asigna a la estación más cercana por
+coordenadas si está a menos de 500\,m.
+
+\section{Detalles de los cruces y de la calidad}\label{sec:anx-calidad}
+
+\paragraph{Cruces.} La \cref{tab:cruces} resume cómo identifica cada fuente la estación y la regla con
+que se cruza con el \gls{gtfs}.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Identificación de las estaciones en cada fuente y regla de cruce con el GTFS.}
+  \label{tab:cruces}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.3cm}
+                               >{\raggedright\arraybackslash}X
+                               >{\raggedright\arraybackslash}X}
+    \toprule
+    Fuente & Cómo identifica la estación & Regla de cruce \\
+    \midrule
+    GTFS & Paradas por vagón, agrupadas en estaciones (\texttt{parent\_station}) & Se usa la estación como nodo \\
+    Entradas y salidas & Código de \gls{tmsa}, a veces distinto por plataforma o punto temporal &
+      Código numérico, con una tabla de equivalencias para 19 códigos (plataformas y accesos
+      temporales, el corredor Av. Cali Sur, los corrales de alimentadores y Granja - Carrera 77) y
+      6 códigos excluidos por no ser estaciones troncales (TransMiCable y bicicleteros) \\
+    \gls{eodh}, abordaje & Código de la encuesta (\texttt{d15}) con su nombre & Nombre de la estación \\
+    \gls{eodh}, bajada & Texto libre & Nombre exacto, nombre contenido en el texto o similitud de
+      Jaro-Winkler \\
+    \gls{eodi}, encuesta & Código del punto y coordenadas & Estación del GTFS más cercana \\
+    \gls{eodi}, salida y transbordo & Nombre & Igual que la bajada de la \gls{eodh} \\
+    \gls{mod} & Código de \gls{tmsa} con prefijo «E» & Código numérico; Cabecera Usme (2023) es Portal
+      Usme (2026) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+La tabla de equivalencias heredada de las exploraciones del DataJam se corrigió en dos puntos: los
+corrales de alimentadores y la estación Granja - Carrera 77 estaban excluidos, aunque registran unas
+31.600 y 5.900 entradas diarias. Los corrales registran el paso en un solo sentido (el de Portal El
+Dorado casi solo entradas y el de Molinos casi solo salidas), lo que da a esas estaciones razones
+extremas entre salidas y entradas (0,72 y 2,26). En la \gls{eodi}, tres de los 130 puntos de encuesta
+quedan a más de 2\,km de cualquier estación troncal y se descartan: son estaciones de TransMiCable, y
+una traía la longitud con el signo invertido. La estación de transbordo se identifica en todos los
+casos en que el encuestado declara transbordar, el 34\,\% del total.
+\textbf{Bucles dentro de una ruta.} Dos rutas (A60 y una de las rutas 5) no formaban caminos simples:
+alguna estación tenía dos sucesores o dos predecesores dentro de la misma ruta. Ambas tienen dos
+patrones de parada en día hábil, y aquella construcción reunía en una sola secuencia las paradas de
+todas las variantes de una ruta, de modo que unía estaciones que ningún bus recorre de forma
+consecutiva. La red de este trabajo se construye viaje por viaje, a partir de la secuencia de paradas
+de cada viaje programado, lo que elimina el problema.
+
+\textbf{Autolazos.} En una ruta, cada uno de sus 673 viajes programados se detiene en dos vagones
+consecutivos de la misma estación. Al agrupar los vagones en estaciones, esas paradas producen una
+arista de una estación a sí misma, que se descarta.
+
+\textbf{Tramos largos.} De los tramos de la red, 26 superan los 5\,km y 2 los 10\,km; el mayor, de
+16,8\,km, une Bosa con Calle 100. No son errores sino servicios expresos que saltan estaciones, pero
+tienen una consecuencia para el análisis: en una medida basada en número de saltos, un tramo expreso
+de 17\,km cuenta igual que uno de 1,4\,km, la longitud mediana de un tramo. Por eso la carga se mide
+en este trabajo con tiempos y flujos de pasajeros, no con saltos.
+
+\textbf{Diseño de la encuesta de interceptación.} La ficha técnica describe la \gls{eodi} como una
+muestra no probabilística: su universo son los aforos de la hora de máxima demanda en cada punto de
+encuesta y no hay marco muestral \citep{sdm2024}. La base de aforos permite precisar tres cosas.
+Primero, los 168 aforos de \gls{brt} (71 en la mañana y 97 en la tarde) cuentan personas que
+\emph{ingresan} a la estación, y los 46.046 registros de la encuesta tienen ese mismo sentido. La
+interceptación se hizo, por tanto, en el acceso: la estación de encuesta es la estación de entrada, y
+quien llega transbordando no fue encuestado. Es coherente con el modo de llegada declarado: el 71\,\%
+no usó otro modo antes de entrar y el 24\,\% llegó en transporte público. Segundo, en cada punto de
+acceso la suma de los factores de expansión reproduce el aforo de la hora de máxima demanda (la
+mediana del cociente es 1,000). Los factores representan una hora, no el periodo de tres horas en
+que se aplicó la encuesta, de modo que los 345.091 registros expandidos son el volumen de la hora
+pico. Tercero, en 101 de los 165 puntos y periodos el factor es constante e igual al aforo dividido
+por el número de encuestas. En los otros 64, la mayoría de los registros tiene ese valor y unos pocos
+tienen uno menor, sin que ninguna variable de la base ---sentido, sexo, edad, estrato, modo previo o
+transbordo--- explique cuáles. El nombre de la variable indica una corrección por dobles conteos,
+pero ni la ficha técnica ni la base documentan su regla.
+\pendiente{solicitar la regla a \gls{tmsa}; si responde, describirla aquí}
+Como el modelo de
+demanda no usa los factores
+(\cref{sec:od-verosimilitud}), la consecuencia es menor.
+
+\textbf{Niveles de 2023 frente a 2026.} El aforo de 2023 es un conteo manual e incluye a quienes
+evaden el pago. Si la demanda no hubiera cambiado, el aforo de cada estación debería superar a las
+validaciones de 2026 en la misma hora en un 15 a 22\,\%, que es lo que implica una evasión del 13 al
+18\,\%. Sin embargo, la mediana del cociente entre el aforo y las entradas de la hora de más demanda en
+2026 es 0,96 en la mañana y 0,86 en la tarde, con mucha dispersión entre estaciones (entre 0,66 y 1,38
+para el 80\,\% central en la mañana). El cociente mezcla la evasión con el crecimiento de la demanda
+entre 2023 y 2026, la cobertura de los accesos aforados y la definición misma del aforo, cuyos valores
+terminan en tercios, como si fueran promedios. Por eso los aforos no se usan para estimar la evasión
+por estación, y el modelo toma los niveles de 2026 y la estructura de la encuesta y de la \gls{mod}.
+
+\textbf{Días faltantes.} Patio Bonito no tiene registros de entrada en la mañana en 14 de los 22 días
+hábiles, todos hasta el 18 de septiembre, aunque los días con registro tiene una mediana de unas 2.600
+entradas entre las 5:30 y las 8:30. Los días
+en que una estación registra menos del 20\,\% de su mediana se tratan como datos faltantes, no como
+ceros.
+
+\section{Insumos del modelo origen-destino}
+
+El script \texttt{07\_insumos\_od.R} (\cref{anx:reproducibilidad}) reúne todo lo que entra al modelo
+de la \cref{sec:modelo-od}: las 143 estaciones con su zona troncal y sus grupos de destino de cada
+fuente; el costo $c_{ij}$ en minutos y en kilómetros; las entradas $N_{id}$ y las salidas $X_{jd}$ por
+día, con los días faltantes como datos faltantes; los conteos por par de la \gls{eodi} y de la
+\gls{mod}, con los destinos cerrados reasignados y sin las subidas en estaciones cerradas, y el núcleo
+$F_{ij}$, con sus ventanas de entrada (4:00 a 9:00) y de salida (6:15 a 9:15) y el tiempo de acceso y
+espera $\tau = 5$ minutos.

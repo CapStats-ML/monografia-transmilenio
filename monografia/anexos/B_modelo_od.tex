@@ -1,0 +1,827 @@
+\chapter{Desarrollo matemático del modelo origen-destino}\label{anx:modelo-od}
+% Pasado de avances/ficha_modelo_od (27 oct 2026) el 28 de octubre. Notación de la sección 5.2.
+
+\providecommand{\Pois}{\operatorname{Poisson}}
+\providecommand{\BN}{\operatorname{BN}}
+\providecommand{\Mult}{\operatorname{Mult}}
+\providecommand{\DM}{\operatorname{DirMult}}
+\providecommand{\Dir}{\operatorname{Dirichlet}}
+\providecommand{\Var}{\operatorname{Var}}
+\providecommand{\Cov}{\operatorname{Cov}}
+
+Este anexo demuestra los pasos de la \cref{sec:modelo-od}: de dónde sale cada término de la
+verosimilitud (\cref{sec:anx-od-verosimilitud}), cómo se construyen las distribuciones a priori
+(\cref{sec:anx-od-previas}) y qué direcciones del espacio de parámetros no informan los datos
+(\cref{sec:anx-od-identificabilidad}). Corresponde al modelo \texttt{od\_am\_mod.stan}
+(\cref{anx:reproducibilidad}). La binomial negativa se escribe con media y dispersión,
+$\BN(m, \phi)$, con varianza $m + m^2/\phi$; un signo $+$ en un subíndice indica suma sobre ese
+índice.
+
+% ================================================================================================
+\section{Parámetros}\label{sec:anx-od-parametros}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Parámetros del modelo \gls{od}, variante (b). La columna Stan da el nombre en el código.}
+  \label{tab:anx-od-parametros}
+  \begin{tabularx}{\textwidth}{>{\raggedright}p{1.6cm} >{\raggedright}p{2.1cm} r >{\raggedright\arraybackslash}X}
+    \toprule
+    Símbolo & Stan & Dim. & Significado \\
+    \midrule
+    $\log m_i$ & \texttt{log\_m} & 143 & Entradas registradas medias, $m_i = (1 - e)\mu_i$; $\mu_i$ se deriva \\
+    $\tilde\beta_j$, $\sigma_\beta$ & \texttt{beta\_raw}, \texttt{sigma\_beta} & 144 & Atractividad de los
+      destinos, $\beta_j = \sigma_\beta \tilde\beta_j$ \\
+    $a$, $b$ & \texttt{a\_imp}, \texttt{b\_imp} & 2 & Impedancia gamma; $b > 0$ \\
+    $\tilde\gamma_{ab}$, $\sigma_\gamma$ & \texttt{epsz\_raw}, \texttt{sigma\_z} & 170 & Afinidad entre
+      zonas, $\gamma_{ab} = \sigma_\gamma \tilde\gamma_{ab}$ \\
+    $e$ & \texttt{e} & 1 & Evasión \\
+    $\psi$ & \texttt{kappa} & 1 & Fracción de viajes con salida registrada en la ventana \\
+    $\alpha_E$, $\alpha_M$ & \texttt{alpha\_enc}, \texttt{alpha\_mod} & 2 & Concentración de cada fuente \\
+    $\tilde\delta_d$, $\sigma_\delta$ & \texttt{dia\_raw}, \texttt{sigma\_dia} & 23 & Choque del día,
+      $\delta_d = \exp(\sigma_\delta \tilde\delta_d)$ \\
+    $\phi_N$, $\phi_X$ & \texttt{phi\_N}, \texttt{phi\_X} & 2 & Dispersión de entradas y salidas \\
+    \midrule
+    \multicolumn{2}{l}{Total} & 488 & \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+La \cref{tab:anx-od-parametros} lista los parámetros. La variante (a) no tiene $\tilde\gamma$ ni
+$\sigma_\gamma$ y queda con 318. El resto son cantidades deterministas: $\mu_i = m_i/(1 - e)$, $\eta_{ij}$, $p_{ij}$, $\lambda_{ij}$,
+$q^s_{iG}$ y las salidas esperadas.
+
+\paragraph{La impedancia.} El logaritmo de $h(c) = c^a e^{-b c}$, con $c$ en minutos en el primer
+término y en horas en el segundo, tiene derivada $a/c - b/60$, que se anula en $c^* = 60\,a/b$
+minutos. Si $a > 0$ es un máximo; si $a \le 0$, $h$ es decreciente. Como $\partial \eta_{ij}/\partial
+\log c_{ij} = a - b\, c_{ij}/60$ y $\partial \log p_{ij}/\partial \eta_{ij} = 1 - p_{ij}$, la
+elasticidad de $p_{ij}$ respecto al costo del propio par es
+\begin{equation}\label{eq:anx-od-elasticidad}
+  \frac{\partial \log p_{ij}}{\partial \log c_{ij}} = \Bigl(a - \frac{b\, c_{ij}}{60}\Bigr)(1 - p_{ij}).
+\end{equation}
+
+\paragraph{Relación con el modelo de gravedad general.} De las \cref{eq:od-mu-p,eq:od-destinos},
+\begin{equation*}
+  \log \lambda_{ij} = \nu_i + \beta_j + a \log c_{ij} - b\, c_{ij} + \varepsilon_{ij}, \qquad
+  \nu_i = \log \mu_i - \log \sum_{k \neq i} \exp(\eta_{ik}),
+\end{equation*}
+que es el modelo de gravedad general de \citet[§9.2]{kolaczyk2020} (\cref{eq:gravedad,eq:gravedad-glm})
+con restricción de origen. El término $\varepsilon_{ij}$ relaja la independencia entre los efectos de
+origen y destino que impone la forma producto $h_O(i)\,h_D(j)$ \citep[p.~174]{kolaczyk2020}. El costo
+$c_{ij}$ es el tiempo mínimo en vehículo con la mediana del tiempo de cada tramo en la punta; en el
+término logarítmico la unidad no importa, porque se cancela en el \emph{softmax}, y no incluye la
+espera ni los transbordos, que llegan con la red estación-ruta.
+% ================================================================================================
+\section{Verosimilitud}\label{sec:anx-od-verosimilitud}
+
+\begin{supuesto}\label{sup:od-poisson}
+Dado el choque del día $\delta_d$, los viajes $Z_{ijd}$ son independientes entre pares y
+$Z_{ijd} \mid \delta_d \sim \Pois(\delta_d \lambda_{ij})$.
+\end{supuesto}
+
+Sea $G_Z(s) = \mathbb{E}(s^Z)$ la función generadora de probabilidades; para $Z \sim \Pois(\Lambda)$,
+$G_Z(s) = \exp\{\Lambda(s - 1)\}$, y una distribución discreta queda determinada por ella.
+
+\begin{lema}[Superposición]\label{lem:od-suma}
+Si $Z_1, \dots, Z_K$ son independientes con $Z_k \sim \Pois(\Lambda_k)$, entonces
+$\sum_k Z_k \sim \Pois(\sum_k \Lambda_k)$.
+\end{lema}
+\begin{proof}
+Por independencia, $G_{\sum Z_k}(s) = \prod_k \exp\{\Lambda_k(s-1)\} = \exp\{(\sum_k \Lambda_k)(s-1)\}$.
+\end{proof}
+
+\begin{lema}[Adelgazamiento]\label{lem:od-adelgazamiento}
+Si $Z \sim \Pois(\Lambda)$ y, dado $Z$, cada uno de sus eventos se conserva con probabilidad $\pi$ de
+forma independiente, el número conservado $A$ es $\Pois(\pi\Lambda)$, y los eventos conservados y los
+descartados son independientes.
+\end{lema}
+\begin{proof}
+$A \mid Z \sim \operatorname{Bin}(Z, \pi)$, con función generadora $(1 - \pi + \pi s)^Z$; entonces
+$G_A(s) = G_Z(1 - \pi + \pi s) = \exp\{\pi\Lambda(s - 1)\}$. La función generadora conjunta de
+$(A, Z - A)$ es $\mathbb{E}\{(\pi s + (1-\pi) t)^Z\} = \exp\{\pi\Lambda(s-1)\}\exp\{(1-\pi)\Lambda(t-1)\}$,
+que factoriza.
+\end{proof}
+
+\subsection{Entradas}
+
+\begin{supuesto}\label{sup:od-evasion}
+Cada persona que entra valida con probabilidad $1 - e$, de forma independiente de las demás y de su
+destino, con $e$ común a todas las estaciones.
+\end{supuesto}
+
+Las validaciones de $i$ el día $d$ son la suma sobre $j$ de los $Z_{ijd}$ adelgazados con $\pi = 1 -
+e$. Por los \cref{lem:od-adelgazamiento,lem:od-suma}, $N_{id} \mid \delta_d \sim \Pois\bigl((1 -
+e)\delta_d \mu_i\bigr) = \Pois(\delta_d m_i)$. La variación entre días de cada estación que excede a
+la Poisson se recoge con un efecto multiplicativo propio de cada estación y día.
+
+\begin{lema}[Mezcla gamma de Poisson]\label{lem:od-bn}
+Si $N \mid \zeta \sim \Pois(m\zeta)$ y $\zeta \sim \operatorname{Gamma}(\phi, \phi)$, con media uno,
+entonces
+\begin{equation*}
+  \Pr(N = k) = \frac{\Gamma(k + \phi)}{\Gamma(\phi)\, k!}
+  \Bigl(\frac{\phi}{\phi + m}\Bigr)^{\phi} \Bigl(\frac{m}{\phi + m}\Bigr)^{k},
+  \qquad \mathbb{E} N = m, \quad \Var N = m + \frac{m^2}{\phi},
+\end{equation*}
+que es la $\BN(m, \phi)$.
+\end{lema}
+\begin{proof}
+\begin{equation*}
+  \Pr(N = k) = \int_0^\infty \frac{(m\zeta)^k e^{-m\zeta}}{k!}\,
+    \frac{\phi^\phi \zeta^{\phi - 1} e^{-\phi\zeta}}{\Gamma(\phi)}\, d\zeta
+  = \frac{m^k \phi^\phi}{k!\,\Gamma(\phi)}\, \frac{\Gamma(k + \phi)}{(m + \phi)^{k + \phi}},
+\end{equation*}
+usando $\int_0^\infty \zeta^{r-1} e^{-t\zeta}\,d\zeta = \Gamma(r)/t^r$. Por las leyes de esperanza y
+varianza totales, $\mathbb{E} N = m$ y $\Var N = \mathbb{E}(m\zeta) + \Var(m\zeta) = m + m^2/\phi$.
+\end{proof}
+
+De ahí $N_{id} \sim \BN(\delta_d m_i, \phi_N)$, que es la \cref{eq:od-entradas}.
+
+\subsection{Salidas}
+
+\begin{supuesto}\label{sup:od-nucleo}
+(i) La hora de entrada de quien entra por $i$ no depende de su destino y se distribuye entre los
+cuartos de hora según los conteos, $w_{iq}$. (ii) El tiempo de viaje es $c_{ij} + \tau$, sin variación.
+(iii) Cada viaje cuya salida cae en la ventana $W$ se registra con probabilidad $\psi$, de forma
+independiente.
+\end{supuesto}
+
+Bajo (i) y (ii), un viaje de $i$ a $j$ sale en $W$ con probabilidad $F_{ij}$ (\cref{eq:od-nucleo}).
+Las salidas registradas en $j$ son la suma sobre $i$ de los $Z_{ijd}$ adelgazados con $\pi_{ij} = \psi
+F_{ij}$, y por los mismos lemas y la misma mezcla gamma, $X_{jd} \sim \BN\bigl(\psi \delta_d \sum_i
+\mu_i p_{ij} F_{ij},\ \phi_X\bigr)$, la \cref{eq:od-salidas}. El periodo de entrada (4:00 a 9:00) es
+más amplio que la ventana de las fuentes de destinos; el modelo supone que $p_{i\cdot}$ es la misma
+en todo él, y $F$ descuenta las entradas de los extremos, que casi no salen en $W$.
+
+\subsection{Fuentes de destinos}
+
+\begin{lema}[Condicionamiento]\label{lem:od-multinomial}
+Si $Z_1, \dots, Z_K$ son Poisson independientes con medias $\Lambda_k$ y $T = \sum_k Z_k$, entonces
+$(Z_1, \dots, Z_K) \mid T = t \sim \Mult(t;\ \Lambda_1/\Lambda_+, \dots, \Lambda_K/\Lambda_+)$.
+\end{lema}
+\begin{proof}
+Para $z_1 + \dots + z_K = t$, usando el \cref{lem:od-suma} en el denominador,
+\begin{equation*}
+  \Pr(Z = z \mid T = t) = \frac{\prod_k e^{-\Lambda_k} \Lambda_k^{z_k}/z_k!}{e^{-\Lambda_+}
+  \Lambda_+^{t}/t!} = \frac{t!}{\prod_k z_k!} \prod_k \Bigl(\frac{\Lambda_k}{\Lambda_+}\Bigr)^{z_k}. \qedhere
+\end{equation*}
+\end{proof}
+
+Con $\Lambda_j = \delta_d \lambda_{ij}$, $\Lambda_j/\Lambda_+ = p_{ij}$: el choque del día se cancela.
+Bajo el supuesto (S) de la \cref{sec:od-verosimilitud}, aplicado también a la \gls{mod} (que la
+bajada se infiera con la misma probabilidad cualquiera que sea el destino), los $n_i$ viajes de una
+fuente que entran por $i$ son $\Mult(n_i, p_{i\cdot})$, condicionados en $n_i$.
+
+\begin{lema}[Agregación]\label{lem:od-agregacion}
+Si $y \sim \Mult(n, p)$ y $\mathcal{G}$ es una partición de las categorías, los totales por grupo
+$y_G = \sum_{j \in G} y_j$ son $\Mult(n, q)$, con $q_G = \sum_{j \in G} p_j$.
+\end{lema}
+\begin{proof}
+Cada uno de los $n$ ensayos cae en $G$ con probabilidad $q_G$, de forma independiente de los demás.
+\end{proof}
+
+Agrupar es lícito si la agrupación no depende del destino exacto dentro del grupo
+\citep{heitjan1991}. Aquí la partición se fija de antemano, por la geografía de la red, y es la misma
+para todos los viajes.
+
+\begin{supuesto}\label{sup:od-dm}
+Cada fuente $s \in \{E, M\}$ observa, para el origen $i$, una distribución de destinos propia
+$\pi^s_{i\cdot} \sim \Dir(\alpha_s q^s_{i\cdot})$, independiente entre orígenes, y sus $n^s_i$ viajes
+son $\Mult(n^s_i, \pi^s_{i\cdot})$.
+\end{supuesto}
+
+\begin{lema}[Dirichlet-multinomial]\label{lem:od-dm}
+Si $y \mid \pi \sim \Mult(n, \pi)$ y $\pi \sim \Dir(\alpha q)$, con $\sum_G q_G = 1$, entonces
+\begin{equation}\label{eq:anx-od-dm}
+  \Pr(y) = \frac{n!}{\prod_G y_G!}\, \frac{\Gamma(\alpha)}{\Gamma(\alpha + n)}
+  \prod_{G} \frac{\Gamma(\alpha q_G + y_G)}{\Gamma(\alpha q_G)},
+\end{equation}
+con $\mathbb{E} y_G = n q_G$, $\Var y_G = n q_G (1 - q_G)(n + \alpha)/(1 + \alpha)$ y
+$\Cov(y_G, y_H) = -n q_G q_H (n + \alpha)/(1 + \alpha)$. Cuando $\alpha \to \infty$, $\Pr(y)$ tiende a
+la multinomial $\Mult(n, q)$.
+\end{lema}
+\begin{proof}
+La densidad de la $\Dir(\alpha q)$ es $\Gamma(\alpha) \prod_G \pi_G^{\alpha q_G - 1}/\prod_G
+\Gamma(\alpha q_G)$ sobre el símplex. Integrando,
+\begin{equation*}
+  \Pr(y) = \frac{n!}{\prod y_G!}\, \frac{\Gamma(\alpha)}{\prod_G \Gamma(\alpha q_G)}
+    \int \prod_G \pi_G^{\alpha q_G + y_G - 1}\, d\pi,
+\end{equation*}
+y la integral es la constante de normalización de una $\Dir(\alpha q + y)$, $\prod_G \Gamma(\alpha q_G
++ y_G)/\Gamma(\alpha + n)$. Para los momentos, $\mathbb{E}\pi_G = q_G$ y $\Var \pi_G = q_G(1 -
+q_G)/(\alpha + 1)$, y por la varianza total
+\begin{equation*}
+  \Var y_G = \mathbb{E}\{n \pi_G (1 - \pi_G)\} + \Var(n \pi_G)
+  = n q_G(1 - q_G)\frac{\alpha}{\alpha + 1} + n^2\frac{q_G(1-q_G)}{\alpha + 1}
+  = n q_G(1 - q_G)\,\frac{\alpha + n}{\alpha + 1};
+\end{equation*}
+la covarianza es análoga, con $\Cov(y_G, y_H \mid \pi) = -n\pi_G\pi_H$ y $\Cov(\pi_G, \pi_H) = -q_G
+q_H/(\alpha + 1)$. Para el límite, por la fórmula de Stirling, $\Gamma(\alpha q_G + y_G)/\Gamma(\alpha
+q_G) \sim (\alpha q_G)^{y_G}$ y $\Gamma(\alpha)/\Gamma(\alpha + n) \sim \alpha^{-n}$, de modo que el
+producto tiende a $\prod_G q_G^{y_G}$.
+\end{proof}
+
+La proporción $y_G/n$ de una fila de $n$ viajes tiene entonces la misma varianza que la de una
+multinomial de tamaño
+\begin{equation}\label{eq:anx-od-nef}
+  n_{\text{ef}} = n\, \frac{1 + \alpha}{n + \alpha} \;\xrightarrow[n \to \infty]{}\; 1 + \alpha .
+\end{equation}
+Con las estimaciones de la \cref{sec:res-od}, una fila típica de la \gls{eodi} ($n \approx 260$,
+$\alpha_E = 188$) equivale a unas 110 encuestas, y cualquier fila de la \gls{mod} a no más de unas
+400 observaciones ($\alpha_M = 405$), aunque tenga decenas de miles de etapas. Por eso la \gls{mod}
+no pesa como medio millón de encuestas. El parámetro $\alpha_s$ resume todo lo que separa a la fuente
+de la estructura común: el error de inferencia de la bajada, los cambios entre 2023 y 2026, la
+violación de (S) y el error de especificación del modelo de gravedad.
+
+\subsection{Covarianza entre entradas y salidas}
+
+\begin{lema}\label{lem:od-cov}
+Bajo los \cref{sup:od-poisson,sup:od-evasion,sup:od-nucleo}, sin la mezcla gamma y con los registros
+de entrada y de salida independientes, para un día fijo
+$\Cov(N_{id}, X_{jd} \mid \delta_d) = (1 - e)\, \psi\, F_{ij}\, \delta_d \lambda_{ij}$.
+\end{lema}
+\begin{proof}
+$N_{id} = \sum_k A_{ik}$ y $X_{jd} = \sum_l B_{lj}$, con $A_{ik}$ y $B_{lj}$ adelgazamientos de $Z_{ikd}$
+y $Z_{ljd}$. Los pares distintos son independientes, así que solo comparten el término $k = j$, $l =
+i$. Dado $Z = Z_{ijd}$, $A_{ij}$ y $B_{ij}$ son binomiales independientes con probabilidades $1 - e$ y
+$\psi F_{ij}$, y
+$\Cov(A_{ij}, B_{ij}) = \mathbb{E}\{\Cov(A_{ij}, B_{ij} \mid Z)\} + \Cov\{\mathbb{E}(A_{ij} \mid Z),
+\mathbb{E}(B_{ij} \mid Z)\} = 0 + (1 - e)\psi F_{ij} \Var Z$, con $\Var Z = \delta_d \lambda_{ij}$.
+\end{proof}
+
+La correlación correspondiente es del orden de $\lambda_{ij}/\sqrt{\Var N_{id} \Var X_{jd}}$, menor que
+0,01 para un par con el 1\,\% de los totales. Tratar los bloques como independientes en la
+\cref{eq:od-posterior} no sesga las medias, pero puede subestimar algo la incertidumbre. El lema
+excluye la mezcla gamma: si la variación extra-Poisson es un choque de cada estación de origen, se
+propaga a las salidas y la covarianza es mayor. La simulación de recuperación no lo comprueba, porque
+genera entradas y salidas independientes; se revisaría con la correlación de los residuos de
+entradas y salidas, descontado el factor común del día.
+
+\subsection{La log-verosimilitud}
+
+Con $\mathcal{O}_N$ y $\mathcal{O}_X$ los estación-días observados y $\mathcal{E}$ y $\mathcal{M}$ los
+orígenes de cada fuente, la log-verosimilitud compuesta es
+\begin{align}
+  \ell(\Theta) ={}& \sum_{(i,d) \in \mathcal{O}_N} \log \BN\bigl(N_{id};\ \delta_d m_i,\ \phi_N\bigr)
+   + \sum_{(j,d) \in \mathcal{O}_X} \log \BN\bigl(X_{jd};\ \bar X_{jd},\ \phi_X\bigr) \notag\\
+  &+ \sum_{i \in \mathcal{E}} \log \DM\bigl(y^E_{i\cdot};\ n^E_i, \alpha_E q^E_{i\cdot}\bigr)
+   + \sum_{i \in \mathcal{M}} \log \DM\bigl(y^M_{i\cdot};\ n^M_i, \alpha_M q^M_{i\cdot}\bigr),
+  \label{eq:anx-od-loglik}
+\end{align}
+con $\bar X_{jd} = \psi\delta_d \sum_i \mu_i p_{ij} F_{ij}$. Desplegando los
+\cref{lem:od-bn,lem:od-dm} y omitiendo los términos que no dependen de los parámetros ($\log k!$ y
+el coeficiente multinomial),
+\begin{align*}
+  \ell(\Theta) ={}& \sum_{\mathcal{O}_N} \Bigl[\log\Gamma(N_{id} + \phi_N) - \log\Gamma(\phi_N)
+     + \phi_N \log\phi_N \\
+  &\qquad + N_{id}\log(\delta_d m_i) - (N_{id} + \phi_N)\log(\phi_N + \delta_d m_i)\Bigr] \\
+  &+ \sum_{\mathcal{O}_X} \Bigl[\log\Gamma(X_{jd} + \phi_X) - \log\Gamma(\phi_X) + \phi_X\log\phi_X \\
+  &\qquad + X_{jd}\log \bar X_{jd} - (X_{jd} + \phi_X)\log(\phi_X + \bar X_{jd})\Bigr] \\
+  &+ \sum_{s \in \{E, M\}} \sum_{i} \Bigl[\log\Gamma(\alpha_s) - \log\Gamma(\alpha_s + n^s_i) \\
+  &\qquad + \sum_{G \in \mathcal{G}^s} \bigl(\log\Gamma(\alpha_s q^s_{iG} + y^s_{iG})
+     - \log\Gamma(\alpha_s q^s_{iG})\bigr)\Bigr] + \text{cte.}
+\end{align*}
+
+\paragraph{Ecuaciones de la impedancia.} En el caso multinomial y sin agrupar, la contribución de una
+fuente es $\sum_{i,j} y_{ij} \log p_{ij}$. Como $\partial \log p_{ij}/\partial \eta_{ik} = \mathbb{1}\{j
+= k\} - p_{ik}$,
+\begin{align*}
+  \frac{\partial}{\partial a} \sum_{i,j} y_{ij}\log p_{ij}
+  &= \sum_{i,j} y_{ij} \log c_{ij} - \sum_i n_i \sum_j p_{ij}\log c_{ij}, \\
+  \frac{\partial}{\partial b} \sum_{i,j} y_{ij}\log p_{ij}
+  &= -\frac{1}{60}\Bigl(\sum_{i,j} y_{ij} c_{ij} - \sum_i n_i \sum_j p_{ij} c_{ij}\Bigr).
+\end{align*}
+Igualarlas a cero dice que el modelo reproduce la media observada de $\log c$ y de $c$ entre los viajes
+de la fuente: es el análogo de la tercera igualdad de la \cref{eq:od-mv}, y requiere las celdas. Con
+la Dirichlet-multinomial las ecuaciones tienen la misma forma, con pesos que reducen la influencia de
+las filas grandes.
+
+% ================================================================================================
+\section{Distribuciones a priori}\label{sec:anx-od-previas}\label{sec:od-previas}
+
+La \cref{tab:od-previas} resume las distribuciones a priori. Los parámetros jerárquicos se escriben
+en forma no centrada, y la evasión tiene una beta con media $e_0 = 0{,}18$, el índice troncal del
+primer semestre de 2026, y desviación $s_e = 0{,}03$, que cubre los valores de 2025 y 2026 y que el
+índice sea de todo el día y no solo de la punta (\cref{cap:datos}).
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Distribuciones a priori del modelo \gls{od}. $\mathcal{N}^+$ es la normal truncada en cero y
+  $\bar N_i$ la media diaria de entradas de la estación $i$ entre las 4:00 y las 9:00, de modo que la
+  previa de $m_i$ usa los mismos datos de la verosimilitud, con una desviación amplia. El segundo
+  argumento de $\mathcal{N}^+$ y de $\operatorname{LogN}$ es la desviación estándar.}\label{tab:od-previas}
+  \begin{tabularx}{\textwidth}{>{\raggedright}p{3.2cm} >{\raggedright}p{5.4cm} >{\raggedright\arraybackslash}X}
+    \toprule
+    Parámetro & Distribución & Justificación \\
+    \midrule
+    $\log m_i$ & $\mathcal{N}(\log \bar N_i,\ 1)$ & Débil, centrada en las entradas registradas;
+      $\mu_i = m_i/(1 - e)$ \\
+    $\beta_j$ & $\mathcal{N}(0, \sigma_\beta^2)$, $\sigma_\beta \sim \mathcal{N}^+(0, 2)$ & Jerárquica \\
+    $a$ & $\mathcal{N}(0, 1)$ & Signo libre \\
+    $b$ & $\mathcal{N}^+(0, 5)$, por hora & Decaimiento para costos grandes \\
+    $\gamma_{ab}$ & $\mathcal{N}(0, \sigma_\gamma^2)$, $\sigma_\gamma \sim \mathcal{N}^+(0, 1)$ & Jerárquica \\
+    $e$ & Beta con media $e_0 = 0{,}18$ y desviación $s_e = 0{,}03$ & Índice oficial
+      \citep{tmsa2026radicado} \\
+    $\psi$ & $\operatorname{Beta}(2, 1)$ & Débil, con más peso cerca de uno \\
+    $\alpha_E$, $\alpha_M$ & $\operatorname{LogN}(\log 300;\ 1{,}5)$ & Débil: de decenas a miles de
+      observaciones efectivas por fila \\
+    $\log \delta_d$ & $\mathcal{N}(0, \sigma_\delta^2)$, $\sigma_\delta \sim \mathcal{N}^+(0; 0{,}1)$ & Choques
+      diarios de pocos puntos porcentuales \\
+    $\phi_N$, $\phi_X$ & $\operatorname{LogN}(\log 500;\ 2)$ & Débil \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{La beta de la evasión.} Una $\operatorname{Beta}(a_e, b_e)$ tiene media $\bar e = a_e/(a_e + b_e)$ y
+varianza $\bar e(1 - \bar e)/(a_e + b_e + 1)$. Igualándolas a $e_0$ y $s_e^2$,
+\begin{equation*}
+  a_e + b_e = \frac{e_0(1 - e_0)}{s_e^2} - 1, \qquad a_e = e_0(a_e + b_e), \qquad b_e = (1 - e_0)(a_e + b_e).
+\end{equation*}
+Con $e_0 = 0{,}18$ y $s_e = 0{,}03$, $a_e + b_e = 163$, $a_e = 29{,}3$ y $b_e = 133{,}7$.
+
+\paragraph{La previa de nivel.} El código muestrea $(\log m, e)$, con $\log m_i \sim
+\mathcal{N}(\log \bar N_i, 1)$, y define $\mu_i = m_i/(1 - e)$. Como la previa va sobre un parámetro
+que se muestrea, no requiere corrección. Los parámetros restringidos se transforman a la recta real
+(logaritmo para los positivos, logit para los de $(0, 1)$), y Stan suma el logaritmo de su jacobiano.
+
+\paragraph{Forma no centrada.} Muestrear $\tilde\beta_j \sim \mathcal{N}(0,1)$ y definir $\beta_j =
+\sigma_\beta \tilde\beta_j$ da la misma distribución conjunta de $(\beta, \sigma_\beta)$ que
+$\beta_j \mid \sigma_\beta \sim \mathcal{N}(0, \sigma_\beta^2)$. Solo cambia la geometría que ve el
+muestreador, que evita el embudo de las jerarquías con pocos datos por grupo.
+
+% ================================================================================================
+\section{Identificabilidad}\label{sec:anx-od-identificabilidad}
+
+\subsection{Las seis cuestiones}\label{sec:anx-od-seis}
+
+Esta sección desarrolla los seis puntos de la \cref{sec:od-identificabilidad}.
+
+\paragraph{1. Con las medias de los conteos, la estructura no se identifica.} Los estimadores de
+máxima verosimilitud del modelo de gravedad Poisson satisfacen \citep[ecs.~9.9--9.10]{kolaczyk2020}
+\begin{equation}\label{eq:od-mv}
+  \hat\lambda_{i+} = z_{i+}, \quad \hat\lambda_{+j} = z_{+j}, \qquad
+  \sum_{i,j} g(c_{ij})\, \hat\lambda_{ij} = \sum_{i,j} g(c_{ij})\, z_{ij},
+\end{equation}
+una igualdad por cada transformación $g$ del costo que entra en el predictor; con la impedancia
+gamma son dos, $g = \log c$ y $g = c$. Las dos primeras igualdades usan solo los totales. Las de la
+impedancia requieren las celdas $z_{ij}$. Con solo entradas y salidas, para cualquier $(a, b)$ hay
+efectos de origen y destino que reproducen exactamente los totales, de modo que la impedancia y
+$\varepsilon$ no quedan determinadas. En el modelo propuesto, las ecuaciones de la impedancia vienen
+de las fuentes de destinos: en el caso multinomial, derivando su logaritmo,
+\begin{equation*}
+  \sum_{i \in \mathcal{E}} \sum_j g(c_{ij})\, y_{ij} = \sum_{i \in \mathcal{E}} n_i \sum_j g(c_{ij})\,
+  \hat p_{ij},
+\end{equation*}
+que es el análogo muestral de la tercera igualdad de la \cref{eq:od-mv}. Este es el argumento formal de
+por qué la fusión de fuentes es necesaria. Explica también por qué el método \emph{tomogravity}
+\citep{zhang2003} no basta aquí: su solución inicial $\mu^{(0)}_{ij} \propto Z_{i+} Z_{+j}$ ya cumple
+las restricciones de totales, de modo que, sin conteos por tramo, el método la devuelve sin corregir.
+Es la matriz de independencia, en la que el costo no influye. En el ejemplo de \citet[§9.3]{kolaczyk2020}
+la matriz de ruteo contiene precisamente solo totales por origen y por destino, como en este caso.
+
+El argumento supone efectos de origen y destino libres. En el modelo propuesto hay dos fuentes
+adicionales de información, ambas débiles. La primera es la previa jerárquica de $\beta$, que
+penaliza los valores extremos que harían falta para compensar una impedancia muy distinta de la
+verdadera. La segunda es el núcleo $F_{ij}$: como depende del tiempo de viaje, la proporción de salidas
+que cae en la ventana informa algo sobre la longitud de los viajes. Con solo conteos, la impedancia
+queda entonces identificada de forma débil, y solo por la estructura del modelo: si la forma de
+gravedad o el tiempo de viaje que usa $F$ están errados, esa información es engañosa. Las fuentes de
+destinos son las que anclan la estructura en datos.
+
+\paragraph{2. Las covarianzas entre días no sirven en la práctica.} \citet{cao2000} demuestran que,
+con mediciones repetidas de los totales y pares que fluctúan de forma independiente, la matriz sí se
+identifica, a través de las covarianzas entre lo que entra por $i$ y lo que sale por $j$ (su
+Teorema~1). El modelo descarta esa información a propósito. Con 22 días, una correlación tiene un error
+estándar cercano a $1/\sqrt{21} \approx 0{,}22$. La señal de un par típico es del orden de
+$\lambda_{ij} / \sqrt{\operatorname{Var} N_i \operatorname{Var} X_j}$, menor que 0,01 cuando $\lambda_{ij}$
+es cerca del 1\,\% de los totales y la varianza es unas 3,6 veces la de Poisson. Además, los conteos
+comparten un choque común: la primera componente principal de los residuos diarios explica el 28\,\%
+de su variación. Los propios autores advierten que su método depende de que pocos pares dominen el
+tráfico y que no escala a redes grandes.
+
+\paragraph{3. La evasión no se separa de $\psi$.} Las entradas informan $(1 - e)\mu_i$ y las salidas,
+$\psi \sum_i \mu_i p_{ij} F_{ij}$. Un aumento de la evasión se compensa con un aumento de $\mu$ y una
+disminución de $\psi$, así que los datos solo informan el cociente $(1 - e)/\psi$: hay una cresta en
+la distribución a posteriori. La evasión queda determinada por la distribución a priori, es decir,
+por el índice oficial. Si se permite que varíe por estación o por zona, la cresta deja de ser
+inofensiva. Con una evasión alta en unas pocas estaciones, el modelo crea orígenes que no existen para
+producir salidas que las fuentes de destinos no explican; en un primer ajuste a los datos reales,
+con evasión por estación y solo la \gls{eodi}, la evasión media subió a 0,83 y la demanda total
+llegó a casi cuatro millones de viajes, unas cinco veces la que implican las entradas. Por eso se usa
+una sola tasa, que es además lo único que \gls{tmsa} mide. Como la previa de nivel va sobre las
+entradas pagas $m_i$ y no sobre $\mu_i$, $e_0$ entra solo por la previa de $e$, y a posteriori $e$ es
+prácticamente independiente de $m$, $\rho$ y $p$ (\cref{prop:od-cresta}); no de $\psi$
+ni de $\mu$, que dependen de $e$. El nivel
+de $\mu$ depende de $e_0$ a través de un factor común $1/(1 - e)$, y $p$ no depende de él. La
+sensibilidad a $e_0$ entre 0,14 y 0,22 se obtiene, por tanto, sin reajustar el modelo, y se propaga a
+los resultados contrafactuales. Algo parecido, pero inofensivo, pasa entre el nivel de las entradas y
+los choques diarios: sumar una constante a todos los $\log m_i$ y restarla de todos los $\log \delta_d$
+deja iguales las entradas y las salidas. Esa dirección la fija la previa de $\delta$, centrada en cero
+sobre 22 días, y no afecta a $p$.
+
+\paragraph{4. Las estaciones sin información de destino.} En la punta de la mañana, 61 de las 143
+estaciones tienen encuesta y 137 tienen viajes en la \gls{mod}; solo seis no tienen ninguna de las
+dos, todas pequeñas o nuevas (Las Aguas, Suba Calle 100, Danubio y las tres de la avenida Ciudad de
+Cali). Para ellas, $p_{i\cdot}$ se identifica solo a través de la estructura del modelo ($\beta$, $a$,
+$b$, $\gamma$) y de las salidas. Para las 76 que tienen solo la \gls{mod}, la información de destino
+depende de cuánto se aparte la \gls{mod} de la estructura común, es decir, de $\alpha_M$. Cuánto se
+traslada la estructura a estaciones sin destinos observados se mide con la validación cruzada por
+bloques de la \gls{mod} (\cref{sec:od-validacion}).
+
+\paragraph{5. La discrepancia de cada fuente.} $\alpha_E$ y $\alpha_M$ se identifican porque las dos
+fuentes observan la misma $p$ en los 61 orígenes que comparten y los conteos restringen $p$ a través
+de las salidas. La concentración de una fuente aislada no se distingue de un error en la forma del
+modelo de gravedad: un $\alpha$ pequeño puede indicar que la fuente es ruidosa o que $p$ está mal
+especificada. Por eso se interpreta comparando las dos fuentes y las variantes de $\varepsilon$, y no
+como una medida absoluta de calidad.
+
+\paragraph{6. Cómo se verifica.} Se generan datos sintéticos con parámetros conocidos y la misma
+estructura que los reales: las mismas estaciones, costos, núcleo $F$, orígenes de la \gls{eodi} y de
+la \gls{mod} con sus tamaños, grupos de destino, días y días faltantes. Las dos fuentes se generan con
+la Dirichlet-multinomial. Se hacen diez réplicas con cadenas de 500 iteraciones de calentamiento y
+500 de muestreo. En cada una, los valores verdaderos se sortean: la impedancia, las dispersiones, las
+concentraciones y $\rho$, en rangos alrededor de la posterior del ajuste real (\cref{sec:res-od}), y
+la evasión, de su previa. Esto último es necesario porque los datos no informan $e$: su intervalo
+solo puede cubrir con la frecuencia nominal si la verdad sale de la distribución que el modelo usa
+para ella, que dado $\rho$ es casi la previa (la diferencia de medias es de 0,002). En cada réplica se
+registran la convergencia, la cobertura de los intervalos del 90\,\% y el error estandarizado; con
+diez réplicas, una cobertura estimada tiene un error de Monte Carlo cercano a 0,1. La verificación completa de este tipo es la calibración
+basada en simulación \citep{talts2018}, que repite el procedimiento cientos de veces con parámetros
+extraídos de la previa; con un ajuste que tarda horas no es viable.
+
+
+\subsection{Direcciones que solo determina la previa}
+
+\begin{proposicion}\label{prop:od-gauge}
+En la variante (b), la verosimilitud no cambia si, para constantes $r_1, \dots, r_{13}$ y $s_1,
+\dots, s_{13}$, se hace $\gamma_{ab} \mapsto \gamma_{ab} + r_a - s_b$ y $\beta_j \mapsto \beta_j +
+s_{z(j)}$. Son 26 direcciones del espacio de $(\beta, \gamma)$.
+\end{proposicion}
+\begin{proof}
+El cambio en $\eta_{ij}$ es $s_{z(j)} + r_{z(i)} - s_{z(j)} = r_{z(i)}$, constante en cada fila $i$. El
+\emph{softmax} de una fila no cambia al sumar una constante a todos sus elementos, y $\ell$ depende de
+$(\beta, \gamma)$ solo a través de $p$. La aplicación $(r, s) \mapsto (\Delta\gamma, \Delta\beta)$ es
+inyectiva: si $r_a - s_b = 0$ para todo $(a, b)$ y $s_b = 0$ para todo $b$, entonces $r = s = 0$.
+\end{proof}
+
+En la variante (a) queda solo la traslación común de las $\beta$. Estas direcciones no afectan $p$,
+$\lambda$ ni las salidas esperadas, pero el muestreador las recorre guiado solo por la previa y las
+mezcla lento. Por eso la convergencia se evalúa en la parte identificada, que no cambia con
+\cref{prop:od-gauge}:
+\begin{equation*}
+  \tilde\gamma_{ab} = \gamma_{ab} - \bar\gamma_{a\cdot} - \bar\gamma_{\cdot b} + \bar\gamma_{\cdot\cdot},
+  \qquad
+  \tilde\beta_j = \beta_j + \bar\gamma_{\cdot z(j)} - \frac{1}{n}\sum_k \bigl(\beta_k + \bar\gamma_{\cdot z(k)}\bigr),
+\end{equation*}
+que da el mismo $\eta_{ij}$ salvo una constante por fila; en la variante (a), $\tilde\beta_j = \beta_j
+- \bar\beta$. La otra opción es fijar las direcciones con restricciones de suma cero ($\sum_j \beta_j =
+0$, $\sum_b \gamma_{ab} = 0$ y $\sum_a \gamma_{ab} = 0$), que no cambian $p$ pero obligan a reajustar.
+
+\subsection{La cresta entre evasión y registro}
+
+\begin{proposicion}\label{prop:od-cresta}
+En la parametrización $(m, e, \psi)$, la verosimilitud depende de $(e, \psi)$ solo a través de
+$\rho = \psi/(1 - e)$.
+\end{proposicion}
+\begin{proof}
+Las entradas dependen de $m_i$ y $\delta_d$, no de $e$. Las salidas tienen media
+\begin{equation*}
+  \psi\,\delta_d \sum_i \mu_i p_{ij} F_{ij} = \rho\,\delta_d \sum_i m_i p_{ij} F_{ij}.
+\end{equation*}
+Las fuentes de destinos dependen solo de $p$.
+\end{proof}
+
+La restricción $\psi \le 1$ da solo una cota, $e \ge 1 - 1/\rho$. Escribiendo $\psi = \rho(1 - e)$, con
+$|\partial\psi/\partial\rho| = 1 - e$, y como la previa de nivel va sobre $m$ y ninguna otra previa
+depende de $e$ ni de $\psi$, que son independientes a priori, la distribución de
+$e$ dados $\rho$, $m$ y los datos es
+\begin{equation}\label{eq:anx-od-e}
+  \pi(e \mid \rho, m, \text{datos}) \propto \pi_e(e)\; \pi_\psi\bigl(\rho(1 - e)\bigr)\,(1 - e)\;
+  \mathbb{1}\{e \ge 1 - 1/\rho\} \propto e^{a_e - 1}(1 - e)^{b_e + 1}\, \mathbb{1}\{e \ge 1 - 1/\rho\},
+\end{equation}
+porque la $\operatorname{Beta}(2, 1)$ de $\psi$ tiene densidad $2\psi$. Es una
+$\operatorname{Beta}(a_e, b_e + 2)$ truncada, que no depende de los datos más que por la cota. Con
+$\rho$ cerca de uno la cota es casi cero, así que, en la práctica, $e$ es independiente a posteriori de
+$m$, $\rho$ y $p$ (no de $\psi$ ni de $\mu$, que dependen de $e$), tiene media $a_e/(a_e + b_e + 2) = 0{,}178$ y desviación 0,030, y la matriz
+$\lambda_{ij} = m_i p_{ij}/(1 - e)$ se escala por un factor común. Esto da el análisis de sensibilidad
+a $e_0$ sin reajustar el modelo: basta reemplazar cada extracción de $e$ por una de la
+$\operatorname{Beta}(a_e', b_e' + 2)$ del nuevo $e_0$, truncada en $1 - 1/\rho$ de esa extracción, y
+recalcular $\psi = \rho(1 - e)$ y $\mu = m/(1 - e)$. Es exacto si $\rho \le 1$; si $\rho > 1$, la
+posterior de $\rho$ depende de $e_0$ por el factor de truncamiento, que con $\rho$ entre 0,994 y 1,002
+es despreciable.
+
+Una versión anterior del modelo ponía la previa de nivel sobre $\log \mu_i$, centrada en
+$\log[\bar N_i/(1 - e_0)]$. Como $\log m_i \approx \log \bar N_i$, cada una de las 143 previas actuaba
+también como una previa sobre $\log(1 - e)$ centrada en $\log(1 - e_0)$, y el índice oficial entraba dos
+veces: la desviación de $e$ bajaba de 0,030 a unos 0,027, que es lo que dio la posterior de ese ajuste. Por eso
+la previa se trasladó a $m$.
+
+Si la evasión variara por estación, $e_i$ y $\mu_i$ se compensarían estación por estación: $m_i$
+quedaría fijo y $\mu_i = m_i/(1 - e_i)$ podría crecer sin límite cuando $e_i \to 1$. Una estación con
+evasión alta genera viajes que solo se ven en las salidas, y el modelo los usa para explicar salidas
+que las fuentes de destinos no explican. Es lo que ocurrió en el primer ajuste real
+(punto 3 de la \cref{sec:anx-od-seis}).
+
+% ================================================================================================
+\section{Supuestos}\label{sec:anx-od-supuestos}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Supuestos del modelo \gls{od} y cómo se revisan.}\label{tab:anx-od-supuestos}
+  \begin{tabularx}{\textwidth}{>{\raggedright}p{5cm} >{\raggedright\arraybackslash}X}
+    \toprule
+    Supuesto & Cómo se revisa o qué pasa si falla \\
+    \midrule
+    Viajes Poisson independientes dado $\delta_d$ (\cref{sup:od-poisson}) & La sobredispersión la
+      recoge la binomial negativa; la dependencia entre pares solo afecta la covarianza entre bloques
+      (\cref{lem:od-cov}) \\
+    Evasión común e independiente del destino (\cref{sup:od-evasion}) & No verificable con estos
+      datos; \gls{tmsa} solo mide el índice global. Sensibilidad a $e_0$ \\
+    Núcleo de retardo determinista (\cref{sup:od-nucleo}) & Sensibilidad a $\tau$ y a la ventana;
+      $\psi$ absorbe el error medio \\
+    $p$ constante entre 4:00 y 9:00 & Comparar las $p$ de la \gls{mod} por media hora \\
+    (S) en la \gls{eodi} y en la \gls{mod} & No verificable dentro de cada fuente; su efecto entra en
+      $\alpha_E$ y $\alpha_M$ \\
+    Misma estructura en 2023 y 2026 & Grupos de destino donde la red cambió; el resto entra en
+      $\alpha$ \\
+    Bloques independientes (\cref{eq:od-posterior}) & Correlación de los residuos de entradas y
+      salidas, descontado el factor común del día (pendiente) \\
+    Forma de gravedad & Variantes (a) y (b), validación cruzada por bloques y chequeos predictivos \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ================================================================================================
+\section{Cómputo}\label{sec:anx-od-computo}
+
+Se trabaja con $\lambda$ y no con la matriz entera de viajes $Z$. Al condicionar en $\mu$ y $p$ no hace
+falta muestrear el conjunto de matrices enteras compatibles con los totales \citep{Hazelton2015}, y la
+distribución a posteriori puede explorarse con Monte Carlo hamiltoniano en Stan \citep{carpenter2017}.
+Para la eficiencia, el modelo se parametriza con $m_i = (1 - e)\mu_i$, que las entradas informan
+directamente. Los valores iniciales de las cadenas se toman cerca de los datos: en una versión
+anterior del modelo, con los valores aleatorios de Stan, tres de cuatro cadenas arrancaron sobre la
+cresta de la \cref{prop:od-cresta}, con evasión cercana a uno, y no llegaron a la
+moda durante el calentamiento. Las cuatro cadenas arrancan con $e = e_0$, con las entradas pagas cerca de
+las observadas y con los demás parámetros en valores fijos o sorteados en rangos amplios; como no
+arrancan dispersas en todas las direcciones, el $\hat R$ es menos exigente de lo habitual.
+
+Se corren cuatro cadenas de 1.000 iteraciones de calentamiento y 4.000 de muestreo, y se exige, para
+todos los parámetros, $\hat R < 1{,}01$, un tamaño efectivo de muestra mayor que 400 y ausencia de
+transiciones divergentes \citep{vehtari2021}. La excepción son las direcciones que no cambian $p$
+(\cref{prop:od-gauge}), que solo fija la previa, y los hiperparámetros que dependen de ellas, como
+$\sigma_\beta$, cuya posterior depende de la media de las $\beta$; se aceptan si no entran en $p$. En las dos variantes, $\beta$ y $\gamma$ se evalúan
+con la misma regla, en su parte identificada: $\gamma$ sin sus medias por zona de origen y por zona de
+destino, y $\beta$ más la media de su columna de $\gamma$, centrada. En la variante (a) eso equivale a
+centrar las $\beta$. Los escalares y $\mu$ se resumen con todas las extracciones. La matriz completa
+ocupa demasiada memoria para guardarla en cada una, así que $p$ y $\lambda$ se resumen con 400
+extracciones repartidas en las cuatro cadenas. Con ellas, el error de Monte Carlo de cada extremo de un
+intervalo del 90\,\% es de alrededor de una décima de la desviación posterior. Las variantes de $\varepsilon$ se
+comparan por su capacidad predictiva sobre cada fuente de destinos, con validación cruzada dejando
+fuera una estación a la vez, aproximada por muestreo de importancia suavizado de Pareto (PSIS-LOO)
+\citep{vehtari2017}. Cuando la aproximación no es confiable, o para medir si la estructura se traslada
+entre zonas, se deja fuera la \gls{mod} de una zona troncal entera, manteniendo la \gls{eodi} de esa
+zona y los conteos, se reajusta el modelo y se evalúa la densidad predictiva de las filas excluidas.
+Son once pliegues: las 13 zonas, menos la Z, que no tiene viajes de origen en la \gls{mod}, y con la J,
+que tiene un solo origen, unida a la F; cada uno con 500 iteraciones de calentamiento y 500 de
+muestreo. La validación usa tres referencias:
+\begin{enumerate}
+  \item chequeos predictivos sobre entradas, salidas y las dos fuentes de destinos;
+  \item la \gls{eodh}, que no entra al ajuste: se compara la distribución de destinos
+        predicha con la observada;
+  \item tres métodos más simples sobre los mismos datos: la matriz de independencia, que es lo que
+        produce \emph{tomogravity} con solo totales, y el ajuste proporcional iterativo (IPF) sembrado
+        con la \gls{eodi} o con la \gls{mod} \citep{ortuzar2011}.
+\end{enumerate}
+
+% ================================================================================================
+\section{Diagnósticos del ajuste}\label{sec:anx-od-diagnosticos}
+
+Esta sección reúne los diagnósticos del ajuste de la \cref{sec:res-od}: la recuperación con datos
+simulados, la convergencia, la sensibilidad a la evasión de referencia, los chequeos predictivos y la
+comparación de las variantes.
+
+\subsection{Recuperación con datos simulados}
+
+Se hicieron diez réplicas (punto 6 de la \cref{sec:od-identificabilidad}). En cada una se sortearon valores verdaderos
+cercanos a la posterior del ajuste real, y la evasión, de su distribución a priori; se simularon
+entradas, salidas y conteos de las dos fuentes con la estructura de los datos reales y se ajustó el
+modelo con cuatro cadenas de 500 iteraciones de calentamiento y 500 de muestreo. Ninguna réplica tuvo
+transiciones divergentes. El $\hat R$ más alto fue 1,029, siempre en $\sigma_\beta$, cuyo tamaño
+efectivo mínimo fue 148; en los demás escalares el $\hat R$ no pasó de 1,013. En dos réplicas, el 6\,\%
+y el 12\,\% de las iteraciones alcanzaron la profundidad máxima del árbol, lo que hace más lento el
+muestreo pero no lo sesga.
+
+\begin{table}[ht]
+  \centering
+  \caption{Recuperación de los parámetros escalares en diez réplicas simuladas, variante (b):
+    número de réplicas cuyo intervalo del 90\,\% contiene el valor verdadero, media del error
+    estandarizado, (media posterior $-$ verdad)/desviación posterior, y rango de los valores
+    verdaderos.}
+  \label{tab:res-od-simulacion}
+  \begin{tabular}{lrrr}
+    \toprule
+    Parámetro & Cubiertos & Error estandarizado & Valores verdaderos \\
+    \midrule
+    $a$ & 10 & $-$0,17 & 0,54 -- 0,88 \\
+    $b$ & 9 & $-$0,16 & 1,00 -- 1,79 \\
+    $\sigma_\beta$ & 10 & 0,06 & 0,74 -- 1,00 \\
+    $\sigma_\gamma$ & 8 & 0,59 & 0,62 -- 0,88 \\
+    $\psi$ & 8 & 0,06 & 0,77 -- 0,89 \\
+    $e$ & 8 & $-$0,07 & 0,13 -- 0,24 \\
+    $\rho = \psi/(1 - e)$ & 10 & $-$0,16 & 0,98 -- 1,04 \\
+    $\alpha_E$ & 9 & 0,72 & 165 -- 249 \\
+    $\alpha_M$ & 9 & $-$0,10 & 310 -- 484 \\
+    $\sigma_\delta$ & 9 & $-$0,28 & 0,015 -- 0,033 \\
+    $\phi_N$ & 9 & 0,21 & 309 -- 473 \\
+    $\phi_X$ & 10 & 0,17 & 130 -- 207 \\
+    \midrule
+    Total & 109 de 120 & & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+La \cref{tab:res-od-simulacion} muestra que los intervalos del 90\,\% contienen el valor verdadero en
+109 de 120 casos (91\,\%). Con diez réplicas, el error estandarizado medio de un parámetro bien
+calibrado tiene una desviación cercana a $1/\sqrt{10} \approx 0{,}32$. Los dos que más se alejan de
+cero son la concentración de la \gls{eodi}, $\alpha_E$ (0,72), y la dispersión de las afinidades,
+$\sigma_\gamma$ (0,59), que tienden a sobrestimarse; con doce parámetros y diez réplicas no puede
+afirmarse que sea un sesgo, y en todo caso es menor que una desviación posterior.
+
+La evasión es la excepción que anticipa la identificabilidad (\cref{sec:anx-od-identificabilidad}).
+Aunque los valores verdaderos van de 0,13 a 0,24, la media posterior está entre 0,176 y 0,179 en todas
+las réplicas: los datos no informan $e$, y su posterior es la que se deduce de la previa
+(\cref{eq:anx-od-e}). Su intervalo cubre el valor verdadero con la frecuencia nominal solo porque la
+verdad se sorteó de la misma previa. Lo que sí fijan los datos es $\rho = \psi/(1-e)$, con intervalos de
+ancho cercano a 0,009 que cubren el valor verdadero en las diez réplicas. Lo mismo pasa con el nivel de
+la demanda: las entradas pagas medias $m_i = (1 - e)\mu_i$ se cubren en el 90\,\% de las estaciones,
+en promedio, mientras que la cobertura de $\mu_i$ depende de la de $e$. En las dos réplicas en que $e$
+queda fuera de su intervalo, también queda fuera el total de viajes, y $\mu_i$ se cubre solo en el
+32\,\% y el 10\,\% de las estaciones. En el ajuste real, esto significa que el nivel de la demanda
+depende del índice de evasión de \gls{tmsa}, y que un error en ese índice se traslada a $\mu$.
+
+La matriz se recupera bien. La variación total entre la fila verdadera y la estimada de $p$ tiene una
+mediana entre 0,011 y 0,017 en las estaciones con encuesta, y entre 0,017 y 0,021 en las que no la
+tienen. Las estaciones sin encuesta pierden poco porque la \gls{mod} cubre casi todos los orígenes y
+porque la impedancia y la atractividad son comunes a todas las filas.
+
+\subsection{Convergencia}
+
+El ajuste cumple los criterios de la \cref{sec:od-validacion}. No hubo transiciones divergentes ni
+iteraciones que alcanzaran la profundidad máxima del árbol, y la fracción de información de energía
+(E-BFMI) está entre 0,74 y 0,78 en las cuatro cadenas. El $\hat R$ más alto es 1,003, en
+$\sigma_\beta$. Las $\beta$ y las afinidades $\gamma$ se evalúan en su parte identificada: su $\hat R$
+más alto es 1,001 y sus tamaños efectivos mínimos, 14.119 y 14.646. Los tamaños efectivos más bajos son
+los de las dispersiones $\sigma_\beta$ (2.504), $\sigma_\gamma$ (3.242) y $\sigma_\delta$ (3.690);
+los demás escalares están entre 19.000 y 34.000.
+
+\subsection{Sensibilidad a la evasión de referencia}
+
+Como los datos no informan $e$, el nivel de la demanda depende de la evasión de referencia $e_0$. La
+verosimilitud depende de $e$ y $\psi$ solo a través de $\rho$, y la previa de nivel va sobre $m$, así
+que cambiar $e_0$ solo cambia la distribución de $e$, que sigue siendo la de la \cref{eq:anx-od-e}, y
+multiplica todas las filas de $\lambda$ por el mismo factor $(1 - e)^{-1}$. No hay que reajustar el
+modelo: en las extracciones del ajuste, la correlación entre $e$ y $\sum_i m_i$ es 0,003, y entre $e$
+y $\rho$, $-0{,}005$. La \cref{tab:res-od-sensibilidad} muestra el resultado para $e_0$ entre 0,14 y
+0,22, con la desviación de la previa fija en 0,03. Reponderar las extracciones del ajuste por el
+cociente de previas da los mismos resultados con diferencias menores que el 0,4\,\% (todos los $\hat
+k$ de Pareto son menores que 0,7). La fila de $e_0 = 0{,}18$ se obtiene con un nuevo sorteo de $e$ y
+difiere de la \cref{tab:res-od-escalares} en menos del 0,1\,\%, por error de Monte Carlo.
+
+\begin{table}[ht]
+  \centering
+  \caption{Evasión a posteriori y total de viajes que entran de 4:00 a 9:00 según la evasión de
+    referencia $e_0$, variante (b).}
+  \label{tab:res-od-sensibilidad}
+  \begin{tabular}{rrrrr}
+    \toprule
+    $e_0$ & Media de $e$ & Viajes & IC 90\,\% & Cambio \\
+    \midrule
+    0,14 & 0,138 & 773.400 & 733.200 -- 821.500 & $-$4,6\,\% \\
+    0,16 & 0,158 & 791.500 & 749.000 -- 842.200 & $-$2,3\,\% \\
+    0,18 & 0,177 & 810.400 & 765.300 -- 863.400 & \\
+    0,20 & 0,198 & 830.800 & 783.800 -- 885.600 & 2,5\,\% \\
+    0,22 & 0,218 & 852.800 & 802.200 -- 910.700 & 5,2\,\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Cada punto de evasión cambia el total de viajes en algo más del 1\,\%. Como el factor es común a todas
+las filas, las probabilidades $p_{ij}$, la estructura espacial de la matriz y el orden de los pares no
+cambian. En la variante (a) los resultados son casi idénticos (811.500 viajes con $e_0 = 0{,}18$). Lo
+que sí puede cambiar es la asignación, porque la capacidad de los buses no escala con la demanda; por
+eso los contrafactuales se repiten en los extremos del rango (\cref{sec:res-eliminacion}).
+
+\subsection{Chequeos predictivos}
+
+Con 400 extracciones de la posterior se replicaron, con el mismo modelo, las entradas y salidas de
+cada día observado y las filas de destinos de las dos fuentes, y se calculó para cada estación el valor
+$p$ predictivo a posteriori \citep[cap.~6]{gelman2013}. En los conteos, la discrepancia es la media
+de los días observados, con las dos colas. En las filas de destinos es la variación total entre la fila
+y la distribución ajustada $q_i$, y solo cuenta la cola de arriba: que la fila observada se aleje de
+$q_i$ más de lo que el modelo permite. Si el modelo reproduce una fuente, cerca del 10\,\% de las
+estaciones o menos debería quedar fuera del 90\,\% (los valores $p$ predictivos son conservadores).
+La \cref{tab:res-od-chequeos} resume el resultado.
+
+\begin{table}[ht]
+  \centering
+  \caption{Chequeos predictivos por fuente, variante (b): estaciones cuyo valor $p$ predictivo queda
+    fuera del 90\,\%.}
+  \label{tab:res-od-chequeos}
+  \begin{tabular}{lrrr}
+    \toprule
+    Fuente & Estaciones & Fuera del 90\,\% & Porcentaje \\
+    \midrule
+    Entradas & 143 & 0 & 0\,\% \\
+    Salidas & 143 & 23 & 16\,\% \\
+    Destinos, \gls{eodi} & 61 & 23 & 38\,\% \\
+    Destinos, \gls{mod} & 137 & 74 & 54\,\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Entradas y salidas.} Las entradas esperadas quedan dentro del 2\,\% de las observadas en
+todas las estaciones, como se espera, porque cada estación tiene su propio $m_i$. En las salidas, la
+mediana del cociente entre lo replicado y lo observado es 1,00, y el 90\,\% de las estaciones está
+entre 0,96 y 1,06, pero los desajustes tienen un patrón. En siete de las ocho estaciones de la zona
+Caracas, de Calle 57 a Av.~39, el modelo predice entre un 6\,\% y un 10\,\% más salidas que las
+contadas. En Portal El Dorado (0,88) y en otros portales predice menos. Lo de El Dorado puede deberse
+a que la \gls{mod} no incluye la demanda de los corrales de alimentadores, que los conteos sí
+registran.
+
+Lo de la Caracas es un desacuerdo entre las fuentes. La \gls{eodi} y la \gls{mod}, las dos de 2023,
+envían el 19\,\% y el 21\,\% de sus viajes a la zona Caracas; las salidas contadas en 2026 dan el
+13\,\%, y el modelo queda en el 14\,\%, más cerca de los conteos, sin ajustar del todo a ninguno.
+Puede ser un cambio real entre 2023 y 2026, con la Caracas en red transitoria por las obras del metro,
+pero los datos no permiten confirmarlo.
+
+\paragraph{Destinos.} Las filas de destinos se apartan de la distribución ajustada más de lo que
+permite la dispersión estimada: la variación total mediana es 0,35 en la \gls{eodi} frente a 0,32 en
+las réplicas, y 0,24 en la \gls{mod} frente a 0,21. El desacuerdo de la Caracas explica solo una parte:
+si se corrige la distribución ajustada para que cada fuente acierte su total por zona de destino,
+siguen fuera 18 estaciones en la \gls{eodi} y 53 en la \gls{mod}. Tampoco depende del tamaño de
+muestra: en la \gls{mod}, falla cerca de la mitad de las estaciones en todos los tamaños. El modelo
+acierta en promedio (el costo medio de los viajes de la \gls{mod} es de 36,7 minutos observado y 37,4
+ajustado), pero cada estación tiene preferencias de destino propias que la forma de gravedad con
+afinidades por zona no recoge, y una sola concentración por fuente no las cubre. La consecuencia es
+que los intervalos de $p_{ij}$ y $\lambda_{ij}$ de los pares grandes probablemente son demasiado
+estrechos. Recogerlas exigiría afinidades por par de estaciones o una dispersión por grupo de destino,
+una complejidad que se dejó fuera (\cref{sec:od-especificacion}).
+
+\subsection{Comparación de variantes}
+
+La variante (a), sin afinidades entre zonas, se ajustó con la misma configuración. No tuvo transiciones
+divergentes, y el 3\,\% de las iteraciones de una cadena alcanzó la profundidad máxima del árbol. Sus
+$\beta$, evaluadas en su parte identificada, tienen $\hat R$ de 1,002 como máximo y tamaños efectivos
+de al menos 9.052. La excepción es $\sigma_\beta$, con $\hat R = 1{,}014$ y un tamaño efectivo de 223:
+la media de las $\beta$, que no cambia $p$ y solo fija la previa, se mueve despacio, y $\sigma_\beta$
+depende de ella. Como $\sigma_\beta$ no entra en $p$ ni en los contrafactuales, se acepta así.
+
+El total de viajes casi no cambia (811.500) y la evasión tampoco (0,178), pero la impedancia sí: su
+máximo baja de 34 a 9 minutos, las concentraciones caen a $\alpha_E = 140$ y $\alpha_M = 201$, y la
+variación total mediana sube a 0,39 en la \gls{eodi} y a 0,33 en la \gls{mod}. Sin afinidades, la
+preferencia por viajar dentro del propio corredor y hacia el centro solo puede expresarse como
+preferencia por los viajes cortos.
+
+\begin{table}[ht]
+  \centering
+  \caption{Densidad predictiva de las variantes (a) y (b): diferencia (b) $-$ (a) y su error estándar.}
+  \label{tab:res-od-variantes}
+  \begin{tabular}{lrr}
+    \toprule
+    Validación & Diferencia & Error estándar \\
+    \midrule
+    \gls{eodi}, dejando fuera una estación (PSIS-LOO) & 334 & 71 \\
+    \gls{mod}, dejando fuera una estación (PSIS-LOO) & 4.552 & 201 \\
+    \gls{mod}, dejando fuera una zona troncal & $-$4.410 & 601 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+La \cref{tab:res-od-variantes} resume la comparación. Dejando fuera una estación a la vez, la variante
+(b) predice mucho mejor las dos fuentes. En la \gls{eodi}, la aproximación PSIS-LOO es confiable en las
+dos variantes: todos los $\hat k$ de Pareto son menores que 0,7. En la \gls{mod} lo es en la variante
+(a), pero no en la (b), donde 24 de las 137 estaciones tienen $\hat k > 0{,}7$ porque cada fila tiene
+mucho peso propio en la posterior. Por eso en la \gls{mod} se hizo además una validación cruzada por
+bloques: se deja fuera la \gls{mod} de una zona troncal entera, se reajusta el modelo con todo lo
+demás y se evalúa la densidad predictiva de las filas excluidas. Son once pliegues, con 500 iteraciones
+de calentamiento y 500 de muestreo cada uno; ninguno tuvo transiciones divergentes. Esta validación se
+hizo con la versión anterior de la previa de nivel (\cref{sec:anx-od-identificabilidad}), que no cambia
+$p$: entre los ajustes completos con una y otra previa, la variación total media entre filas de $p$ es
+a lo sumo 0,002.
+
+Por bloques, el resultado se invierte: la variante (a) gana por 4.410 (error estándar 601), en nueve
+de los once pliegues y en 99 de las 137 estaciones. La diferencia no se explica por una zona: sin la
+NQS Central, la que más aporta, la variante (a) sigue ganando por 2.500. La razón se ve al comparar
+cuánto pierde cada variante al pasar de dejar fuera una estación a dejar fuera su zona: la (a) pierde
+173 y la (b), 9.133. La variante (a) no tiene nada propio de cada zona, así que predice igual una
+estación que una zona entera. La ventaja de la (b) al dejar fuera una estación viene de las demás
+estaciones de su zona, que en la \gls{mod} fijan las afinidades. Cuando se excluye la zona entera, sus
+afinidades como origen solo las informa la \gls{eodi}, y predicen la \gls{mod} peor que no tener
+afinidades.
+
+Las dos fuentes, entonces, no coinciden en la estructura entre zonas. Para la matriz que se usa en los
+contrafactuales esto no descalifica a la variante (b): se ajusta con todos los datos, la \gls{mod}
+cubre 137 de las 143 estaciones y todas las zonas con viajes, y ahí la variante (b) ajusta mucho mejor.
+Pero sus afinidades no deben leerse como una estructura común de la demanda, sino como la de la
+\gls{mod}, y el modelo no sirve para predecir zonas sin \gls{mod}. Por eso los contrafactuales se
+calculan con la variante (b) y se repiten con la (a); si las dos coinciden en las rutas más críticas,
+la conclusión no depende de esta elección. La validación con la \gls{eodh}, que no entra al ajuste,
+también favorece a la (b) (\cref{sec:res-od-eodh}).

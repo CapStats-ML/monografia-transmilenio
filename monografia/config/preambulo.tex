@@ -8,7 +8,7 @@
 % --- Idioma y codificación
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[spanish,es-tabla,es-nodecimaldot,es-lcroman]{babel}  % «Tabla», 0,5 con coma, romanos en minúscula
+\usepackage[english,spanish,es-tabla,es-nodecimaldot,es-lcroman]{babel}  % «Tabla», 0,5 con coma, romanos en minúscula; english para el abstract
 % Nombres como en la plantilla UNAL 2023
 \addto\captionsspanish{%
   \renewcommand{\contentsname}{Contenido}%
@@ -25,7 +25,7 @@
 \usepackage{setspace}
 \onehalfspacing
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{0.6em}
+\setlength{\parskip}{0.6em plus 0.2em}
 
 % --- Encabezados
 \usepackage{fancyhdr}
@@ -55,7 +55,13 @@
 \usepackage{booktabs, tabularx, longtable, multirow}
 \usepackage[font=small, labelfont=bf]{caption}
 \usepackage{subcaption}
+\usepackage[section]{placeins}   % ninguna figura o tabla pasa a la sección siguiente
+% Más espacio para figuras y tablas en las páginas con texto, para que queden cerca de su cita
+\renewcommand{\topfraction}{0.85}\renewcommand{\bottomfraction}{0.6}\renewcommand{\textfraction}{0.12}
+\renewcommand{\floatpagefraction}{0.75}\setcounter{topnumber}{3}\setcounter{totalnumber}{4}
 \usepackage{xcolor}
+\usepackage{tikz}       % DAG del modelo OD (cap. 5)
+\usetikzlibrary{positioning, arrows.meta, calc, babel}   % babel: evita el choque con < y > activos del español
 \usepackage{listings}
 \lstset{basicstyle=\ttfamily\small, breaklines=true, frame=single, columns=fullflexible}
 
@@ -67,9 +73,15 @@
 \usepackage[nonumberlist, nopostdot, acronym, toc=false]{glossaries}
 \makenoidxglossaries
 
-% --- Bibliografía (APA aproximado; natbib + bibtex funciona en Overleaf y en cualquier instalación)
-\usepackage[authoryear, round]{natbib}
-\bibliographystyle{apalike}
+% --- Bibliografía (APA 7 en español con biblatex-apa; se compila con biber. natbib=true mantiene
+%     \citep y \citet)
+\usepackage{csquotes}
+\usepackage[style=apa, backend=biber, natbib=true]{biblatex}
+\addbibresource{bib/referencias.bib}
+\addbibresource{bib/propias.bib}   % propias.bib: referencias agregadas a mano
+\DeclareCaseLangs*{spanish}   % títulos en minúscula de oración (APA) aunque el documento esté en español
+\setcounter{biburlnumpenalty}{9000}\setcounter{biburllcpenalty}{7000}\setcounter{biburlucpenalty}{8000}   % deja partir las URL largas
+\DefineBibliographyExtras{spanish}{\protected\def\bibrangedash{\textendash\penalty\hyphenpenalty}}   % 418–463, no 418-463
 
 % --- Utilidades
 \usepackage{etoolbox}   % \ifdefempty en la portada
@@ -85,8 +97,44 @@
 \borradortrue
 \newcommand{\pendiente}[1]{\ifborrador{\color{orange!80!black}\sffamily\small [Pendiente: #1]}\fi}
 \newcommand{\fuente}[1]{\ifborrador{\color{blue!60!black}\sffamily\small [Material: #1]}\fi}
+% Figura opcional: si el archivo todavía no existe, se muestra una nota en lugar de un error
+% (el argumento opcional es el ancho)
+\newcommand{\figurasiexiste}[4][\textwidth]{%
+  \begin{figure}[!htbp]
+    \centering
+    \IfFileExists{figuras/#2}{\includegraphics[width=#1]{#2}}%
+      {\fbox{\parbox{0.8\textwidth}{\centering\pendiente{figura \texttt{\detokenize{#2}}: correr el script correspondiente}}}}
+    \caption{#3}\label{#4}
+  \end{figure}}
 
 % --- Notación del trabajo
+% Enunciados del anexo del modelo OD
+\theoremstyle{plain}
+\newtheorem{lema}{Lema}[chapter]
+\newtheorem{proposicion}[lema]{Proposición}
+\theoremstyle{definition}
+\newtheorem{supuesto}{Supuesto}[chapter]
+\crefname{lema}{lema}{lemas}
+\Crefname{lema}{Lema}{Lemas}
+\crefname{proposicion}{proposición}{proposiciones}
+\crefname{supuesto}{supuesto}{supuestos}
+% Los nombres por defecto de cleveref en español («apartado», «cuadro», «apéndice») no coinciden con
+% los títulos (Tabla, Anexo) ni con los artículos del texto («la sección», «la tabla»)
+\crefname{section}{sección}{secciones}
+\Crefname{section}{Sección}{Secciones}
+\crefname{subsection}{sección}{secciones}
+\Crefname{subsection}{Sección}{Secciones}
+\crefname{subsubsection}{sección}{secciones}
+\Crefname{subsubsection}{Sección}{Secciones}
+\crefname{table}{tabla}{tablas}
+\Crefname{table}{Tabla}{Tablas}
+\crefname{appendix}{anexo}{anexos}
+\Crefname{appendix}{Anexo}{Anexos}
+\crefname{subappendix}{sección}{secciones}
+\Crefname{subappendix}{Sección}{Secciones}
+\crefname{subsubappendix}{sección}{secciones}
+\Crefname{subsubappendix}{Sección}{Secciones}
+
 \newcommand{\Dmenos}{\Delta^{-}}
 \newcommand{\Dmas}{\Delta^{+}}
 \DeclareMathOperator*{\argmin}{arg\,min}

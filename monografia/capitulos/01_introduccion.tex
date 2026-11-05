@@ -1,15 +1,23 @@
 \chapter{Introducción}\label{cap:introduccion}
-% Borrador del 4 de octubre de 2026. Las secciones 1.6 y 1.7 se cierran al final, cuando el
-% alcance real y la organización del documento estén fijos.
+% Borrador del 4 de octubre de 2026; ajustado a la versión B del alcance el 18 de octubre (solo
+% eliminación de rutas) y a las fuentes del modelo OD el 27 de octubre (matriz de tarjeta de TMSA,
+% red transitoria). Las secciones 1.6 y 1.7 se cierran al final, cuando el alcance real y la
+% organización del documento estén fijos.
 
 \section{Contexto}\label{sec:contexto}
 
 \gls{tm} es el componente troncal del \gls{sitp} de Bogotá: un sistema de buses de tránsito rápido
-(\gls{brt}) que opera sobre corredores exclusivos, con estaciones cerradas y abordaje a nivel. En
+o \gls{brt}, que opera sobre corredores exclusivos, con estaciones cerradas y abordaje a nivel. En
 la versión del \gls{gtfs} publicada por \gls{tmsa} el 30 de septiembre de 2026, la red troncal
 tiene 143 estaciones con servicio y 113 rutas, que recorren 746 tramos dirigidos entre estaciones
 consecutivas. Un mismo tramo puede estar servido por varias rutas, y una misma ruta puede detenerse
-en todas las estaciones de su recorrido o solo en algunas (servicios expresos).
+en todas las estaciones de su recorrido o solo en algunas (servicios expresos). La
+\cref{fig:red-troncal} muestra la red con sus corredores; las rutas se nombran en este documento por
+su código comercial (por ejemplo, B12 o C25) y por los portales que unen.
+
+\figurasiexiste[0.72\textwidth]{red_troncal.pdf}{La red troncal de \gls{tm} en el \gls{gtfs} de
+septiembre de 2026: tramos entre estaciones, portales y cabeceras (cuadrados) y nombre de cada
+corredor. Elaboración propia.}{fig:red-troncal}
 
 La importancia del sistema para la ciudad se aprecia en la Encuesta de Movilidad 2023
 \citep{sdm2024}. Según cálculos propios sobre los microdatos expandidos, en un día hábil se realizan
@@ -32,22 +40,20 @@ largos, y en los tramos más cargados la congestión puede empeorar para todos.
 
 \section{Planteamiento del problema}\label{sec:problema}
 
-Saber qué ocurre cuando cambia la oferta de rutas es, en esencia, una pregunta
-\emph{contrafactual}: se quiere comparar el desempeño del sistema observado con el que tendría si
-una ruta dejara de operar o si se agregara una nueva. Ninguna de esas dos situaciones se observa, de
-modo que la respuesta depende de un modelo de cómo se reorganizarían los viajes.
+Saber qué ocurre cuando una ruta deja de operar es una pregunta \emph{contrafactual}, es decir,
+sobre una situación que no ocurrió. Por ejemplo: ¿cuánto tardaría hoy un pasajero que va de Usme a
+la Calle 72 si el servicio que usa no existiera? Esa situación no se puede observar, porque la ruta sí
+existe; hay que construirla con un modelo de cómo se reorganizarían los viajes y compararla con la
+situación actual. La diferencia entre las dos es el efecto de eliminar la ruta.
 
-Una primera aproximación al problema, desarrollada durante el DataJam 2026, representó la red
-troncal como un grafo dirigido entre estaciones y estudió su estructura con herramientas de análisis
-de redes: medidas de centralidad, robustez frente a la remoción de estaciones, un modelo de fallas
-en cascada al eliminar rutas y modelos de predicción de enlaces para proponer conexiones nuevas. La
-revisión metodológica de ese trabajo identificó varias distancias entre la pregunta y los métodos
-empleados, que motivan este documento:
+Este trabajo parte de unas exploraciones iniciales hechas en equipo durante el DataJam 2026, que no
+llegaron a un producto entregado. En ellas, la red troncal se representó como un grafo dirigido entre
+estaciones y se probaron herramientas de análisis de redes: medidas de centralidad, robustez frente
+a la remoción de estaciones, un modelo de fallas en cascada al eliminar rutas y modelos de predicción
+de enlaces. Al revisar esas pruebas aparecieron varias distancias entre la pregunta y los métodos,
+que motivan este documento:
 
 \begin{itemize}
-  \item \textbf{Predecir un enlace no equivale a diseñar una ruta.} Un modelo de grafos aleatorios
-        indica si debería existir una arista entre dos estaciones, pero una ruta es una secuencia
-        de estaciones con frecuencia, flota, tiempos de recorrido y demanda propios.
   \item \textbf{La carga topológica no representa pasajeros.} La intermediación calculada con
         caminos mínimos en número de saltos supone que todos los pares de estaciones generan la
         misma demanda y que transbordar no cuesta. Ponderarla por la demanda de cada estación no lo
@@ -60,90 +66,111 @@ empleados, que motivan este documento:
         intervención, lo que confundía los resultados (\cref{anx:cascada}).
 \end{itemize}
 
-El problema que aborda esta monografía es, entonces, evaluar intervenciones sobre las rutas de
-\gls{tm} con un modelo que represente lo que efectivamente cambia para los usuarios: los caminos
-disponibles, con sus tiempos y transbordos; la demanda entre pares de estaciones, y la forma en que
-esa demanda se reparte sobre la red antes y después de la intervención.
+El problema que aborda esta monografía es, entonces, evaluar el efecto de eliminar rutas de \gls{tm}
+con un modelo que represente lo que efectivamente cambia para los usuarios: los caminos disponibles,
+con sus tiempos y transbordos; la demanda entre pares de estaciones, y la forma en que esa demanda se
+reparte sobre la red antes y después de retirar la ruta. De esas piezas, la que más condiciona el
+resultado es la demanda entre pares de estaciones, que no se publica y debe estimarse.
 
 \section{Pregunta de investigación}\label{sec:pregunta}
 
-¿Cuánto cambia el desempeño de la red troncal de \gls{tm} y la accesibilidad de sus usuarios cuando
-se elimina una ruta existente o se agrega una ruta nueva, una vez que los pasajeros se reasignan a
-los caminos que quedan disponibles?
+¿Cuánto cambia el desempeño de la red troncal de \gls{tm} cuando se elimina una de sus rutas, una vez
+que los pasajeros se reasignan a los caminos que quedan disponibles?
 
 Formalmente, sea $G$ la red troncal con su operación actual y $F(\cdot)$ una medida de desempeño
-del sistema calculada después de asignar la demanda a la red: tiempo total de viaje, pasajeros sin
-servicio, número de transbordos, tiempo de espera, proporción de tramos sobre su capacidad o
-accesibilidad. El trabajo busca estimar
-\begin{align}
-  \Dmenos(r) &= F(G_{-r}) - F(G), && \text{el efecto de eliminar la ruta existente } r,
-  \label{eq:delta-menos}\\
-  \Dmas(\rho) &= F(G_{+\rho}) - F(G), && \text{el efecto de agregar la ruta candidata } \rho,
-  \label{eq:delta-mas}
-\end{align}
-donde $G_{-r}$ es la red sin la ruta $r$ y $G_{+\rho}$ la red con la ruta $\rho$ añadida. Como la
-demanda no se observa por completo sino que se estima, $\Dmenos(r)$ y $\Dmas(\rho)$ son también
-cantidades inciertas, y el trabajo busca reportarlas con esa incertidumbre.
+del sistema calculada después de asignar la demanda a la red: tiempo total de viaje, tiempo de
+espera, número de transbordos, pasajeros sin servicio o proporción de tramos sobre su capacidad. El
+trabajo busca estimar, para cada ruta existente $r$,
+\begin{equation}
+  \Dmenos(r) = F(G_{-r}) - F(G),
+  \label{eq:delta-menos}
+\end{equation}
+donde $G_{-r}$ es la red sin la ruta $r$. Como $F$ tiene varias componentes que no se reducen
+naturalmente a una sola cifra, las rutas se comparan mediante un análisis multicriterio y no con un
+índice único. Y como la demanda no se observa por completo sino que se estima, $\Dmenos(r)$ es
+también una cantidad incierta: el trabajo busca reportarla con la incertidumbre que hereda del
+modelo de demanda.
 
 \section{Justificación}\label{sec:justificacion}
 
-\textbf{Relevancia operativa.} Formular la pregunta en términos de $\Dmenos$ y $\Dmas$ produce
-resultados en unidades que un operador puede usar directamente: horas-pasajero adicionales,
-pasajeros que pierden servicio o transbordos adicionales por día. Esto permite comparar
-intervenciones entre sí y con su costo, algo que un indicador adimensional de criticidad no permite.
+\textbf{Relevancia operativa.} Formular la pregunta en términos de $\Dmenos(r)$ produce resultados
+en unidades que un operador puede usar directamente: horas-pasajero adicionales, pasajeros que
+pierden servicio o transbordos adicionales en la punta de la mañana. Esto permite comparar rutas entre sí y con su
+costo de operación, algo que un indicador adimensional de criticidad no permite.
 
-\textbf{Relevancia metodológica.} La pieza que más condiciona el análisis es la matriz
-\gls{od} entre estaciones, que no se publica. El trabajo la estima combinando dos fuentes que
-rara vez se usan juntas: los conteos diarios de entradas y salidas por estación, que son completos
-pero no dicen a dónde va cada pasajero, y la Encuesta de Movilidad 2023, que sí lo dice pero para
-una muestra. La estadística bayesiana ofrece un marco natural para combinar ambas y propagar la
-incertidumbre de la demanda hasta las conclusiones. Además, la encuesta de interceptación registra
-en qué estación transborda cada pasajero encuestado, lo que permite validar el modelo de asignación
-contra comportamiento observado, una validación poco frecuente en la literatura.
+\textbf{Relevancia estadística.} La pieza que más condiciona el análisis es la matriz \gls{od} entre
+estaciones, que no se publica. El trabajo la estima combinando tres fuentes que rara vez se usan
+juntas: los conteos diarios de entradas y salidas por estación, que son completos pero no dicen a
+dónde va cada pasajero; la encuesta de interceptación de la Encuesta de Movilidad 2023, que sí lo
+dice, pero para una muestra, y la matriz que \gls{tmsa} construye con las validaciones de tarjeta,
+en la que la estación de bajada no se observa sino que se infiere. Esa combinación plantea
+problemas estadísticos propios. Los conteos solo informan los totales de la matriz, de modo que no
+todas sus celdas quedan determinadas por los datos. La evasión del pago no se puede separar de la
+fracción de salidas registradas. Y las fuentes no son consistentes entre sí: corresponden a años y
+a redes distintas, y discrepan en la distribución de los destinos más de lo que explica el
+muestreo. La estadística bayesiana ofrece un marco natural para combinarlas, hacer explícito qué
+determina cada fuente, medir cuánto se aparta cada una y propagar la incertidumbre de la demanda
+hasta las conclusiones. Además, la
+encuesta de interceptación registra en qué estación transborda cada pasajero encuestado, y
+\gls{tmsa} mide la ocupación de los buses en puntos de la red, lo que permite contrastar el modelo de
+asignación con comportamiento observado.
 
-\textbf{Relevancia social.} Como los usuarios de \gls{tm} son mayoritariamente de hogares de
-estratos bajos y hacen los viajes más largos de la ciudad, los cambios en la oferta de rutas tienen
-efectos distributivos. Medir cómo cambia la accesibilidad de cada grupo socioeconómico permite
-preguntar no solo cuánto se pierde con una intervención, sino quién lo pierde.
+\textbf{Relevancia social.} Los usuarios de \gls{tm} son mayoritariamente de hogares de estratos
+bajos y hacen los viajes más largos de la ciudad, de modo que los cambios en la oferta de rutas
+recaen sobre todo en ellos. Una estimación confiable del efecto de cada ruta sobre los tiempos y
+transbordos es la base necesaria para estudiar, en un trabajo posterior, cómo se distribuyen esos
+efectos entre grupos.
 
 \section{Objetivos}\label{sec:objetivos}
-\pendiente{revisar con el director}
 
 \subsection*{Objetivo general}
-Evaluar el efecto de eliminar y agregar rutas en la red troncal de \gls{tm} sobre el desempeño
-del sistema y la accesibilidad de distintos grupos socioeconómicos, a partir de una
-representación explícita de rutas y transbordos, una estimación de la demanda \gls{od} y la
-asignación de pasajeros a la red.
+Estimar, con su incertidumbre, el efecto de eliminar cada ruta de la red troncal de \gls{tm} sobre
+el desempeño del sistema en la punta de la mañana, a partir de una representación explícita de rutas
+y transbordos, una estimación bayesiana de la demanda \gls{od} entre estaciones y la asignación de
+pasajeros a la red.
 
 \subsection*{Objetivos específicos}
 \begin{enumerate}
   \item Construir una representación de la red troncal que incluya rutas, sentidos, frecuencias y
         transbordos con costo explícito.
-  \item Estimar la matriz \gls{od} entre estaciones, con su incertidumbre, combinando la
-        Encuesta de Movilidad 2023 y los registros de validaciones y salidas.
+  \item Estimar la matriz \gls{od} entre estaciones en la punta de la mañana mediante un modelo
+        bayesiano que combine la
+        Encuesta de Movilidad 2023 y la matriz de tarjeta de \gls{tmsa} con los registros de entradas
+        y salidas, analizando la identificabilidad de sus parámetros y la consistencia entre las
+        fuentes.
   \item Asignar la demanda a la red mediante un modelo de costo generalizado y validarlo contra
-        los transbordos declarados en la \gls{eodi}.
-  \item Cuantificar $\Dmenos(r)$ para las rutas existentes y $\Dmas(\rho)$ para un conjunto de
-        rutas candidatas factibles.
-  \item Medir cómo se distribuyen entre grupos socioeconómicos los cambios de accesibilidad
-        producidos por esas intervenciones.
+        los transbordos declarados en la \gls{eodi} y la ocupación observada por \gls{tmsa}.
+  \item Cuantificar $\Dmenos(r)$ para cada ruta existente y comparar las rutas mediante un análisis
+        multicriterio de su criticidad.
 \end{enumerate}
 
 \section{Alcance y limitaciones}\label{sec:alcance}
 
-El trabajo se limita a la red troncal de \gls{tm}. Los servicios alimentadores y zonales del
-\gls{sitp} se consideran solo como modos de acceso y egreso; tratarlos como una red acoplada a la
-troncal queda como trabajo futuro.
+El trabajo se limita a la red troncal de \gls{tm}, a la eliminación de rutas existentes, una a la
+vez, cada una con sus dos sentidos, y a la punta de la mañana de un día hábil típico, el periodo de
+mayor demanda. Los destinos se estiman con la ventana de 5:30 a 8:30 de las encuestas, y la asignación
+y los contrafactuales se hacen sobre la oferta de 6:00 a 8:00, las dos horas con más salidas.
+Quedan fuera cuatro extensiones naturales, que se discuten como trabajo futuro
+(\cref{cap:conclusiones}): la punta de la tarde y el resto del día; la adición de rutas nuevas, que
+es un problema de diseño de redes y no solo de evaluación; la criticidad de combinaciones de rutas,
+por ejemplo mediante valores de Shapley o modelos de interdicción, y la distribución de los
+efectos entre grupos socioeconómicos mediante medidas de accesibilidad. Los servicios alimentadores
+y zonales del \gls{sitp} se consideran solo como modos de acceso y egreso.
 
-La adición de rutas se aborda evaluando un conjunto de rutas candidatas construidas sobre los
-corredores existentes, no resolviendo un problema completo de diseño de redes. La evaluación es
-estática: compara estados de equilibrio y no modela la transición entre ellos ni la respuesta de
-largo plazo de la demanda (cambios de modo, de destino o de residencia).
+La evaluación es estática: compara la red con y sin cada ruta bajo la misma demanda, sin modelar la
+transición entre ambos estados ni la respuesta de largo plazo de los usuarios (cambios de modo, de
+destino o de residencia).
 
-Las principales limitaciones de los datos son que la encuesta es de 2023 mientras la oferta y los
-conteos son de 2026, que la encuesta de interceptación cubre solo los periodos pico, y que el
-tamaño de la muestra no permite observar directamente todos los pares de estaciones.
-\pendiente{ajustar al final según lo que efectivamente se haga}
+La red de referencia es la de septiembre de 2026. En ese momento la avenida Caracas, entre la calle
+76 y el Hospital, opera con estaciones temporales por las obras de la primera línea del metro, de
+modo que la red base del contrafactual es una configuración transitoria (\cref{sec:calidad}).
+
+Las principales limitaciones de los datos son que la encuesta y la matriz de tarjeta son de 2023
+mientras la oferta y los conteos son de 2026; que la encuesta de interceptación cubre solo los
+periodos pico y la matriz de tarjeta infiere la estación de bajada; que la evasión del pago se
+conoce solo como un índice global, y que el tamaño de la muestra no permite observar directamente
+todos los pares de estaciones. La asignación no modela la congestión: la capacidad de los buses se
+reporta como indicador, sin afectar los costos de viaje.
 
 \section{Organización del documento}\label{sec:organizacion}
 
@@ -151,7 +178,6 @@ El \cref{cap:marco} presenta los conceptos y métodos en los que se apoya el tra
 \cref{cap:estado-arte} revisa los estudios previos sobre el tema. El \cref{cap:datos} describe las
 fuentes de información y su procesamiento, y el \cref{cap:metodologia} los modelos de red, demanda,
 asignación y evaluación de intervenciones. Los \cref{cap:resultados,cap:discusion} presentan y
-discuten los resultados, y el \cref{cap:conclusiones} concluye. Los anexos recogen los análisis
-topológicos del trabajo previo, incluido el diagnóstico de la definición de capacidad del modelo de
-cascada.
-\pendiente{revisar al final}
+discuten los resultados, y el \cref{cap:conclusiones} concluye. Los anexos recogen el diagnóstico de
+la definición de capacidad del modelo de cascada de las exploraciones del DataJam, el desarrollo matemático del
+modelo \gls{od}, el diccionario de datos y la forma de reproducir los resultados.

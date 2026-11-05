@@ -6,11 +6,27 @@
   \textbf{\titulo}
 \end{center}
 
-\pendiente{escribir al final, cuando haya resultados. Máximo unas 250 palabras: problema, datos,
-método, hallazgos principales en unidades interpretables (horas-pasajero, pasajeros sin servicio),
-implicaciones}
+Este trabajo estima, con su incertidumbre, cuánto empeora el servicio de la red troncal de
+TransMilenio en la punta de la mañana cuando se elimina cada una de sus rutas. La red se representa
+como una red de estados estación-ruta construida con el GTFS de septiembre de 2026, con frecuencias y
+transbordos explícitos. La matriz origen-destino entre las 143 estaciones se estima con un modelo
+bayesiano que combina los conteos diarios de entradas y salidas de 2026 con la encuesta de
+interceptación y la matriz de tarjeta de 2023, y que estima cuánto se aparta cada fuente de una
+estructura común de tipo gravedad. El modelo identifica la distribución de destinos, pero no la
+evasión, cuyo efecto sobre el total de viajes es de $\pm$5\,\% y no cambia la comparación entre rutas.
+La demanda se asigna por estrategias óptimas sin congestión, y cada uno de los 86 códigos comerciales
+se elimina sobre 400 extracciones de la distribución a posteriori de la matriz; es decir, se
+construye la situación que no se observa, la red sin esa ruta, y se compara con la actual. Eliminar un
+código hace que cada uno de sus usuarios tarde en promedio entre 2 y 11 minutos más, lo que en las dos
+horas de punta suma entre 65 y 3.400 horas-pasajero; los más críticos son servicios
+diametrales largos entre portales, y su orden se mantiene con la incertidumbre de la matriz, con otra
+especificación del modelo y con penalidades por transbordo de 5 a 20 minutos. Casi ninguna ruta deja
+viajes sin camino, salvo dos servicios únicos de un extremo de la red, que por horas-pasajero están
+entre los menos críticos; por eso las dos medidas deben leerse juntas. La validación externa muestra
+que el modelo ordena bien las cargas observadas, pero subestima su nivel, y que las fuentes de
+destinos discrepan entre sí más de lo que explica el muestreo.
 
-\textbf{Palabras clave:} \pendiente{usar términos de tesauro (p.\,ej. UNESCO): transporte público,
-análisis de redes, demanda de transporte, estadística bayesiana, accesibilidad}
+\textbf{Palabras clave:} transporte público, matriz origen-destino, estadística bayesiana,
+asignación de pasajeros, vulnerabilidad de redes, evaluación contrafactual.
 
 \cleardoublepage

@@ -1,14 +1,103 @@
 \chapter{Discusión}\label{cap:discusion}
 
-\section{Interpretación de los resultados}
-\pendiente{}
+Este capítulo interpreta los resultados (\cref{sec:disc-interpretacion}), los compara con trabajos
+previos (\cref{sec:disc-estado-arte}), reúne sus limitaciones (\cref{sec:limitaciones}) y discute
+qué pueden hacer con ellos el operador y el planificador (\cref{sec:implicaciones}).
 
-\section{Comparación con el estado del arte}
-\pendiente{}
+\section{Interpretación de los resultados}\label{sec:disc-interpretacion}
 
-\section{Limitaciones}
-\pendiente{encuesta de 2023 y solo de hora pico; supuestos de comportamiento ($\beta_1$,
-$\beta_2$); cambios de la red entre 2023 y 2026; adición por enumeración y no por optimización}
+\paragraph{Qué determina la matriz.} Los datos fijan bien las entradas pagas y la distribución de
+destinos de cada origen, pero no la evasión, que solo multiplica toda la matriz por un factor común y
+no cambia la comparación entre rutas. Lo que sí la afecta es el desacuerdo entre las fuentes: la
+\gls{eodi}, la \gls{mod} y la \gls{eodh} se apartan entre sí y de los conteos de 2026 más de lo que
+explica el muestreo. Como una sola concentración por fuente no cubre esa variación, los intervalos de
+la matriz, y con ellos los de los contrafactuales, son probablemente más estrechos de lo que deberían.
+La ventaja del modelo no es una mejor predicción puntual (predice la \gls{eodh} igual que el IPF con la
+\gls{mod}), sino que dice cuánto se sabe de la matriz y lo propaga.
+\paragraph{Qué determina el efecto de una ruta.} La red troncal es muy redundante: de los 86 códigos,
+solo dos dejan pares de estaciones sin camino, y los dos son el único servicio de un extremo de la red
+(las estaciones nuevas de la Av. Ciudad de Cali y Las Aguas). Para el resto, quitar una ruta no
+desconecta a nadie: obliga a esperar una ruta menos frecuente, a transbordar o a tomar un servicio más
+lento. Por eso el efecto depende sobre todo de cuántos viajes largos usa la ruta y de qué tan buena es
+la mejor alternativa. Los códigos más críticos son servicios diametrales que cruzan la ciudad entre dos
+portales, o entre un portal y una cabecera, por corredores con mucha demanda. El efecto está
+concentrado: los diez primeros, el 12\,\% de los códigos, suman el 34\,\% de las horas-pasajero de
+todas las eliminaciones.
 
-\section{Implicaciones para la operación}
-\pendiente{}
+\paragraph{Por qué el orden es estable.} El orden de los códigos casi no cambia con la incertidumbre
+de la matriz, con la variante del modelo, con la penalidad por transbordo ni con la evasión. Esto
+tiene una explicación: las diferencias entre códigos las fija la red, que es la misma en todos los
+casos, mientras que las variantes de la demanda mueven sobre todo el nivel. La estabilidad no prueba
+que el orden sea correcto, porque todos los escenarios comparten los supuestos de la asignación y de
+la red de 2026; prueba que las incertidumbres cuantificadas en este trabajo no lo cambian.
+
+\section{Comparación con el estado del arte}\label{sec:disc-estado-arte}
+
+Los resultados confirman, para \gls{tm}, la crítica de \citet{kurant2006} a la tradición topológica.
+Lo que hace crítica a una ruta no es su posición en el grafo, sino la combinación de su demanda con la
+calidad de las alternativas, que es lo que mide la importancia de \citet{jenelius2006}. El modelo de
+falla en cascada de las exploraciones del DataJam (\cref{anx:cascada}) no podía ver esa diferencia.
+
+\citet{cicchini2026} miden la robustez de redes de bus latinoamericanas por la factibilidad y el costo
+de los viajes al quitar líneas completas. En una troncal \gls{brt} con servicios superpuestos, la
+factibilidad casi nunca se pierde y el costo es lo que distingue a las rutas; los dos casos en que se
+pierde son servicios únicos de un extremo, que en el orden por costo quedan entre los últimos. Por eso
+las dos medidas deben reportarse juntas. En magnitud, la ruta más crítica añade unas 3.400
+horas-pasajero de costo generalizado en dos horas de punta, del mismo orden de magnitud que las mil
+horas-pasajero de la interrupción más crítica del metro de Ámsterdam en \citet{cats2022}, aunque los
+dos números no son comparables directamente: allí se cierra un enlace con congestión, y aquí se
+elimina una ruta entera sin ella.
+
+\citet{Chen2012} advierten que ignorar la incertidumbre de la demanda puede identificar mal los
+elementos críticos. Aquí la lista de los diez más críticos no cambia, quizá porque una matriz estimada
+con conteos completos es mucho menos incierta que los escenarios que ellos consideran, y porque los
+intervalos de la matriz son probablemente estrechos. Coincide con \citet{Parry2012} en que la
+información de destino reduce mucho la incertidumbre: los intervalos de $\lambda_{ij}$ son del 16 al
+18\,\% donde hay \gls{mod}, y del 41\,\% donde no hay ninguna fuente (\cref{sec:res-od}).
+Por último, los resultados son coherentes con la recomendación de \citet{morenoTrivino2021} de
+mantener las rutas diametrales para no recargar de transbordos las estaciones centrales: las rutas
+diametrales son las más críticas, y varias de ellas, al eliminarse, añaden unos 6.000 transbordos en
+la punta.
+
+\section{Limitaciones}\label{sec:limitaciones}
+
+\paragraph{Datos.} Las fuentes de destinos son de 2023 y la red y los conteos, de 2026. Entre los dos
+años cambió la oferta de rutas, también fuera de la Caracas: el 38\,\% de los pares de la \gls{eodi}
+no tiene ruta directa en 2026, y por eso la encuesta no sirvió para calibrar la penalidad por
+transbordo (\cref{sec:res-estructura}). La red base es transitoria en la Caracas, por las obras del
+metro. La \gls{mod} infiere la estación de bajada y no incluye la demanda de los corrales de
+alimentadores. La evasión se conoce solo como un índice global.
+
+\paragraph{Modelo de demanda.} La evasión no se identifica, y la verosimilitud es compuesta: trata
+como independientes las entradas, las salidas y las fuentes de destinos
+(\cref{sec:od-verosimilitud}). Las filas de destinos están más dispersas de lo que el modelo permite,
+de modo que los intervalos son probablemente estrechos. La recuperación de parámetros se comprobó con
+diez réplicas de simulación, no con una calibración exhaustiva.
+
+\paragraph{Asignación.} La asignación no tiene congestión: la capacidad no afecta los costos, y el
+indicador de capacidad se lee de forma relativa, porque la asignación da del 70 al 82\,\% de la carga
+que observa el FOV. Los parámetros de comportamiento (peso de la espera y penalidad por transbordo) se
+tomaron de la literatura y no se calibraron con datos locales; el orden de las rutas, sin embargo, es
+estable entre penalidades de 5 y 20 minutos. Los pasajeros conocen las frecuencias pero no los
+horarios, y todos usan la misma regla de decisión.
+
+\paragraph{Contrafactuales.} La demanda se mantiene fija: no se modela que algunos pasajeros cambien
+de modo, de destino o de hora cuando se elimina una ruta, así que el efecto es el de corto plazo. Se
+elimina un código a la vez, y solo en la punta de la mañana. El umbral de 30 minutos para contar un
+viaje como sin servicio es una convención.
+
+\section{Implicaciones para la operación}\label{sec:implicaciones}
+
+El orden de la \cref{tab:res-eliminacion} sirve como insumo para decidir qué servicios conviene
+proteger y cuáles podrían reducirse con menos costo para los usuarios: 15 códigos añaden menos de 200
+horas-pasajero en la punta, frente a más de 3.000 de los dos primeros. Pero el
+orden por horas no basta: el A61 y el F23 están entre los de menor costo agregado y son, a la vez, el
+único servicio de algunas estaciones, de modo que eliminarlos deja sin servicio a cientos o miles de
+viajes. Una decisión sobre una ruta debería mirar al menos las dos medidas. En capacidad, eliminar el
+B46 o el K16 aumenta más que otros el número de tramos sobre su capacidad, lo que sugiere que sus
+pasajeros se trasladarían a corredores ya cargados.
+
+La herramienta también tiene valor por sí misma. Una vez estimada la matriz, evaluar un escenario
+toma segundos, de modo que \gls{tmsa} podría usarla para comparar cualquier cambio de la oferta
+expresable en el \gls{gtfs} (eliminar o recortar una ruta, cambiar su frecuencia, cerrar una
+estación), con la incertidumbre de la demanda incluida.

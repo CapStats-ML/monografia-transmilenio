@@ -1,8 +1,58 @@
 \chapter{Conclusiones y trabajo futuro}\label{cap:conclusiones}
 
-\section{Conclusiones}
-\pendiente{una por objetivo específico}
+\section{Conclusiones}\label{sec:conclusiones}
 
-\section{Trabajo futuro}
-\pendiente{troncal y alimentadores como redes interdependientes \citep{buldyrev2010}; optimización
-completa del \gls{tndp}; validación con registros de interrupciones de servicio \citep{sole2008}}
+Este trabajo estimó, con su incertidumbre, el efecto de eliminar cada código comercial de la red
+troncal de \gls{tm} en la punta de la mañana. Las conclusiones siguen el orden de los objetivos
+específicos.
+
+\begin{enumerate}
+  \item \textbf{Red.} La red de estados estación-ruta representa las 98 rutas de la punta, sus
+        frecuencias por estación y los transbordos con costo explícito. Seguir una ruta en lugar del
+        grafo de estaciones alarga el tiempo en vehículo en un 15\,\%, y el 44\,\% de los viajes
+        transborda.
+  \item \textbf{Matriz \gls{od}.} El modelo bayesiano combina los conteos de 2026 con dos fuentes de
+        destinos de 2023 y estima cuánto se aparta cada una. Identifica la estructura de destinos,
+        pero no la evasión, que solo mueve el nivel (entre $-$4,6 y +5,2\,\%). Frente a la
+        \gls{eodh}, que no entró al ajuste, predice como el mejor método simple y mejor que los
+        demás; su aporte es la incertidumbre, que probablemente queda corta.
+  \item \textbf{Asignación.} Las estrategias óptimas ordenan bien las cargas del FOV (correlación de
+        0,87), pero asignan del 70 al 82\,\% de su nivel; los transbordos de la \gls{eodi}, de otra
+        red, solo indican que la penalidad debe ser alta.
+  \item \textbf{Contrafactuales.} Quitar un código hace que cada uno de sus usuarios tarde entre 2 y 11
+        minutos más. Los más críticos son servicios diametrales largos, encabezados por el C25, el
+        B12 y el B46, y ese orden no cambia con la incertidumbre de la matriz, la variante del
+        modelo, la penalidad ni la evasión. Casi ninguna ruta deja viajes sin camino; las dos que lo
+        hacen son servicios únicos de un extremo de la red.
+\end{enumerate}
+
+En conjunto, la pregunta del \cref{sec:pregunta} tiene una respuesta concreta: la red troncal tolera
+la pérdida de casi cualquier ruta sin desconectar a nadie, pero el costo de esa pérdida varía en un
+factor de 50 entre rutas, y unas pocas rutas diametrales concentran la mayor parte. Ese orden es
+robusto a las incertidumbres que se pudieron cuantificar.
+
+\section{Trabajo futuro}\label{sec:trabajo-futuro}
+
+\begin{itemize}
+  \item \textbf{Mejores datos de destinos.} Una encuesta o una matriz de tarjeta de la red de 2026
+        permitiría calibrar la penalidad por transbordo y validar la asignación contra transbordos
+        observados en la misma red. Un registro de salidas por tarjeta haría observable la evasión.
+  \item \textbf{Modelo de demanda.} Afinidades por par de estaciones o una dispersión distinta por
+        grupo de destino recogerían la variación que hoy no cubre el modelo, y afinidades comunes con
+        desviaciones por fuente permitirían separar la estructura de la demanda de los sesgos de cada
+        fuente.
+  \item \textbf{Asignación con congestión.} Con frecuencias efectivas que disminuyen con la carga
+        \citep{Cepeda2006}, la capacidad entraría en los costos y el efecto de eliminar una ruta
+        incluiría el aumento de las esperas en los tramos saturados.
+  \item \textbf{Otros periodos.} La punta de la tarde y el resto del día, con un modelo de demanda que
+        enlace los periodos.
+  \item \textbf{Otras intervenciones.} La criticidad de combinaciones de rutas, con valores de Shapley
+        \citep{shapley1953} o modelos de interdicción \citep{wood1993}; la adición de rutas sobre un
+        conjunto de candidatas, y más adelante el diseño de la red completa (\gls{tndp}).
+  \item \textbf{Efectos distributivos.} La distribución de los efectos entre grupos, con medidas de
+        accesibilidad por grupo de \gls{ipm}, y la interacción de la troncal con los alimentadores y
+        el componente zonal como redes interdependientes \citep{buldyrev2010}.
+  \item \textbf{Validación con interrupciones reales.} Los registros de cierres de estaciones o de
+        suspensión de servicios permitirían contrastar los efectos predichos con los observados
+        \citep{sole2008}.
+\end{itemize}

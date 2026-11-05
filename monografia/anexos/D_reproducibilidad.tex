@@ -1,0 +1,62 @@
+\chapter{Código y reproducibilidad}\label{anx:reproducibilidad}
+
+Todo el procesamiento y los modelos están en scripts de R en el repositorio
+\url{https://github.com/CapStats-ML/monografia-transmilenio}, que contiene también el código de este
+documento. Los scripts se corren desde la raíz del repositorio, en el orden de su numeración, y cada
+uno lee lo que guardaron los anteriores en \texttt{analisis/resultados/}. El código inicial para
+construir la red a partir del \gls{gtfs} se desarrolló en el DataJam 2026, en el repositorio
+\url{https://github.com/Mendivenson/datajam3}; este trabajo lo reescribió viaje por viaje
+(\cref{sec:calidad}).
+\pendiente{completar la tabla con los scripts de la asignación y de los contrafactuales}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Scripts del análisis y lo que produce cada uno.}\label{tab:anx-scripts}
+  \begin{tabularx}{\textwidth}{>{\raggedright}p{5.6cm} >{\raggedright\arraybackslash}X}
+    \toprule
+    Script & Produce \\
+    \midrule
+    \texttt{00\_configuracion.R} & Paquetes, rutas, direcciones de descarga y funciones comunes \\
+    \texttt{01\_contexto\_encuesta\_2023.R} & Cifras de contexto de la \gls{eodh} (\cref{sec:contexto}) \\
+    \texttt{02\_gtfs\_oferta.R} & Rutas, viajes por hora y tramos de la red (\cref{fig:viajes-hora}) \\
+    \texttt{03\_demanda\_conteos.R} & Entradas y salidas por estación, hora y cuarto de hora
+      (\cref{fig:demanda-hora}) \\
+    \texttt{04\_encuesta\_2023.R} & Cruce de las encuestas con las estaciones (\cref{tab:encuestas}) \\
+    \texttt{05\_caracterizacion\_red.R} & Propiedades de la red (\cref{tab:red,fig:grado}) \\
+    \texttt{06\_diagnostico\_od.R} & Diagnóstico de la \gls{eodi}: factores y aforos
+      (\cref{sec:calidad}) \\
+    \texttt{07\_insumos\_od.R} & Insumos del modelo \gls{od} (\cref{anx:datos}) \\
+    \texttt{08\_simulacion\_od.R} & Simulación de recuperación con una réplica de cadenas largas, previa a las del script 13 \\
+    \texttt{09\_ajuste\_od.R} & Ajuste a los datos reales: cadenas, resumen, matriz, chequeos y
+      PSIS-LOO \\
+    \texttt{10\_consistencia\_od.R} & Consistencia entre fuentes (\cref{tab:consistencia}) \\
+    \texttt{11\_resultados\_od.R} & Cifras y figura de la \cref{sec:res-od} (\cref{fig:res-od-impedancia}) \\
+    \texttt{12\_validacion\_cruzada\_od.R} & Validación cruzada por bloques de la \gls{mod} \\
+    \texttt{13\_replicas\_od.R} & Réplicas de la simulación (\cref{tab:res-od-simulacion}) \\
+    \texttt{14\_sensibilidad\_e0.R} & Sensibilidad a la evasión de referencia
+      (\cref{tab:res-od-sensibilidad}) \\
+    \texttt{15\_chequeos\_fuente.R} & Chequeos predictivos por fuente (\cref{tab:res-od-chequeos}) \\
+    \texttt{16\_validacion\_eodh.R} & Validación con la \gls{eodh} y líneas base (\cref{tab:res-od-eodh}) \\
+    \texttt{17\_red\_estados.R} & Red de estados estación-ruta (\cref{sec:res-estructura}) \\
+    \texttt{18\_asignacion.R} & Asignación por estrategias óptimas y su validación
+      (\cref{sec:res-asignacion}); usa \texttt{estrategias.cpp} \\
+    \texttt{19\_contrafactuales.R} & Eliminación de cada código comercial (\cref{tab:res-eliminacion}) \\
+    \texttt{20\_figura\_contrafactuales.R} & Figura de los contrafactuales (\cref{fig:res-contrafactuales}), usuarios por código y transbordos del B72 \\
+    \texttt{21\_mapas.R} & Mapas de la red y de las cargas (\cref{fig:red-troncal,fig:res-mapas}) \\
+    \texttt{stan/od\_am\_mod.stan} & Modelo \gls{od} de la \cref{sec:modelo-od} y el \cref{anx:modelo-od} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Datos.} El \gls{gtfs} del 30 de septiembre de 2026 y los conteos diarios de entradas y
+salidas se descargan de los repositorios públicos de \gls{tmsa} la primera vez que se corre el script
+correspondiente. La Encuesta de Movilidad 2023 se obtiene del portal de la Secretaría Distrital de
+Movilidad \citep{sdm2024}. La \gls{mod}, la zonificación y el estudio FOV los entregó \gls{tmsa} en
+respuesta a una solicitud \citep{tmsa2026radicado} y no son públicos; el repositorio no los incluye.
+
+\paragraph{Software.} R 4.4.1 con los paquetes \texttt{data.table}, \texttt{dplyr}, \texttt{igraph},
+\texttt{readxl}, \texttt{stringdist}, \texttt{posterior} y \texttt{loo}; Stan mediante CmdStan 2.40 y
+\texttt{cmdstanr} 0.9.0. Los scripts que sortean números fijan su semilla con \texttt{set.seed}, y el muestreador usa la
+semilla 1 en los ajustes únicos y el número del pliegue o de la réplica en los repetidos. La validación
+cruzada por bloques se corrió antes de fijar la semilla de sus valores iniciales, así que repetirla da
+los mismos resultados solo hasta el error de Monte Carlo.

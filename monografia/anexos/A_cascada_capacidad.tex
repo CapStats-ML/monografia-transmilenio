@@ -1,0 +1,55 @@
+\chapter{El modelo de cascada y su definición de capacidad}\label{anx:cascada}
+% Se conserva a propósito: muestra por qué el trabajo cambió de enfoque. Material de
+% 02_defecto_capacidad.md (diagnóstico del 4 de octubre de 2026).
+
+\section{El modelo}
+
+Las exploraciones del DataJam (\cref{sec:problema}) adaptaron la cascada por sobrecarga de \citet{motter2002}
+(\cref{sec:cascadas}) a la red troncal en espacio L, que entonces tenía 724 tramos y 111 rutas. La
+carga inicial de cada tramo $e$ era su intermediación $L_e^{(0)}$, y la capacidad se modulaba por el
+servicio instalado en el tramo:
+\begin{equation}\label{eq:anx-cascada-capacidad}
+  C_e = (1 + \xi)\, L_e^{(0)}\, \frac{w_e}{\bar w},
+\end{equation}
+donde $w_e$ es el número de rutas que pasan por el tramo y $\bar w$ su media sobre todos los tramos.
+Al eliminar una ruta se recalculaban las cargas sobre la red resultante, caían los tramos con
+$L_e > C_e$ y se repetía hasta que no hubiera fallas nuevas. La criticidad de la ruta era el margen
+crítico $\xi_c$: el menor $\xi$ con el que la fracción de tramos caídos quedaba por debajo del
+5\,\%.
+
+\section{Diagnóstico de la definición de capacidad}
+
+Antes de eliminar cualquier ruta, un tramo está sobrecargado cuando $L_e^{(0)} > C_e$. Dividiendo
+por $L_e^{(0)} > 0$, eso ocurre si y solo si
+\begin{equation}\label{eq:anx-cascada-umbral}
+  \xi < \frac{\bar w}{w_e} - 1 .
+\end{equation}
+Cada tramo tiene su propio umbral, y el estado inicial solo es consistente cuando $\xi \ge
+\bar w/w_{\min} - 1$. Con los pesos por número de rutas, $\bar w = 1{,}99$, y 363 de los 724 tramos
+tienen una sola ruta ($w_e/\bar w = 0{,}503$). Como los pesos son enteros, el número de tramos
+sobrecargados en el estado inicial es un escalón: 363 para todo $\xi < 0{,}99$ y ninguno a partir de
+ahí, porque los tramos con dos rutas tienen $w_e/\bar w = 1{,}005$.
+
+Con la mitad de los tramos caídos antes de intervenir, ningún $\xi$ menor que 0,99 cumple el
+umbral del 5\,\%, cualquiera que sea la ruta eliminada. Las corridas de esas exploraciones lo
+confirman: el $\xi_c$ mínimo observado es exactamente 1,0, lo comparten 17 rutas, y en la ruta
+usada para verificar la monotonía caían entre 520 y 565 tramos para todo $\xi$ entre 0 y 0,95,
+cifra que bajaba de golpe en $\xi = 1$. La versión con pesos por viajes programados tiene el mismo
+defecto con otro umbral: su razón entre el peso mínimo y el medio es de 0,04, lo que da un estado
+inicial consistente solo desde $\xi \approx 24$, y ese análisis tuvo que ampliar la búsqueda hasta
+$\xi = 30$.
+
+El margen crítico no medía, por tanto, la propagación de la falla, sino el menor $\xi$ que hace
+factible el estado inicial. Eso explica que 61 de las 111 rutas empataran: por debajo del umbral hay
+un conjunto fijo de tramos caídos que no depende de la ruta eliminada.
+
+\section{Consecuencias}
+
+Normalizar por el peso mínimo, $C_e = (1 + \xi) L_e^{(0)} w_e/w_{\min}$, hace factible el estado
+inicial para todo $\xi \ge 0$, pero conserva una capacidad derivada de la intermediación, que no
+tiene unidades de pasajeros. Este trabajo separa la carga de la capacidad: la carga es el flujo de
+pasajeros asignado a cada tramo, la capacidad es la que ofrecen los vehículos que pasan por él
+(\cref{eq:capacidad}), y la saturación se describe con la utilización continua $u_e = f_e/Q_e$
+(\cref{sec:asig-congestion}). Que un tramo esté saturado antes de intervenir pasa a ser una
+observación y no un artefacto, y la falla binaria, que no corresponde a lo que ocurre en un sistema de
+buses, desaparece.

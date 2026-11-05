@@ -1,9 +1,9 @@
 % ================================================================================================
 %  Monografía — Red troncal de TransMilenio
 %  Archivo principal. Cada capítulo vive en su propio archivo dentro de capitulos/.
-%  Compilar: pdflatex → bibtex → pdflatex → pdflatex   (o simplemente latexmk -pdf main.tex)
+%  Compilar: pdflatex → biber → pdflatex → pdflatex   (o simplemente latexmk -pdf main.tex)
 % ================================================================================================
-\documentclass[12pt, twoside, openright]{book}
+\documentclass[12pt, oneside, openany]{book}
 
 \input{config/preambulo}
 \input{config/datos}
@@ -30,6 +30,7 @@
 % CUERPO
 % ------------------------------------------------------------------------------------------------
 \mainmatter
+\glsresetall   % las siglas se desarrollan en su primer uso en el texto, no en las listas
 \include{capitulos/01_introduccion}
 \include{capitulos/02_marco_teorico}
 \include{capitulos/03_estado_del_arte}
@@ -43,19 +44,15 @@
 % ANEXOS
 % ------------------------------------------------------------------------------------------------
 \appendix
-\include{anexos/A_robustez_modelos_nulos}
-\include{anexos/B_cascada_capacidad}
-\include{anexos/C_prediccion_enlaces}
-\include{anexos/D_datos}
-\include{anexos/E_reproducibilidad}
+\include{anexos/A_cascada_capacidad}
+\include{anexos/B_modelo_od}
+\include{anexos/C_datos}
+\include{anexos/D_reproducibilidad}
 
 % ------------------------------------------------------------------------------------------------
 % REFERENCIAS
 % ------------------------------------------------------------------------------------------------
 \backmatter
-\cleardoublepage
-\phantomsection
-\addcontentsline{toc}{chapter}{Referencias}
-\bibliography{bib/referencias,bib/propias}   % propias.bib: referencias agregadas a mano
+\printbibliography[heading=bibintoc, title={Referencias}]
 
 \end{document}

@@ -1,0 +1,37 @@
+% Retirado del cap. 5 el 3 nov 2026: el director acepta limitar el trabajo a la punta de la mañana.
+% La tarde y el día completo pasan a trabajo futuro (cap. 8). Era la §5.2.x «Evolución a lo largo del día».
+\subsection{Evolución a lo largo del día}\label{sec:od-dinamico}
+
+La segunda y la tercera etapa extienden el modelo a las dos puntas y luego a cada hora $t$ del día,
+con $\lambda^t_{ij} = \mu^t_i\, p^t_{ij}$. Fuera de las puntas no hay encuesta de interceptación,
+pero la \gls{mod} sí cubre todo el día, por intervalos de 15 minutos. La estructura de cada hora toma
+información de las horas vecinas mediante un paseo aleatorio en la atractividad de los destinos:
+\begin{equation}\label{eq:od-paseo}
+  \eta^t_{ij} = \beta^t_j + a \log c_{ij} - b\, c_{ij} + \varepsilon_{ij}, \qquad
+  \beta^t_j = \beta^{t-1}_j + \nu^t_j, \quad \nu^t_j \sim \mathcal{N}(0, \sigma_\nu^2).
+\end{equation}
+Es la misma idea de \citet[§4]{cao2000}, que suavizan en el tiempo los parámetros de la matriz con
+un paseo aleatorio sobre su logaritmo, en la línea de los modelos dinámicos bayesianos
+\citep{west1997}. Ellos lo aplican a cada par; aquí se aplica a los 143 destinos, lo que mantiene
+manejable el número de parámetros.
+
+\paragraph{Relación entre la mañana y la tarde.} Si buena parte de los viajes de la tarde son
+regresos, el flujo de $j$ a $i$ en la tarde debería parecerse al de $i$ a $j$ en la mañana. Esa
+simetría ayudaría a identificar la matriz, porque la encuesta de la tarde en $j$ informaría la matriz
+de la mañana hacia $j$, y la tarde cubre más estaciones: 87 frente a 61, antes de reasignar las
+cerradas. Un contraste preliminar con los flujos expandidos de la \gls{eodi}, en los 5.276 pares en
+que $i$ se encuestó en la mañana y $j$ en la tarde, da una correlación de 0,59 entre los logaritmos de
+ambos flujos. La simetría es parcial, pero esa cifra subestima la verdadera, porque cada par tiene en
+la mediana dos encuestas y el ruido de muestreo atenúa la correlación. En lugar de imponerla o
+descartarla, se estima dentro del modelo:
+\begin{equation}\label{eq:od-simetria}
+  \varepsilon^{\text{PM}}_{ji} = \rho\, \varepsilon^{\text{AM}}_{ij} + v_{ij}, \qquad
+  v_{ij} \sim \mathcal{N}(0, \sigma_v^2).
+\end{equation}
+Con $\rho = 0$ las afinidades de las dos puntas son independientes, y con $\rho = 1$ y $\sigma_v
+\to 0$ la simetría es exacta. La distribución a posteriori de $\rho$ es el contraste formal, y la
+incertidumbre de muestreo de la encuesta entra por la verosimilitud y no atenúa la estimación, como sí
+ocurre con la correlación descriptiva. La simetría se impone sobre las afinidades y no sobre los
+flujos, porque los niveles de las dos puntas son distintos: los conteos de la tarde son menores en su
+hora de máxima demanda.
+

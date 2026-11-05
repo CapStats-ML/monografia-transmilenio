@@ -1,30 +1,439 @@
 \chapter{Metodología}\label{cap:metodologia}
 % Un apartado por eslabón de la cadena:
-% red estación-ruta → demanda OD → asignación → intervención → reasignación → desempeño y equidad
+% red estación-ruta → demanda OD → asignación → intervención → reasignación → desempeño
+
+La metodología es una cadena de cuatro pasos (\cref{fig:flujo}). La red de estados describe la oferta
+y el modelo \gls{od} la demanda; la asignación reparte esa demanda sobre la red, y la eliminación de
+cada código repite la asignación sin él y mide cuánto empeoran los viajes. La incertidumbre de la
+matriz se lleva hasta el final porque todo el cálculo se repite con 400 extracciones de su
+distribución a posteriori.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{tikzpicture}[
+      node distance=7mm and 6mm, >={Stealth[length=2mm]},
+      caja/.style={rectangle, draw, rounded corners=2pt, align=center, font=\small, text width=5.3cm,
+                   minimum height=11mm, inner sep=3pt},
+      dato/.style={caja, fill=black!8},
+      valida/.style={caja, dashed, text width=3.2cm, font=\footnotesize}]
+    \node[dato] (gtfs) {\gls{gtfs}, septiembre de 2026\\(rutas, paradas, horarios)};
+    \node[dato, right=of gtfs] (dem) {Entradas y salidas de 2026; \gls{eodi} y matriz de tarjeta de 2023};
+    \node[caja, below=of gtfs] (red) {\textbf{Red de estados}\\estación-ruta (\cref{sec:red-estacion-ruta})};
+    \node[caja, below=of dem] (od) {\textbf{Modelo \gls{od} bayesiano}\\(\cref{sec:modelo-od})};
+    \node[valida, right=of od] (eodh) {Validación: \gls{eodh};\\líneas base};
+    \node[caja, below=13mm of $(red.south)!0.5!(od.south)$] (asig) {\textbf{Asignación}: estrategias óptimas\\(\cref{sec:asignacion})};
+    \node[valida, right=of asig] (fov) {Validación: FOV\\y transbordos de la \gls{eodi}};
+    \node[caja, below=of asig] (elim) {\textbf{Eliminación} de cada uno de los 86 códigos (\cref{sec:experimentos})};
+    \node[caja, below=of elim] (med) {\textbf{Medidas}: horas-pasajero, viajes sin servicio, transbordos y capacidad (\cref{sec:medidas})};
+    \draw[->] (gtfs) -- (red);
+    \draw[->] (dem) -- (od);
+    \draw[->] (red) -- (asig);
+    \draw[->] (od) -- node[right, font=\footnotesize, pos=0.45] {400 matrices $\lambda$} (asig);
+    \draw[->] (asig) -- (elim);
+    \draw[->] (elim) -- (med);
+    \draw[dashed] (od) -- (eodh);
+    \draw[dashed] (asig) -- (fov);
+  \end{tikzpicture}
+  \caption{Cadena metodológica. Los recuadros grises son los datos; los punteados, las validaciones
+    externas de cada eslabón.}\label{fig:flujo}
+\end{figure}
 
 \section{Red estación-ruta con transbordos explícitos}\label{sec:red-estacion-ruta}
-\pendiente{nodos = pares (estación, ruta); aristas de avance y de transbordo con costo;
-verificación: la distancia media debe aumentar frente al espacio L}
+La red de estados de la \cref{sec:red-estados} se construye con el \gls{gtfs} de septiembre de 2026,
+en día hábil y en la punta de la mañana, de 6:00 a 8:00, las dos horas con más salidas
+(\cref{sec:fuentes}). Cada \texttt{route\_id} con servicio en ese periodo es una capa, con un vértice
+por cada estación donde para. El tiempo de cada arista de recorrido es la mediana, entre los viajes
+de la ruta en la punta, del tiempo entre las salidas de las dos paradas, que incluye la detención. La
+frecuencia de una ruta en una estación es el número de buses que salen de ella en la punta, dividido
+por las dos horas; así, una parada que solo atienden algunas variantes de la ruta tiene la frecuencia
+de esas variantes.
+
+La espera no va en las aristas, porque depende de qué líneas espera el pasajero a la vez; la calcula
+la asignación (\cref{sec:asignacion}). Para verificar la red se usa el camino mínimo con el costo
+generalizado de la \cref{eq:costo-generalizado}, sin caminata:
+\begin{equation}\label{eq:costo-red}
+  c = t_{\text{vehículo}} + \omega_w \, \frac{\chi}{\varphi_r} + \omega_x \, n_{\text{transbordos}},
+\end{equation}
+donde $\varphi_r$ es la frecuencia de la ruta abordada y $\chi/\varphi_r$ la espera media, con
+$\chi = 1/2$, que corresponde a buses regulares y pasajeros que llegan al azar. Los parámetros de
+partida son $\omega_w = 1{,}5$, cerca del valor de 1,59 para usuarios urbanos de bus de
+\citet{Wardman2004}, y una penalidad por transbordo $\omega_x = 10$ minutos, dentro del rango de 5 a
+18 minutos que reporta la literatura \citep{GarciaMartinez2018}, con sensibilidad en
+$\omega_w \in \{1;\ 1{,}5;\ 2\}$ y $\omega_x \in \{0, 5, 10, 15, 20\}$.
+
+La construcción se verifica de dos maneras. Primero, el tiempo en vehículo del camino no puede bajar
+del tiempo mínimo en el espacio L con el tramo más rápido de cualquier ruta, que no exige seguir una
+ruta, y debe superarlo cuando la ruta obliga a un rodeo; se compara también con el costo $c_{ij}$ del
+modelo de demanda (\cref{sec:od-especificacion}). Segundo, el porcentaje de viajes con transbordo en los
+pares de la \gls{eodi} de la mañana se compara con el declarado, y las estaciones de transbordo
+predichas, con las declaradas.
 
 \section{Modelo de demanda origen-destino}\label{sec:modelo-od}
-\pendiente{modelo bayesiano jerárquico: la \gls{eodi} y la \gls{eodh} como información previa;
-validaciones y salidas como datos de conteo; propagación de la incertidumbre}
+% Versión corta (bloque 3, 5 nov 2026): las demostraciones, las previas, la discusión completa de la
+% identificabilidad y los detalles del cómputo están en el anexo B.
+
+Esta sección estima la matriz \gls{od} entre las 143 estaciones de la red troncal y la incertidumbre
+sobre ella, para que el análisis contrafactual (\cref{sec:experimentos}) la herede. Siguiendo a
+\citet{Hazelton2001}, lo que se estima no son los viajes de un día concreto, $Z_{ij}$, sino la
+\emph{demanda media de un día hábil típico}, $\lambda_{ij} = \mathbb{E}(Z_{ij})$: es lo que tiene
+sentido mantener fijo al comparar la red actual con una red sin una ruta. El modelo es para la punta
+de la mañana, en la franja de la \gls{eodi}, de 5:30 a 8:30. Las demostraciones, las distribuciones a
+priori y los detalles del cómputo están en el \cref{anx:modelo-od}.
+
+\subsection{Qué informa cada fuente}\label{sec:od-fuentes}
+
+Ninguna fuente identifica la matriz por sí sola (\cref{tab:od-fuentes}). Los conteos de entradas y
+salidas observan los totales de filas y columnas (\cref{eq:marginales}) día a día, pero no las
+celdas. La \gls{eodi} observa celdas, pero como muestra no probabilística: para cada estación
+encuestada, hacia dónde va una parte de quienes entran por ella \citep{sdm2024}. La \gls{mod} cubre
+casi todos los orígenes, pero su destino es inferido. La idea que organiza el modelo, común en la
+literatura \citep{Ji2015, Chen2025}, es que \emph{los conteos fijan los niveles y las fuentes de
+destinos fijan la estructura}.
+
+\begin{table}[!htbp]
+  \centering\small
+  \caption{Información que aporta cada fuente al modelo \gls{od}.}\label{tab:od-fuentes}
+  \begin{tabularx}{\textwidth}{>{\raggedright}p{2.8cm} >{\raggedright}X >{\raggedright\arraybackslash}X}
+    \toprule
+    Fuente & Qué observa & Qué no identifica \\
+    \midrule
+    Entradas (2026) & Validaciones por estación cada 15 minutos, 22 días hábiles & Destinos; quienes
+      evaden el pago \\
+    Salidas (2026) & Pasos por el torniquete de salida, con la misma resolución & De dónde viene cada salida \\
+    \gls{eodi} (2023) & Para quien entra por una estación encuestada (61), su estación de salida &
+      Niveles; estaciones no encuestadas \\
+    \gls{mod} (2023-II) & Etapas troncales por estación de subida y de bajada inferida, 137 orígenes &
+      Niveles de 2026; el destino de quien no tiene una validación siguiente \\
+    \gls{eodh} (2023) & Etapas en \gls{tm} con abordaje y bajada, todo el día & Muestra pequeña; se reserva para
+      validar \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+La \gls{eodi} se hizo en el acceso a la estación, así que la estación de encuesta es la de entrada, y
+sus factores de expansión representan la hora de máxima demanda, no las tres horas; como el modelo no
+usa esos factores, esto solo afecta las comparaciones de niveles (\cref{sec:calidad}). La \gls{mod}
+discrepa de la \gls{eodi} más de lo que explica el muestreo (\cref{tab:consistencia}), y ninguna de
+las dos reproduce bien las salidas de 2026; por eso ninguna se trata como verdadera.
+
+\subsection{Especificación}\label{sec:od-especificacion}
+
+La matriz se escribe como la demanda que entra por cada estación por la distribución de sus destinos:
+\begin{equation}\label{eq:od-mu-p}
+  \lambda_{ij} = \mu_i\, p_{ij}, \qquad \sum_{j \neq i} p_{ij} = 1, \qquad p_{ii} = 0 .
+\end{equation}
+$\mu_i$ es la demanda total que entra por $i$ de 4:00 a 9:00, contando a quienes no pagan, y
+$p_{i\cdot}$ es la distribución de destinos de quien entra por $i$. Cada fuente habla de un factor:
+los conteos, sobre todo de $\mu$, y las fuentes de destinos, solo de $p$. Los destinos siguen un
+modelo de gravedad con restricción de origen \citep[§9.2]{kolaczyk2020}:
+\begin{equation}\label{eq:od-destinos}
+  p_{ij} = \frac{\exp(\eta_{ij})}{\sum_{k \neq i} \exp(\eta_{ik})}, \qquad
+  \eta_{ij} = \beta_j + a \log c_{ij} - b\, c_{ij} + \varepsilon_{ij},
+\end{equation}
+donde $\beta_j$ es la atractividad del destino $j$, $c_{ij}$ el tiempo mínimo en vehículo de $i$ a
+$j$ según el \gls{gtfs}, en horas, y $\varepsilon_{ij}$ una afinidad propia del par. La impedancia
+es la función gamma, $h(c) = c^{a} e^{-b c}$ \citep{ortuzar2011}: si $a > 0$, la propensión a viajar
+crece con el costo hasta $60a/b$ minutos y decrece después. Se usa porque en la \gls{mod} los viajes
+de menos de cinco minutos son menos frecuentes que los de cinco a quince: quien va a una o dos
+estaciones suele caminar. Con la función potencial que \citet{alayon2026} usan para Bogotá, el
+ajuste llevaba el decaimiento a cero.
+
+Para $\varepsilon_{ij}$ se comparan dos variantes, con $z(i)$ la zona troncal de la estación $i$
+según \gls{tmsa} (13 zonas):
+\begin{enumerate}[label=(\alph*)]
+  \item gravedad pura: $\varepsilon_{ij} = 0$;
+  \item afinidad por par de zonas: $\varepsilon_{ij} = \gamma_{z(i)z(j)}$, con
+        $\gamma_{ab} \sim \mathcal{N}(0, \sigma_\gamma^2)$.
+\end{enumerate}
+En la (b), las afinidades absorben la parte gruesa del efecto del costo, y la impedancia queda
+determinada sobre todo por los contrastes dentro de cada par de zonas.
+
+\subsection{Verosimilitud}\label{sec:od-verosimilitud}
+
+Cada paso es un resultado estándar; lo propio del trabajo es cómo se combinan. Las demostraciones
+están en la \cref{sec:anx-od-verosimilitud}.
+
+\paragraph{Viajes latentes.} El número de personas que entran por $i$ y salen por $j$ el día $d$ es
+\begin{equation}\label{eq:od-poisson}
+  Z_{ijd} \mid \delta_d \sim \operatorname{Poisson}(\delta_d\, \lambda_{ij}),
+\end{equation}
+independiente entre pares, como en \citet{vardi1996} y \citet{Hazelton2001}. El factor $\delta_d$,
+con mediana uno, recoge el choque común del día (lluvia, eventos), que mueve todas las estaciones a
+la vez.
+
+\paragraph{Entradas.} Cada persona valida con probabilidad $1 - e$, donde $e$ es la evasión, común a
+la red porque solo se conoce su valor global. Las validaciones son entonces Poisson con media
+$(1 - e)\delta_d\mu_i$. Como los conteos diarios varían 1,9 veces más que una Poisson, se usa la
+binomial negativa, con varianza $m + m^2/\phi$ \citep{gelman2013}:
+\begin{equation}\label{eq:od-entradas}
+  N_{id} \sim \operatorname{BN}\bigl((1 - e)\, \delta_d\, \mu_i,\ \phi_N\bigr).
+\end{equation}
+
+\paragraph{Salidas.} Quien entra a las 7:00 sale media hora o una hora después. Por eso las entradas
+se cuentan de 4:00 a 9:00 y las salidas en la ventana de la encuesta desplazada 45 minutos, $W$, de
+6:15 a 9:15. La fracción de las entradas de $i$ que sale por $j$ dentro de $W$ es el núcleo de
+retardo \citep{Blume2022}
+\begin{equation}\label{eq:od-nucleo}
+  F_{ij} = \sum_{q} w_{iq}\, \mathbb{1}\{\, t_q + c_{ij} + \tau \in W \},
+\end{equation}
+con $w_{iq}$ la proporción de las entradas de $i$ en el cuarto de hora $q$, según los conteos, y
+$\tau = 5$ minutos de acceso y espera. $F$ es un dato, no un parámetro. Con el mismo argumento,
+\begin{equation}\label{eq:od-salidas}
+  X_{jd} \sim \operatorname{BN}\Bigl(\psi\, \delta_d \sum_i \mu_i\, p_{ij}\, F_{ij},\ \phi_X\Bigr),
+\end{equation}
+donde $\psi$ es la proporción de los viajes que se registra en el torniquete de salida; absorbe
+también el error de $F$.
+
+\paragraph{Fuentes de destinos.} Si los $Z_{ij}$ son Poisson independientes, condicionados a su suma
+son multinomiales con probabilidades $p_{ij}$ \citep{bishop1975}. Bajo el supuesto
+\begin{quote}
+  \textbf{(S)} dentro de cada estación y periodo, la probabilidad de ser encuestado no depende del
+  destino,
+\end{quote}
+cada encuestado es una extracción de $p_{i\cdot}$, y la verosimilitud no requiere probabilidades de
+selección, que en una muestra no probabilística no existen. Donde la red de 2023 no corresponde
+estación por estación con la de 2026, el destino se usa solo hasta un grupo $G$ de estaciones vecinas
+(\cref{sec:calidad}), con probabilidad
+\begin{equation}\label{eq:od-grupo}
+  q_{iG} = \sum_{j \in G} p_{ij};
+\end{equation}
+son datos agrupados \citep{heitjan1991}. Cada fuente $s \in \{E, M\}$ tiene su partición
+$\mathcal{G}^s$.
+
+La multinomial supone que la fuente solo difiere de $p$ por muestreo, y la \cref{tab:consistencia}
+muestra que no es así. Por eso cada fuente observa una distribución propia,
+$\pi^s_{i\cdot} \sim \operatorname{Dirichlet}(\alpha_s\, q^s_{i\cdot})$, y al integrarla queda la
+Dirichlet-multinomial \citep{mosimann1962}:
+\begin{equation}\label{eq:od-encuesta}
+  (y^s_{iG})_{G \in \mathcal{G}^s} \mid n^s_i \sim \operatorname{DirMult}\bigl(n^s_i,\ \alpha_s\,
+  q^s_{i\cdot}\bigr), \qquad
+  \operatorname{Var}\bigl(y^s_{iG}\bigr) = n^s_i q^s_{iG} (1 - q^s_{iG})\,
+  \frac{n^s_i + \alpha_s}{1 + \alpha_s}.
+\end{equation}
+Cuando $n^s_i$ es mucho mayor que $\alpha_s$, una fila pesa como unas $\alpha_s$ observaciones, sea
+cual sea su tamaño. Es lo que necesita la \gls{mod}: sin $\alpha_M$ pesaría como medio millón de
+encuestas, aunque su error no es de muestreo sino de inferencia. La posterior de $\alpha_E$ y
+$\alpha_M$ mide cuánto se aparta cada fuente de la estructura que además explica los conteos; es la
+consistencia entre fuentes del objetivo~2.
+
+\paragraph{Distribución a posteriori.} Tratando los bloques como independientes dados los parámetros
+$\Theta$,
+\begin{equation}\label{eq:od-posterior}
+  \pi(\Theta \mid \text{datos}) \propto \prod_{i,d} \operatorname{BN}(N_{id}) \prod_{j,d}
+  \operatorname{BN}(X_{jd}) \prod_{i \in \mathcal{E}} \operatorname{DirMult}(y^E_{i\cdot})
+  \prod_{i \in \mathcal{M}} \operatorname{DirMult}(y^M_{i\cdot}) \; \pi(\Theta),
+\end{equation}
+con $\mathcal{E}$ y $\mathcal{M}$ los orígenes de cada fuente. Es una \emph{verosimilitud
+compuesta}: entradas y salidas salen de los mismos viajes, pero su covarianza es pequeña
+(\cref{lem:od-cov}), así que el producto no sesga las medias, aunque puede subestimar algo la
+incertidumbre. Las distribuciones a priori son débiles, salvo la de la evasión, centrada en el índice
+oficial de \gls{tmsa}, $e_0 = 0{,}18$, con desviación 0,03 (\cref{tab:od-previas}). La
+\cref{fig:od-dag} resume el modelo.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{tikzpicture}[
+      x=1.05cm, y=1.25cm, >={Stealth[length=2mm]},
+      par/.style={circle, draw, minimum size=9mm, inner sep=0pt, font=\small},
+      der/.style={par, double, double distance=1pt},
+      obs/.style={par, fill=black!15},
+      fijo/.style={rectangle, draw, minimum size=7mm, inner sep=1pt, font=\small},
+      banda/.style={anchor=east, align=right, text width=2.4cm, font=\footnotesize\itshape, text=black!60},
+      linea/.style={black!25, dashed}]
+    % Bandas: cada nodo está en el nivel de la jerarquía en que entra al modelo
+    \node[banda] at (-1.1, 8)    {Hiperparámetros y constantes};
+    \node[banda] at (-1.1, 6.5)  {Parámetros};
+    \node[banda] at (-1.1, 2.75) {Cantidades\\derivadas\\(deterministas)};
+    \node[banda] at (-1.1, -1)   {Modelo de\\observación};
+    \node[banda] at (-1.1, -2.5) {Datos observados};
+    \foreach \h in {7.25, 5.75, -0.25, -1.75}
+      \draw[linea] (-1.1, \h) -- (11.7, \h);
+    % Hiperparámetros y constantes
+    \node[par]  (sb)    at (0, 8)     {$\sigma_\beta$};
+    \node[par]  (sg)    at (1.3, 8)   {$\sigma_\gamma$};
+    \node[fijo] (z)     at (2.6, 8)   {$z(i)$};
+    \node[fijo] (Nb)    at (6.2, 8)   {$\bar N_i$};
+    \node[par]  (sd)    at (7.6, 8)   {$\sigma_\delta$};
+    \node[fijo] (e0)    at (9.8, 8)   {$e_0, s_e$};
+    % Parámetros
+    \node[par]  (beta)  at (0, 6.5)   {$\beta_j$};
+    \node[par]  (gam)   at (1.3, 6.5) {$\gamma_{ab}$};
+    \node[par]  (aa)    at (3.9, 6.5) {$a$};
+    \node[par]  (bb)    at (5.0, 6.5) {$b$};
+    \node[par]  (m)     at (6.2, 6.5) {$m_i$};
+    \node[par]  (delta) at (7.6, 6.5) {$\delta_d$};
+    \node[par]  (e)     at (9.8, 6.5) {$e$};
+    % Cantidades derivadas
+    \node[der]  (eps)   at (2.4, 5)   {$\varepsilon_{ij}$};
+    \node[fijo] (c)     at (4.6, 5)   {$c_{ij}$};
+    \node[der]  (p)     at (3.1, 3.5) {$p_{ij}$};
+    \node[fijo] (GE)    at (-0.4, 3.5) {$\mathcal{G}^E$};
+    \node[fijo] (GM)    at (0.9, 3.5) {$\mathcal{G}^M$};
+    \node[der]  (qE)    at (0.1, 2)   {$q^E_{iG}$};
+    \node[der]  (qM)    at (1.6, 2)   {$q^M_{iG}$};
+    \node[der]  (mu)    at (5.6, 4)   {$\mu_i$};
+    \node[der]  (lam)   at (4.6, 2)   {$\lambda_{ij}$};
+    \node[der]  (Lam)   at (6.2, 0.5) {$\Lambda_{ijd}$};
+    % Modelo de observación
+    \node[fijo] (nE)    at (-0.4, -1) {$n^E_i$};
+    \node[par]  (aE)    at (0.6, -1)  {$\alpha_E$};
+    \node[fijo] (nM)    at (1.6, -1)  {$n^M_i$};
+    \node[par]  (aM)    at (2.6, -1)  {$\alpha_M$};
+    \node[par]  (psi)   at (3.7, -1)  {$\psi$};
+    \node[fijo] (F)     at (4.8, -1)  {$F_{ij}$};
+    \node[par]  (phX)   at (6.0, -1)  {$\phi_X$};
+    \node[par]  (phN)   at (11, -1)   {$\phi_N$};
+    % Datos observados
+    \node[obs]  (yE)    at (0.1, -2.5) {$y^E_{iG}$};
+    \node[obs]  (yM)    at (2.1, -2.5) {$y^M_{iG}$};
+    \node[obs]  (X)     at (4.8, -2.5) {$X_{jd}$};
+    \node[obs]  (N)     at (9.8, -2.5) {$N_{id}$};
+    % Aristas
+    \draw[->] (sb) -- (beta);   \draw[->] (sg) -- (gam);
+    \draw[->] (Nb) -- (m);      \draw[->] (sd) -- (delta);  \draw[->] (e0) -- (e);
+    \draw[->] (m) -- (mu);      \draw[->] (e) -- (mu);
+    \draw[->] (gam) -- (eps);   \draw[->] (z) -- (eps);
+    \draw[->] (beta) -- (p);    \draw[->] (eps) -- (p);     \draw[->] (aa) -- (p);
+    \draw[->] (bb) -- (p);      \draw[->] (c) -- (p);
+    \draw[->] (p) -- (qE);      \draw[->] (GE) -- (qE);     \draw[->] (p) -- (qM);      \draw[->] (GM) -- (qM);
+    \draw[->] (p) -- (lam);     \draw[->] (mu) -- (lam);
+    \draw[->] (lam) -- (Lam);   \draw[->] (delta) -- (Lam);
+    \draw[->] (qE) -- (yE);     \draw[->] (nE) -- (yE);     \draw[->] (aE) -- (yE);
+    \draw[->] (qM) -- (yM);     \draw[->] (nM) -- (yM);     \draw[->] (aM) -- (yM);
+    \draw[->] (Lam) -- (X);     \draw[->] (psi) -- (X);     \draw[->] (F) -- (X);       \draw[->] (phX) -- (X);
+    \draw[->] (m) -- (N);       \draw[->] (delta) -- (N);   \draw[->] (phN) -- (N);
+  \end{tikzpicture}
+  \caption{Grafo acíclico dirigido del modelo \gls{od}, ordenado por niveles. Círculos: parámetros con
+  distribución a priori; círculos dobles: cantidades deterministas; rectángulos: datos o constantes
+  fijas; círculos sombreados: datos observados. Los rectángulos aparecen en el nivel en que entran,
+  aunque todos son constantes; el núcleo $F_{ij}$ se calcula antes del ajuste con el costo $c_{ij}$
+  (\cref{eq:od-nucleo}), y como los dos son constantes la flecha entre ellos se omite. $\varepsilon_{ij} = \gamma_{z(i)z(j)}$ en la variante (b) y
+  cero en la (a); $q^s_{iG}$ es la probabilidad del grupo de destino $G$ en la partición $\mathcal{G}^s$ de la
+  fuente $s$ (\cref{eq:od-grupo}); $\lambda_{ij} = \mu_i p_{ij}$, y $\Lambda_{ijd} = \delta_d \lambda_{ij}$
+  es la media del flujo el día $d$. $m_i$ son las entradas pagas medias, con previa centrada en las
+  registradas $\bar N_i$, y $\mu_i = m_i/(1 - e)$. Las fuentes de destinos dependen solo de $p$; sin
+  ellas, $p$ se observa únicamente a través de las salidas $X$, que suman por columnas.}\label{fig:od-dag}
+\end{figure}
+
+\subsection{Identificabilidad}\label{sec:od-identificabilidad}
+
+El grafo de la \cref{fig:od-dag} muestra qué informa cada dato: las entradas, $m = (1 - e)\mu$; las
+salidas, $\mu$ y $p$, pero solo a través de sumas por columna; las fuentes de destinos, solo $p$. De
+ahí salen seis cuestiones, discutidas en la \cref{sec:anx-od-identificabilidad}:
+\begin{enumerate}
+  \item \textbf{Con solo conteos, la estructura no se identifica.} Para cualquier impedancia hay
+        efectos de origen y destino que reproducen exactamente los totales. Las ecuaciones que fijan
+        la impedancia requieren celdas, y aquí las dan las fuentes de destinos: por eso hay que
+        fusionarlas con los conteos, y por eso un método como \emph{tomogravity} \citep{zhang2003},
+        sin conteos por tramo, devuelve la matriz de independencia.
+  \item \textbf{Las covarianzas entre días no sirven en la práctica.} \citet{cao2000} identifican la
+        matriz con ellas, pero con 22 días el error de una correlación (0,22) es mucho mayor que la
+        señal de un par típico (menos de 0,01).
+  \item \textbf{La evasión no se separa de $\psi$.} Los datos solo informan $\rho = \psi/(1 - e)$
+        (\cref{prop:od-cresta}), así que la evasión la fija la previa, es decir, el índice oficial.
+        Con una evasión por estación, el modelo inventa orígenes para explicar salidas: en un primer
+        ajuste, la evasión media subió a 0,83. Por eso se usa una sola tasa. Como $e_0$ solo escala
+        $\mu$ por un factor común, la sensibilidad a él se obtiene sin reajustar.
+  \item \textbf{Estaciones sin destinos observados.} Solo seis estaciones pequeñas o nuevas no
+        tienen ni \gls{eodi} ni \gls{mod}; sus destinos salen de la estructura del modelo y de las
+        salidas.
+  \item \textbf{La discrepancia de cada fuente} se identifica porque las dos fuentes observan la
+        misma $p$ en 61 orígenes. Un $\alpha$ pequeño puede indicar una fuente ruidosa o un modelo
+        mal especificado; se interpreta comparando fuentes y variantes, no como calidad absoluta.
+  \item \textbf{Cómo se verifica.} Con diez réplicas de datos simulados con la misma estructura que
+        los reales y parámetros conocidos, cercanos a la posterior del ajuste; se registran la
+        convergencia, la cobertura de los intervalos del 90\,\% y el error estandarizado.
+\end{enumerate}
+
+\subsection{Cómputo y validación}\label{sec:od-validacion}
+
+El modelo se ajusta en Stan con Monte Carlo hamiltoniano \citep{carpenter2017}: cuatro cadenas de
+1.000 iteraciones de calentamiento y 4.000 de muestreo, con $\hat R < 1{,}01$, tamaño efectivo mayor
+que 400 y sin transiciones divergentes \citep{vehtari2021}. La matriz se resume con 400 extracciones
+de la posterior, que son las que se llevan a los contrafactuales. Las variantes se comparan por su
+capacidad de predecir cada fuente de destinos dejando fuera una estación (PSIS-LOO,
+\citealp{vehtari2017}) o una zona troncal entera. Además, la \gls{eodh}, que no entra al ajuste, se
+compara con lo predicho por el modelo y por tres métodos más simples: la matriz de independencia y el
+ajuste proporcional iterativo (IPF) sembrado con la \gls{eodi} o con la \gls{mod} \citep{ortuzar2011}.
+Los detalles están en la \cref{sec:anx-od-computo}.
 
 \section{Asignación de pasajeros}\label{sec:asignacion}
-\pendiente{costo generalizado y elección de ruta; capacidad operacional
-$\kappa_e$ = vehículos por hora $\times$ capacidad por vehículo; saturación
-$u_e = f_e/\kappa_e$ (\cref{eq:capacidad}) con costos crecientes; validación contra los transbordos de la \gls{eodi}}
+La demanda se asigna a la red de estados con estrategias óptimas sin congestión
+(\cref{sec:asig-estrategias}). En cada entrada o andén, el pasajero elige un conjunto de rutas
+atractivas y toma la primera que pasa; la ruta $r$ se toma con probabilidad $\varphi_r / \sum_s
+\varphi_s$, y la espera media es $\chi / \sum_s \varphi_s$, ponderada por $\omega_w$ en el costo, con
+los parámetros de la \cref{eq:costo-red}. Para cada destino, el algoritmo de
+\citet{spiess1989} calcula hacia atrás el costo esperado $g_{ij}$ desde cada origen y sus componentes
+(tiempo en vehículo, espera y transbordos esperados), y hacia adelante la probabilidad de que un
+viaje de $i$ a $j$ use cada arista. Se implementó en C++ y tarda unos segundos para toda la red.
+
+Sin congestión, los costos no dependen de los flujos, y todo es lineal en la demanda: el flujo por
+arista es $f = A \lambda$, con $A$ la matriz de probabilidades de uso, y las horas-pasajero son
+$\sum_{ij} \lambda_{ij} g_{ij}$. Por eso cada extracción de la posterior de $\lambda$ se asigna con
+una multiplicación de matrices. La asignación con congestión y capacidades estrictas
+\citep{Cepeda2006} rompe esa linealidad y multiplica el cómputo; queda como extensión.
+
+La matriz estimada cuenta las entradas de 4:00 a 9:00, y la red describe la oferta de 6:00 a 8:00.
+La fila de cada origen se multiplica por la fracción de sus entradas de 4:00 a 9:00 que ocurre entre
+las 6:00 y las 8:00, según los conteos, y se divide por dos para tener pasajeros por hora. Esto supone
+que la distribución de destinos no cambia dentro del periodo.
+
+La capacidad no entra en los costos, pero se reporta como indicador: la utilización
+$u_e = f_e / Q_e$ de cada tramo, con $Q_e$ de la \cref{eq:capacidad}. La capacidad de cada
+servicio sale del tipo de vehículo que el estudio FOV observa con más frecuencia en él: 160 pasajeros
+en un articulado, 250 en un biarticulado y 80 en un dual; los servicios que el FOV no observa se
+toman como articulados.
+
+La asignación se valida de dos maneras. Primero, con los transbordos de la \gls{eodi}, con la
+salvedad de la \cref{sec:res-estructura}: la encuesta es de 2023. Segundo, con la ocupación del FOV
+de mayo de 2026, en los puntos que quedan sobre la troncal y entre las 6:00 y las 8:00. Cada servicio
+observado en un punto se ubica en el tramo más cercano de su ruta, a menos de 300 metros y en el mismo
+sentido, y se comparan los pasajeros por hora que pasan por el punto según el FOV y según la
+asignación. El FOV registra la ocupación en categorías de 20\,\% de la capacidad y le asigna a cada
+una su extremo superior; por eso se calcula también con el punto medio de cada categoría.
 
 \section{Diseño de los experimentos contrafactuales}\label{sec:experimentos}
-\pendiente{eliminación de cada ruta (\cref{eq:delta-menos}); construcción del conjunto de rutas
-candidatas factibles sobre corredores existentes (\cref{eq:delta-mas})}
+La intervención es eliminar un código comercial completo: todas sus capas en la red de estados, con
+sus dos sentidos y sus variantes. Es lo que un operador elimina en la práctica; quitar un solo
+\texttt{route\_id} dejaría una ruta en un solo sentido. En la punta de la mañana hay 86 códigos con
+servicio. La matriz se mantiene fija: se supone que quitar una ruta no cambia cuántos viajes hay ni
+adónde van, solo cómo se hacen, lo que es razonable en el corto plazo y en la punta, donde la mayoría
+de los viajes son obligados.
+
+Como la asignación no tiene congestión, los costos esperados $g_{ij}$ de la red sin el código $r$ no
+dependen de la demanda. Basta asignar una vez cada escenario, y el efecto de cada extracción $\lambda^{(s)}$
+de la posterior es
+\begin{equation}\label{eq:delta-lineal}
+  \bigl[\Dmenos(r)\bigr]^{(s)} = \sum_{ij} \lambda_{ij}^{(s)} \bigl(g_{ij}^{(-r)} - g_{ij}\bigr),
+\end{equation}
+un producto de matrices. Con 400 extracciones, cada medida tiene su distribución a posteriori, y el
+orden de los códigos tiene la suya: para cada código se reporta la probabilidad de estar entre los
+diez más críticos. Las 400 extracciones de $\lambda$ son las mismas del resumen de la matriz
+(\cref{sec:od-validacion}).
+
+El análisis se repite con la variante (a) de la matriz y con penalidades de transbordo de 5 y 20
+minutos. Con la evasión de referencia no hace falta repetirlo: un cambio de $e_0$ multiplica todas las
+filas de $\lambda$ por el mismo factor (\cref{sec:res-od}), y por la linealidad multiplica todas las
+medidas, salvo la de capacidad, por ese factor, sin cambiar el orden de los códigos.
 
 \section{Medidas de desempeño y análisis multicriterio}\label{sec:medidas}
-\pendiente{horas-pasajero, pasajeros sin servicio, transbordos adicionales, tramos sobre
-capacidad; valores de Shapley por muestreo de permutaciones; interdiction para $k$ rutas}
-
-\section{Accesibilidad y equidad}\label{sec:metodo-equidad}
-\pendiente{oportunidades $O_j$; función de impedancia; $\Delta A_g$ por grupo de \gls{ipm}}
+Para cada código se calculan cuatro medidas sobre los viajes de la punta de 6:00 a 8:00:
+\begin{enumerate}
+  \item \textbf{Horas-pasajero adicionales}, la \cref{eq:delta-lineal} en horas, sobre los pares que
+        siguen teniendo camino. Es la medida principal.
+  \item \textbf{Pasajeros sin servicio}: los viajes de pares que se quedan sin camino o cuyo costo
+        generalizado sube más de 30 minutos, el umbral a partir del cual se supone que el pasajero
+        deja de considerar razonable el viaje en la troncal.
+  \item \textbf{Transbordos adicionales}, con los transbordos esperados de la asignación.
+  \item \textbf{Capacidad}: el cambio en el número de tramos entre estaciones con utilización mayor
+        que uno y en los pasajeros por hora por encima de la capacidad. Como la asignación da del 70 al
+        82\,\% de la carga que observa el FOV (\cref{sec:res-asignacion}), esta medida se lee de forma
+        relativa entre códigos, y solo se calcula con la variante (b) y la penalidad base.
+\end{enumerate}
+Las cuatro medidas no tienen por qué ordenar igual los códigos: uno puede ser crítico por las horas
+que añade y otro por los viajes que deja sin servicio razonable. La comparación se hace con la tabla de
+las cuatro medidas y con la posición de cada código en el plano de las dos primeras. No se agregan en
+un índice único, porque los pesos serían arbitrarios.
 
 \section{Reproducibilidad}\label{sec:reproducibilidad}
-\pendiente{software, versiones, semillas, repositorio}
+El código, las versiones del software y las semillas están en el \cref{anx:reproducibilidad}.
