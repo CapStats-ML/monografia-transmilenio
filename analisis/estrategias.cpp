@@ -1,5 +1,5 @@
-// Estrategias óptimas de Spiess y Florian (1989), sin congestión, hacia un destino. Lo usan el 18 y
-// el 19. Aristas con frecuencia finita (abordajes): el pasajero espera a la vez todas las líneas
+// Estrategias óptimas de Spiess y Florian (1989), sin congestión, hacia un destino. Lo usan el 18, el
+// 19, el 20 y el 21. Aristas con frecuencia finita (abordajes): el pasajero espera a la vez todas las líneas
 // atractivas del vértice y toma la primera que pasa; la espera es alpha / suma de frecuencias, con
 // alpha = beta_espera * eta. Aristas con frecuencia infinita (recorrido, descenso): deterministas.
 // Devuelve, para cada vértice, el costo esperado u hasta el destino y sus componentes (tiempo en
