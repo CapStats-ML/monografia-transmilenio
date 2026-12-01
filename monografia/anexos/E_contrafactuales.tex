@@ -1,0 +1,137 @@
+\chapter{Resultados complementarios de los contrafactuales}\label{anx:contrafactuales}
+
+Este anexo reúne el detalle de los contrafactuales que la \cref{sec:res-eliminacion} resume: los mapas
+de otros cuatro códigos críticos, los pasajeros sin servicio por umbral y la sensibilidad a una
+incertidumbre mayor de la matriz y al retardo y la ventana del núcleo. Todos usan la variante (b) y la penalidad de 10 minutos.
+
+\section{Cambio de carga sin otros códigos críticos}
+
+La \cref{fig:res-mapas-otros} muestra el cambio de carga al eliminar el B12, el B46, el B72 y el B28,
+el segundo, el tercero, el cuarto y el sexto por horas-pasajero. Sin el B12, unos 5.300 pasajeros por
+hora dejan la \gls{nqs} entre la Calle 75 y la Calle 100 y llegan por la Autonorte, entre Héroes y la
+Calle 100. Sin el B28, la \gls{nqs} Central entre Ricaurte y CAD pierde unos 3.300, y la Autonorte
+entre Héroes y la Calle 100 gana unos 2.000. Sin el B72, unos 6.900 pasajeros por hora dejan el paso
+de Nariño a Tygua-San José, Guatoque y Ricaurte y van por Hortúa y la Avenida Jiménez; más al norte,
+parte de la carga pasa de la \gls{nqs} a la Caracas. El B46 mueve menos carga (hasta unos 2.400
+pasajeros por hora, cerca de la Calle 100): su efecto viene sobre todo de más esperas y transbordos
+(unos 5.900 más).
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\textwidth]{efecto_otros.pdf}
+  \caption{Cambio de pasajeros por hora en cada tramo al eliminar el B12, el B46, el B72 y el B28, en
+    la punta de 6:00 a 8:00 (media a posteriori, variante (b), penalidad de 10 minutos). Se dibuja el
+    sentido que más cambia, en rojo si gana pasajeros y en azul si pierde, sin los cambios menores de
+    500 pasajeros por hora. Los mapas se acercan a la parte central de la red, donde están los cambios,
+    y usan la misma escala.}\label{fig:res-mapas-otros}
+\end{figure}
+
+\section{Pasajeros sin servicio por umbral}
+
+La \cref{tab:anx-umbral} separa, para los doce códigos con más pasajeros sin servicio con el umbral de
+30 minutos, a los que se quedan sin camino de los que conservan uno con un aumento del costo
+generalizado mayor que 20, 30 o 40 minutos. Los pasajeros sin camino no dependen del umbral. Con 20
+minutos, los aumentos mayores aparecen en muchos más códigos: el C25, el B16, el código 1, el K10 y el
+K16 dejan más de 1.200 pasajeros cada uno. Con 40, quedan unos pocos pasajeros en el B16 y el K10.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Pasajeros sin camino y con un aumento del costo generalizado mayor que cada umbral, en los
+    doce códigos con más pasajeros sin servicio con el umbral de 30 minutos (media a posteriori).}
+  \label{tab:anx-umbral}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    & & & \multicolumn{3}{c}{Aumento mayor que} \\
+    \cmidrule(lr){4-6}
+    Código & Sin camino & Pares sin camino & 20 min & 30 min & 40 min \\
+    \midrule
+    A61 & 4.330 & 423 & 0     & 0   & 0 \\
+    F23 & 791   & 277 & 0     & 0   & 0 \\
+    L10 & 0     & 0   & 938   & 769 & 0 \\
+    B16 & 0     & 0   & 1.512 & 413 & 3 \\
+    K10 & 0     & 0   & 1.222 & 233 & 1 \\
+    C25 & 0     & 0   & 2.234 & 113 & 0 \\
+    S43 & 0     & 0   & 106   & 28  & 0 \\
+    K16 & 0     & 0   & 1.211 & 25  & 0 \\
+    B72 & 0     & 0   & 853   & 13  & 0 \\
+    1   & 0     & 0   & 1.429 & 13  & 0 \\
+    M83 & 0     & 0   & 45    & 12  & 0 \\
+    3   & 0     & 0   & 10    & 1   & 0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Sensibilidad a una incertidumbre mayor de la matriz}
+
+La \cref{tab:anx-inflacion} compara las horas-pasajero y la probabilidad de estar entre los diez más
+críticos con la posterior ($k = 1$) y con la incertidumbre inflada por $k = 1{,}5$ y $k = 2$
+(\cref{sec:res-eliminacion}). Las medias casi no cambian, porque la inflación es simétrica alrededor
+de la media de los parámetros; los intervalos crecen en proporción a $k$. El orden de las medias es el
+mismo con los tres valores, y solo los puestos 9 a 11 pierden seguridad.
+
+\begin{table}[!htbp]
+  \centering\small
+  \caption{Horas-pasajero adicionales (media e IC 90\,\%) y probabilidad de estar entre los diez más
+    críticos, con la posterior ($k = 1$) y con la incertidumbre de la matriz inflada ($k = 1{,}5$ y
+    $k = 2$). Los once primeros códigos por horas-pasajero.}
+  \label{tab:anx-inflacion}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    & \multicolumn{2}{c}{Horas más (IC 90\,\%)} & \multicolumn{3}{c}{Prob.\ top 10} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-6}
+    Código & $k = 1$ & $k = 2$ & $k = 1$ & $k = 1{,}5$ & $k = 2$ \\
+    \midrule
+    C25 & 3.403 (3.167--3.655) & 3.420 (2.955--3.937) & 1,00 & 1,00 & 1,00 \\
+    B12 & 3.126 (2.948--3.332) & 3.133 (2.781--3.560) & 1,00 & 1,00 & 1,00 \\
+    B46 & 2.610 (2.451--2.797) & 2.612 (2.299--2.995) & 1,00 & 1,00 & 1,00 \\
+    B72 & 2.461 (2.312--2.634) & 2.466 (2.172--2.818) & 1,00 & 1,00 & 1,00 \\
+    K43 & 2.406 (2.246--2.568) & 2.417 (2.101--2.748) & 1,00 & 1,00 & 1,00 \\
+    B28 & 2.184 (2.040--2.338) & 2.194 (1.912--2.508) & 1,00 & 1,00 & 1,00 \\
+    G12 & 2.114 (1.984--2.260) & 2.120 (1.865--2.420) & 1,00 & 1,00 & 1,00 \\
+    K16 & 1.975 (1.852--2.112) & 1.979 (1.737--2.260) & 1,00 & 1,00 & 0,99 \\
+    B16 & 1.886 (1.765--2.011) & 1.887 (1.649--2.144) & 0,99 & 0,94 & 0,91 \\
+    K10 & 1.879 (1.742--2.023) & 1.878 (1.611--2.169) & 0,92 & 0,83 & 0,78 \\
+    K54 & 1.788 (1.669--1.931) & 1.792 (1.556--2.085) & 0,09 & 0,24 & 0,33 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Sensibilidad al retardo y a la ventana}\label{sec:anx-retardo}
+
+El núcleo $F$ (\cref{eq:od-nucleo}) usa un retardo $\tau = 5$ minutos entre la entrada y la salida
+y la ventana de salida de 6:15 a 9:15. El modelo se reajustó con $\tau = 0$ y $\tau = 10$ y con la
+ventana 15 minutos antes (6:00 a 9:00) y 15 minutos después (6:30 a 9:30), con la misma
+configuración que el ajuste base: cuatro cadenas de 1.000 iteraciones de calentamiento y 4.000 de
+muestreo, la misma semilla y los mismos valores iniciales (\texttt{25\_reajuste\_retardo.R}). Cada
+ajuste tardó de 13 a 18 horas. Ninguno tuvo transiciones divergentes; el $\hat R$ más alto es 1,004 y
+el tamaño efectivo de muestra más bajo, 1.799.
+
+La \cref{tab:anx-retardo} compara los parámetros, la matriz y los contrafactuales
+(\texttt{26\_comparar\_retardo.R}). La ventana mueve un poco la impedancia y $\psi$: con la
+ventana más tarde, el pico baja a 33,1 minutos y $\psi$ sube a 0,84, y con la ventana más temprano
+pasa lo contrario. Pero el total de viajes, las filas de $p$ y el orden de los códigos
+casi no cambian. Las horas-pasajero de los once primeros se mueven a lo sumo un 2,3\,\% (el B46 con la
+ventana más tarde), bastante menos que el ancho de sus intervalos.
+
+\begin{table}[!htbp]
+  \centering\small
+  \caption{Sensibilidad al retardo $\tau$ y a la ventana de salida: pico de la impedancia, fracción
+    registrada $\psi$, total de viajes de 4:00 a 9:00 y variación total media de las filas de $p$
+    frente a la base (VT); correlación de Spearman del orden por horas-pasajero con la base, códigos
+    comunes en los diez primeros y probabilidad de estar entre los diez primeros de los puestos 9 a
+    11 de la base. Medias a posteriori, variante (b), penalidad de 10 minutos.}
+  \label{tab:anx-retardo}
+  \begin{tabular}{lrrrrrrrrr}
+    \toprule
+    & & & & & & & \multicolumn{3}{c}{Prob.\ top 10} \\
+    \cmidrule(lr){8-10}
+    Escenario & Pico & $\psi$ & Total & VT & Spearman & Top 10 & B16 & K10 & K54 \\
+    \midrule
+    Base ($\tau = 5$)  & 33,7 & 0,82 & 810.764 & --    & --     & --  & 0,99 & 0,92 & 0,09 \\
+    $\tau = 0$         & 33,6 & 0,82 & 811.053 & 0,002 & 1,000  & 10  & 0,96 & 0,85 & 0,18 \\
+    $\tau = 10$        & 33,8 & 0,82 & 810.916 & 0,002 & 1,000  & 10  & 0,98 & 0,86 & 0,16 \\
+    Ventana $-15$ min  & 34,1 & 0,81 & 810.903 & 0,011 & 1,000  & 10  & 1,00 & 0,91 & 0,10 \\
+    Ventana $+15$ min  & 33,1 & 0,84 & 810.921 & 0,011 & 0,999  & 10  & 0,85 & 0,92 & 0,23 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

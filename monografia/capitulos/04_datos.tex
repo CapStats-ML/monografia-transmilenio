@@ -30,7 +30,7 @@ destinos, de 2023. Esa diferencia de fechas es el principal problema de calidad 
     \gls{eodi} & 2023, puntas & 46.046 encuestas en 130 puntos: entrada, salida y transbordo & Destinos; transbordos \\
     \gls{mod} de \gls{tmsa} & 2023-II, día hábil & Etapas por estación de subida y de bajada inferida & Destinos \\
     \gls{eodh} & 2023 & 13.076 etapas en \gls{tm} de 22.755 hogares & Validar la matriz \\
-    FOV de \gls{tmsa} & Mayo de 2026 & Ocupación de 34.961 pasos de bus en 32 puntos & Validar la asignación \\
+    \acrshort{fov} de \gls{tmsa} & Mayo de 2026 & Ocupación de 34.961 pasos de bus en 32 puntos & Validar la asignación \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -57,8 +57,8 @@ celdas. Además, esos totales no coinciden: hubo 1,153 salidas por cada entrada,
 día.
 
 \figurasiexiste[0.85\textwidth]{demanda_por_hora.pdf}{Entradas y salidas medias por hora en los días hábiles de
-septiembre de 2026. El sombreado claro marca las entradas que usa el modelo \gls{od} (4:00 a 9:00), y el
-oscuro, la punta de la asignación y de los contrafactuales (6:00 a 8:00).}{fig:demanda-hora}
+septiembre de 2026. El azul claro marca las entradas que usa el modelo \gls{od} (4:00 a 9:00), y el
+azul más oscuro, la punta de la asignación y de los contrafactuales (6:00 a 8:00).}{fig:demanda-hora}
 
 \paragraph{Evasión.} La principal causa de esa diferencia es la evasión: quien se cuela no pasa por
 el torniquete de entrada, pero sí suele salir por el de salida. \gls{tmsa} la mide como la proporción
@@ -87,6 +87,21 @@ hábil del segundo semestre, en la ventana de la \gls{eodi}, de 5:30 a 8:30, con
 las 143 estaciones de 2026; en adelante, la \gls{mod}. Su algoritmo de inferencia no está documentado,
 así que el modelo no la trata como verdadera, sino como una segunda fuente con su propio grado de
 discrepancia (\cref{sec:od-verosimilitud}).
+
+Que el destino se infiera solo para el 74\,\% de las etapas puede sesgar la distribución de destinos.
+En los métodos usuales de encadenamiento (\cref{sec:ea-od}), el destino se infiere cuando la tarjeta
+tiene una validación siguiente cerca de una estación, así que quedan mejor representados quienes
+regresan en el sistema el mismo día, y peor quienes regresan en otro modo, hacen un solo viaje con
+esa tarjeta o terminan lejos de la red. Si esos viajes van a destinos distintos, el factor de
+expansión, que escala el total sin cambiar la distribución, lleva el sesgo a la matriz. Con la
+\gls{mod} sola no se puede comprobar: es el supuesto (S) aplicado a ella (\cref{sec:od-verosimilitud}).
+Su efecto entra en la discrepancia $\alpha_M$, y las diferencias con la \gls{eodi} y con la \gls{eodh},
+que no dependen de la tarjeta, dan una idea de su tamaño (\cref{tab:consistencia,tab:res-od-eodh}).
+
+\paragraph{Ocupación.} En la misma respuesta, \gls{tmsa} entregó su estudio de \gls{fov} de mayo de
+2026: en 32 puntos de la red, un aforador registra cada bus que pasa, su servicio, su sentido, el tipo
+de vehículo y su ocupación, en categorías de 20\,\% de la capacidad. Son 34.961 pasos de bus, y se
+usan para validar la asignación (\cref{sec:asignacion}).
 
 % ================================================================================================
 \section{Procesamiento y cruces}\label{sec:cruces}
@@ -260,7 +275,6 @@ programados atienden en día hábil son Ricaurte (5.131), Avenida Jiménez (4.16
 Portal Norte (3.393) y Universidad Nacional (3.383). Las dos medidas coinciden en los dos grandes
 intercambiadores, pero en general se parecen menos de lo que podría esperarse: la correlación de
 Spearman entre ellas es de 0,34. Calle 57, por ejemplo, está entre las diez estaciones con más
-viajes programados, con 2.934, pero su intermediación es casi nula (0,003), porque está en un
-corredor sin caminos alternativos. La intensidad del servicio responde a la demanda, que la
+viajes programados, con 2.934, pero su intermediación es casi nula (0,003). La intensidad del servicio responde a la demanda, que la
 topología no ve. Es la limitación señalada por \citet{kurant2006}, y la razón por la cual este
 trabajo mide la importancia de las rutas con flujos de pasajeros y no con la intermediación.

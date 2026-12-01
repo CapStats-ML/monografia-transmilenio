@@ -187,8 +187,9 @@ $Z_{i+}$ y $Z_{+j}$ se observan con error por los registros de validación y sal
 omiten a quienes evaden el pago y no todas las salidas se registran (\cref{sec:modelo-od})---, pero las
 celdas $Z_{ij}$
 no: cada pasajero se registra al entrar y al salir sin que se vincule un registro con el otro. Con
-$n$ estaciones hay $n^2$ incógnitas y solo $2n$ ecuaciones, de modo que la matriz no queda
-identificada por los totales.
+$n$ estaciones y sin viajes que entren y salgan por la misma estación ($Z_{ii} = 0$), hay $n(n-1)$
+incógnitas y $2n$ ecuaciones, de las que a lo sumo $2n - 1$ son independientes, porque la suma de las
+entradas es igual a la de las salidas. Por eso la matriz no queda identificada por los totales.
 
 \subsection{Modelo de gravedad}
 
@@ -376,8 +377,8 @@ usuarios. Este mecanismo continuo reemplaza la falla binaria de los modelos de c
 
 Dada una red $G$ y la asignación de la demanda sobre ella, el desempeño se resume con medidas como:
 \begin{itemize}
-  \item el tiempo total de viaje, $\mathrm{TT}(G) = \sum_{i,j} Z_{ij}\, \bar c_{ij}(G)$, con
-        $\bar c_{ij}$ el costo medio de los caminos usados entre $i$ y $j$;
+  \item el costo total de viaje, $\mathrm{TT}(G) = \sum_{i,j} Z_{ij}\, \bar c_{ij}(G)$, con
+        $\bar c_{ij}$ el costo generalizado medio de los caminos usados entre $i$ y $j$;
   \item la demanda sin servicio, es decir, los viajes de pares que quedan desconectados o cuyo costo
         supera un umbral razonable;
   \item el número total de transbordos y el tiempo total de espera;
@@ -387,7 +388,7 @@ Dada una red $G$ y la asignación de la demanda sobre ella, el desempeño se res
 El efecto de una intervención es la diferencia entre la medida con y sin ella, como
 en~\eqref{eq:delta-menos}. Al reportar varias medidas a la vez, la
 comparación entre rutas es un problema de decisión multicriterio: una ruta puede ser crítica por el
-tiempo que añade y otra por los pasajeros que deja sin servicio.
+costo que añade y otra por los pasajeros que deja sin servicio.
 
 
 Las extensiones que quedan fuera del alcance (\cref{sec:alcance}) ---la criticidad de combinaciones de

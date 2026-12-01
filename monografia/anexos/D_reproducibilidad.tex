@@ -6,7 +6,8 @@ documento. Los scripts se corren desde la raíz del repositorio, en el orden de 
 uno lee lo que guardaron los anteriores en \texttt{analisis/resultados/}. El código inicial para
 construir la red a partir del \gls{gtfs} se desarrolló en el DataJam 2026, en el repositorio
 \url{https://github.com/Mendivenson/datajam3}; este trabajo lo reescribió viaje por viaje
-(\cref{sec:calidad}).
+(\cref{sec:calidad}). Parte del código se escribió y depuró con apoyo de herramientas de inteligencia
+artificial generativa, como se indica en la declaración del autor; todo fue revisado y verificado.
 
 \begin{table}[htbp]
   \centering\small
@@ -41,21 +42,36 @@ construir la red a partir del \gls{gtfs} se desarrolló en el DataJam 2026, en e
       (\cref{sec:res-asignacion}); usa \texttt{estrategias.cpp} \\
     \texttt{19\_contrafactuales.R} & Eliminación de cada código comercial (\cref{tab:res-eliminacion}) \\
     \texttt{20\_figura\_contrafactuales.R} & Figura de los contrafactuales (\cref{fig:res-contrafactuales}), usuarios por código y transbordos del B72 \\
-    \texttt{21\_mapas.R} & Mapas de la red y de las cargas (\cref{fig:red-troncal,fig:res-mapas}) \\
+    \texttt{21\_mapas.R} & Mapas de la red y de las cargas (\cref{fig:red-troncal,fig:res-mapas,fig:res-mapas-otros}) \\
+    \texttt{22\_oferta\_2023.R} & Rutas directas de 2023 para los pares de la \gls{eodi}
+      (\cref{sec:res-estructura}) \\
+    \texttt{23\_sensibilidad\_\allowbreak contrafactuales.R} & Umbrales de 20 y 40 minutos, inflación de la
+      incertidumbre y tiempo de reloj (\cref{tab:res-umbral,tab:anx-umbral,tab:anx-inflacion}) \\
+    \texttt{24\_sensibilidad\_\allowbreak retardo.R} & Intento de reponderar el ajuste base para otro
+      $\tau$ y otra ventana; su diagnóstico falla (\cref{sec:anx-retardo}) \\
+    \texttt{25\_reajuste\_\allowbreak retardo.R} & Reajuste del modelo \gls{od} con otro $\tau$ u otra
+      ventana; el escenario se pasa como argumento (unas 13 a 18 horas cada uno) \\
+    \texttt{26\_comparar\_\allowbreak retardo.R} & Comparación de los reajustes con la base
+      (\cref{tab:anx-retardo}) \\
     \texttt{stan/od\_am\_mod.stan} & Modelo \gls{od} de la \cref{sec:modelo-od} y el \cref{anx:modelo-od} \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-\paragraph{Datos.} El \gls{gtfs} del 30 de septiembre de 2026 y los conteos diarios de entradas y
+\paragraph{Datos.} Los \gls{gtfs} del 30 de septiembre de 2026 y del 1 de octubre de 2023 y los conteos diarios de entradas y
 salidas se descargan de los repositorios públicos de \gls{tmsa} la primera vez que se corre el script
 correspondiente. La Encuesta de Movilidad 2023 se obtiene del portal de la Secretaría Distrital de
-Movilidad \citep{sdm2024}. La \gls{mod}, la zonificación y el estudio FOV los entregó \gls{tmsa} en
+Movilidad \citep{sdm2024}. La \gls{mod}, la zonificación y el estudio de \gls{fov} los entregó \gls{tmsa} en
 respuesta a una solicitud \citep{tmsa2026radicado} y no son públicos; el repositorio no los incluye.
+Por eso, aunque todo el código está disponible, los resultados no se pueden reproducir por completo
+sin esos datos: sin la \gls{mod} no se puede ajustar el modelo \gls{od} como está, ni correr los
+pasos que usan su matriz, y sin el \gls{fov} no se pueden repetir la validación de la asignación ni la capacidad de
+cada servicio. Quien obtenga los mismos datos de \gls{tmsa} puede correr la cadena completa.
 
 \paragraph{Software.} R 4.4.1 con los paquetes \texttt{data.table}, \texttt{dplyr}, \texttt{igraph},
 \texttt{readxl}, \texttt{stringdist}, \texttt{posterior} y \texttt{loo}; Stan mediante CmdStan 2.40 y
-\texttt{cmdstanr} 0.9.0. Los scripts que sortean números fijan su semilla con \texttt{set.seed}, y el muestreador usa la
+\texttt{cmdstanr} 0.9.0. Todos los scripts que sortean números (simulaciones, valores iniciales, validaciones y
+contrafactuales) fijan su semilla con \texttt{set.seed}, y el muestreador usa la
 semilla 1 en los ajustes únicos y el número del pliegue o de la réplica en los repetidos. La validación
 cruzada por bloques se corrió antes de fijar la semilla de sus valores iniciales, así que repetirla da
 los mismos resultados solo hasta el error de Monte Carlo.

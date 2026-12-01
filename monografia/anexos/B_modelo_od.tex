@@ -306,7 +306,8 @@ primer semestre de 2026, y desviación $s_e = 0{,}03$, que cubre los valores de 
   \centering\small
   \caption{Distribuciones a priori del modelo \gls{od}. $\mathcal{N}^+$ es la normal truncada en cero y
   $\bar N_i$ la media diaria de entradas de la estación $i$ entre las 4:00 y las 9:00, de modo que la
-  previa de $m_i$ usa los mismos datos de la verosimilitud, con una desviación amplia. El segundo
+  previa de $m_i$ usa los mismos datos de la verosimilitud, con una desviación amplia; su peso es
+  despreciable (\cref{sec:anx-od-previas}). El segundo
   argumento de $\mathcal{N}^+$ y de $\operatorname{LogN}$ es la desviación estándar.}\label{tab:od-previas}
   \begin{tabularx}{\textwidth}{>{\raggedright}p{3.2cm} >{\raggedright}p{5.4cm} >{\raggedright\arraybackslash}X}
     \toprule
@@ -339,7 +340,19 @@ Con $e_0 = 0{,}18$ y $s_e = 0{,}03$, $a_e + b_e = 163$, $a_e = 29{,}3$ y $b_e = 
 
 \paragraph{La previa de nivel.} El código muestrea $(\log m, e)$, con $\log m_i \sim
 \mathcal{N}(\log \bar N_i, 1)$, y define $\mu_i = m_i/(1 - e)$. Como la previa va sobre un parámetro
-que se muestrea, no requiere corrección. Los parámetros restringidos se transforman a la recta real
+que se muestrea, no requiere corrección.
+
+Centrar la previa en $\bar N_i$ usa dos veces los mismos conteos, una en la previa y otra en la
+verosimilitud. Se hizo solo para fijar la escala de cada estación, que va de cientos a decenas de
+miles de entradas, sin escribir 143 previas a mano. La reutilización no tiene efecto práctico, porque
+la previa casi no pesa: a posteriori, la desviación de $\log m_i$ es de 0,013 en la mediana de las
+estaciones y de 0,022 como máximo, así que la precisión de la previa (uno) es a lo sumo el 0,05\,\% de
+la de la posterior. Por eso la media se mueve hacia el centro de la previa en menos de esa fracción de
+la distancia, y la desviación es menos de un 0,03\,\% más estrecha que sin ella. Una previa que no
+dependa de los datos y con la misma escala, como $\log m_i \sim \mathcal{N}(\log 5.000,\ 3^2)$, que con dos
+desviaciones cubre de unas decenas a millones de entradas, daría en la práctica la misma posterior.
+
+\paragraph{Transformaciones.} Los parámetros restringidos se transforman a la recta real
 (logaritmo para los positivos, logit para los de $(0, 1)$), y Stan suma el logaritmo de su jacobiano.
 
 \paragraph{Forma no centrada.} Muestrear $\tilde\beta_j \sim \mathcal{N}(0,1)$ y definir $\beta_j =
@@ -372,7 +385,7 @@ de las fuentes de destinos: en el caso multinomial, derivando su logaritmo,
 \end{equation*}
 que es el análogo muestral de la tercera igualdad de la \cref{eq:od-mv}. Este es el argumento formal de
 por qué la fusión de fuentes es necesaria. Explica también por qué el método \emph{tomogravity}
-\citep{zhang2003} no basta aquí: su solución inicial $\mu^{(0)}_{ij} \propto Z_{i+} Z_{+j}$ ya cumple
+\citep{zhang2003} no basta aquí: su solución inicial $\lambda^{0}_{ij} \propto Z_{i+} Z_{+j}$ ya cumple
 las restricciones de totales, de modo que, sin conteos por tramo, el método la devuelve sin corregir.
 Es la matriz de independencia, en la que el costo no influye. En el ejemplo de \citet[§9.3]{kolaczyk2020}
 la matriz de ruteo contiene precisamente solo totales por origen y por destino, como en este caso.
@@ -535,19 +548,39 @@ que las fuentes de destinos no explican. Es lo que ocurrió en el primer ajuste 
       (\cref{lem:od-cov}) \\
     Evasión común e independiente del destino (\cref{sup:od-evasion}) & No verificable con estos
       datos; \gls{tmsa} solo mide el índice global. Sensibilidad a $e_0$ \\
-    Núcleo de retardo determinista (\cref{sup:od-nucleo}) & Sensibilidad a $\tau$ y a la ventana;
-      $\psi$ absorbe el error medio \\
-    $p$ constante entre 4:00 y 9:00 & Comparar las $p$ de la \gls{mod} por media hora \\
+    Núcleo de retardo determinista (\cref{sup:od-nucleo}) & $\psi$ absorbe el error medio. Reajustes
+      con $\tau = 0$ y 10 minutos y con la ventana desplazada $\pm 15$ minutos: la matriz y el orden
+      de los códigos casi no cambian (\cref{sec:anx-retardo}) \\
+    $p$ constante entre 4:00 y 9:00 & No se revisó; podría compararse con las $p$ de la \gls{mod} por
+      media hora. Queda como verificación pendiente \\
     (S) en la \gls{eodi} y en la \gls{mod} & No verificable dentro de cada fuente; su efecto entra en
-      $\alpha_E$ y $\alpha_M$ \\
+      $\alpha_E$ y $\alpha_M$. En la \gls{mod} incluye el posible sesgo por inferir solo el 74\,\% de
+      los destinos (\cref{sec:fuentes}) \\
     Misma estructura en 2023 y 2026 & Grupos de destino donde la red cambió; el resto entra en
       $\alpha$ \\
-    Bloques independientes (\cref{eq:od-posterior}) & Correlación de los residuos de entradas y
-      salidas, descontado el factor común del día; no se revisó y queda como limitación \\
+    Bloques independientes (\cref{eq:od-posterior}) & No se revisó. Si falla, los intervalos son
+      demasiado estrechos (ver el texto); la \cref{sec:res-eliminacion} mide el efecto de
+      intervalos más anchos en los contrafactuales \\
     Forma de gravedad & Variantes (a) y (b), validación cruzada por bloques y chequeos predictivos \\
     \bottomrule
   \end{tabularx}
 \end{table}
+
+\paragraph{Independencia entre bloques e intervalos.} La \cref{eq:od-posterior} multiplica las
+verosimilitudes de las entradas, las salidas y las dos fuentes de destinos como si fueran
+independientes dados los parámetros. Si no lo son, cada bloque aporta menos información nueva de la
+que el producto le atribuye, y la posterior queda más concentrada de lo que debería: las medias
+pueden seguir siendo razonables, pero los intervalos son demasiado estrechos. Hay tres razones para
+esperar algo de dependencia. Las entradas y las salidas cuentan los mismos viajes; su covarianza es
+pequeña (\cref{lem:od-cov}), pero no cero. La \gls{eodi} y la \gls{mod} miden la misma demanda de
+2023, así que un cambio real entre 2023 y 2026 las mueve a las dos en el mismo sentido, y el modelo
+lo toma como dos confirmaciones independientes. Y dentro de cada fuente, los encuestados de una
+estación y un día se parecen más entre sí que dos extracciones independientes, algo que
+$\alpha_s$ recoge solo en parte. Este es el problema más importante para el aporte del trabajo,
+porque el aporte es justamente la incertidumbre. La verosimilitud compuesta tiene correcciones
+conocidas, que ajustan la curvatura de la posterior con la variabilidad de los aportes de cada bloque
+\citep{varin2011, ribatet2012}, pero exigen estimar esa variabilidad y quedaron fuera. En su lugar, la \cref{sec:res-eliminacion}
+infla la incertidumbre de la matriz por un factor de hasta dos y muestra qué conclusiones cambian.
 
 % ================================================================================================
 \section{Cómputo}\label{sec:anx-od-computo}
@@ -706,8 +739,9 @@ difiere de la \cref{tab:res-od-escalares} en menos del 0,1\,\%, por error de Mon
 Cada punto de evasión cambia el total de viajes en algo más del 1\,\%. Como el factor es común a todas
 las filas, las probabilidades $p_{ij}$, la estructura espacial de la matriz y el orden de los pares no
 cambian. En la variante (a) los resultados son casi idénticos (811.500 viajes con $e_0 = 0{,}18$). Lo
-que sí puede cambiar es la asignación, porque la capacidad de los buses no escala con la demanda; por
-eso los contrafactuales se repiten en los extremos del rango (\cref{sec:res-eliminacion}).
+único que no escala es el indicador de capacidad de los contrafactuales, porque la capacidad de los
+buses no cambia con la demanda; las demás medidas se multiplican por el mismo factor
+(\cref{sec:experimentos}).
 
 \subsection{Chequeos predictivos}
 
@@ -770,9 +804,17 @@ una complejidad que se dejó fuera (\cref{sec:od-especificacion}).
 La variante (a), sin afinidades entre zonas, se ajustó con la misma configuración. No tuvo transiciones
 divergentes, y el 3\,\% de las iteraciones de una cadena alcanzó la profundidad máxima del árbol. Sus
 $\beta$, evaluadas en su parte identificada, tienen $\hat R$ de 1,002 como máximo y tamaños efectivos
-de al menos 9.052. La excepción es $\sigma_\beta$, con $\hat R = 1{,}014$ y un tamaño efectivo de 223:
-la media de las $\beta$, que no cambia $p$ y solo fija la previa, se mueve despacio, y $\sigma_\beta$
-depende de ella. Como $\sigma_\beta$ no entra en $p$ ni en los contrafactuales, se acepta así.
+de al menos 9.052. La excepción es $\sigma_\beta$, con $\hat R = 1{,}014$ y un tamaño efectivo de 223, los dos
+fuera de los criterios. La causa es la media de las $\beta$: no cambia $p$, así que solo la fija la
+previa y se mueve despacio, y $\sigma_\beta$, que mide la dispersión de las $\beta$ alrededor de cero,
+depende de ella. Pero $\sigma_\beta$ sí influye en $p$ de forma indirecta, porque es la escala de la
+previa de las $\beta$ y las acerca más o menos a cero. Que ese efecto no comprometa la matriz se
+apoya en dos hechos. Primero, la parte de las $\beta$ que entra en $p$, evaluada en su parte
+identificada, sí converge ($\hat R \le 1{,}002$). Segundo, con 143 destinos y muchas observaciones por
+destino, la previa jerárquica pesa poco frente a los datos, así que variaciones de $\sigma_\beta$ del
+orden de las que recorre la cadena apenas mueven las $\beta$ centradas. Con todo, es un problema de
+convergencia, no solo de presentación, y la variante (a) se usa solo como contraste de la (b), no
+como la matriz principal.
 
 El total de viajes casi no cambia (811.500) y la evasión tampoco (0,178), pero la impedancia sí: su
 máximo baja de 34 a 9 minutos, las concentraciones caen a $\alpha_E = 140$ y $\alpha_M = 201$, y la
@@ -782,15 +824,17 @@ preferencia por los viajes cortos.
 
 \begin{table}[ht]
   \centering
-  \caption{Densidad predictiva de las variantes (a) y (b): diferencia (b) $-$ (a) y su error estándar.}
+  \caption{Densidad predictiva de las variantes (a) y (b): diferencia (b) $-$ (a), su error estándar y
+    el número de estaciones en que la aproximación PSIS-LOO no es confiable ($\hat k > 0{,}7$) en la
+    variante (b). En la fila de la \gls{mod} por estación, la diferencia no es confiable.}
   \label{tab:res-od-variantes}
-  \begin{tabular}{lrr}
+  \begin{tabular}{lrrr}
     \toprule
-    Validación & Diferencia & Error estándar \\
+    Validación & Diferencia & Error estándar & $\hat k > 0{,}7$ \\
     \midrule
-    \gls{eodi}, dejando fuera una estación (PSIS-LOO) & 334 & 71 \\
-    \gls{mod}, dejando fuera una estación (PSIS-LOO) & 4.552 & 201 \\
-    \gls{mod}, dejando fuera una zona troncal & $-$4.410 & 601 \\
+    \gls{eodi}, dejando fuera una estación (PSIS-LOO) & 334 & 71 & 0 de 61 \\
+    \gls{mod}, dejando fuera una estación (PSIS-LOO) & 4.552 & 201 & 24 de 137 \\
+    \gls{mod}, dejando fuera una zona troncal & $-$4.410 & 601 & \textendash \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -799,7 +843,9 @@ La \cref{tab:res-od-variantes} resume la comparación. Dejando fuera una estaci�
 (b) predice mucho mejor las dos fuentes. En la \gls{eodi}, la aproximación PSIS-LOO es confiable en las
 dos variantes: todos los $\hat k$ de Pareto son menores que 0,7. En la \gls{mod} lo es en la variante
 (a), pero no en la (b), donde 24 de las 137 estaciones tienen $\hat k > 0{,}7$ porque cada fila tiene
-mucho peso propio en la posterior. Por eso en la \gls{mod} se hizo además una validación cruzada por
+mucho peso propio en la posterior. Así, la ventaja de 4.552 de la (b) en la \gls{mod} no es una cifra
+confiable: en esas 24 estaciones la aproximación probablemente sobrestima lo bien que la (b) predice
+una estación que no vio. Por eso en la \gls{mod} se hizo además una validación cruzada por
 bloques: se deja fuera la \gls{mod} de una zona troncal entera, se reajusta el modelo con todo lo
 demás y se evalúa la densidad predictiva de las filas excluidas. Son once pliegues, con 500 iteraciones
 de calentamiento y 500 de muestreo cada uno; ninguno tuvo transiciones divergentes. Esta validación se

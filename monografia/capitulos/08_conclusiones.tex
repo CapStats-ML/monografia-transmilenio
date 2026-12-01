@@ -14,22 +14,39 @@ específicos.
   \item \textbf{Matriz \gls{od}.} El modelo bayesiano combina los conteos de 2026 con dos fuentes de
         destinos de 2023 y estima cuánto se aparta cada una. Identifica la estructura de destinos,
         pero no la evasión, que solo mueve el nivel (entre $-$4,6 y +5,2\,\%). Frente a la
-        \gls{eodh}, que no entró al ajuste, predice como el mejor método simple y mejor que los
-        demás; su aporte es la incertidumbre, que probablemente queda corta.
-  \item \textbf{Asignación.} Las estrategias óptimas ordenan bien las cargas del FOV (correlación de
-        0,87), pero asignan del 70 al 82\,\% de su nivel; los transbordos de la \gls{eodi}, de otra
-        red, solo indican que la penalidad debe ser alta.
-  \item \textbf{Contrafactuales.} Quitar un código hace que cada uno de sus usuarios tarde entre 2 y 11
-        minutos más. Los más críticos son servicios diametrales largos, encabezados por el C25, el
-        B12 y el B46, y ese orden no cambia con la incertidumbre de la matriz, la variante del
-        modelo, la penalidad ni la evasión. Casi ninguna ruta deja viajes sin camino; las dos que lo
-        hacen son servicios únicos de un extremo de la red.
+        \gls{eodh}, que no entró al ajuste, predice tan bien como el mejor método simple (el
+        \gls{ipf} con la \gls{mod}) y mejor que los demás. Lo que agrega es medir la incertidumbre de
+        la matriz y llevarla a los contrafactuales. Esos intervalos probablemente son más estrechos
+        de lo que deberían, porque cada estación tiene preferencias de destino que el modelo no
+        recoge y los bloques de datos se tratan como independientes.
+  \item \textbf{Asignación.} Las estrategias óptimas ordenan bien las cargas del \gls{fov} (correlación de
+        0,87), pero asignan del 70 al 82\,\% de su nivel. Los transbordos de la \gls{eodi} no
+        coinciden con la oferta, ni la de 2026 ni la de 2023, y solo indican que la penalidad debe
+        ser alta.
+  \item \textbf{Contrafactuales.} Quitar un código sube el costo generalizado de cada uno de sus
+        usuarios entre 2 y 11 minutos; en los diez más críticos, eso equivale a entre 3 y 7 minutos
+        de reloj. Los más críticos son servicios diametrales largos, encabezados por el C25, el B12 y
+        el B46.
 \end{enumerate}
 
-En conjunto, la pregunta del \cref{sec:pregunta} tiene una respuesta concreta: la red troncal tolera
-la pérdida de casi cualquier ruta sin desconectar a nadie, pero el costo de esa pérdida varía en un
-factor de 50 entre rutas, y unas pocas rutas diametrales concentran la mayor parte. Ese orden es
-robusto a las incertidumbres que se pudieron cuantificar.
+En conjunto, la respuesta a la pregunta de investigación (\cref{sec:pregunta}) tiene tres partes.
+Primero, si se elimina casi cualquier ruta, los pasajeros pueden seguir haciendo su viaje en la
+troncal, porque casi siempre hay otra ruta o un transbordo que los lleva; las excepciones son el A61
+y el F23, únicos servicios de sus estaciones. Segundo, lo que cambia es cuánto empeora el viaje, y
+eso varía mucho entre rutas: eliminar la menos importante añade unas 65 horas-pasajero de costo
+generalizado en la punta, y eliminar la más importante, el C25, unas 3.400, cincuenta veces más.
+Tercero, ese orden no depende de la incertidumbre de la demanda: los diez códigos más críticos tienen
+una probabilidad a posteriori de 0,92 o más de estar entre los diez primeros, la lista es la misma
+con el doble de incertidumbre en la matriz y con otro retardo o ventana del modelo \gls{od}, y con la otra variante del modelo o con penalidades de 5
+y 20 minutos cambia en dos códigos a lo sumo.
+
+Esa estabilidad tiene un alcance preciso. La incertidumbre que se propaga es la de la demanda, y
+aun esa probablemente está subestimada. Quedan fuera la incertidumbre de la oferta (que los buses
+cumplan el horario y la frecuencia del \gls{gtfs}), la del comportamiento de los pasajeros (cómo
+eligen entre rutas y cuánto les pesan la espera y el transbordo, que se tomaron de la literatura) y
+la congestión, que haría el efecto de cada eliminación mayor que el estimado. Por eso, las cifras
+probablemente subestiman el efecto de corto plazo, y el orden es una conclusión sobre la red bajo
+esos supuestos.
 
 \section{Trabajo futuro}\label{sec:trabajo-futuro}
 
@@ -40,7 +57,9 @@ robusto a las incertidumbres que se pudieron cuantificar.
   \item \textbf{Modelo de demanda.} Afinidades por par de estaciones o una dispersión distinta por
         grupo de destino recogerían la variación que hoy no cubre el modelo, y afinidades comunes con
         desviaciones por fuente permitirían separar la estructura de la demanda de los sesgos de cada
-        fuente.
+        fuente. Una corrección de la verosimilitud compuesta \citep{ribatet2012} daría intervalos
+        acordes con la dependencia entre bloques, y una $p$ que varíe por media hora revisaría el
+        supuesto de destinos constantes entre las 4:00 y las 9:00.
   \item \textbf{Asignación con congestión.} Con frecuencias efectivas que disminuyen con la carga
         \citep{Cepeda2006}, la capacidad entraría en los costos y el efecto de eliminar una ruta
         incluiría el aumento de las esperas en los tramos saturados.

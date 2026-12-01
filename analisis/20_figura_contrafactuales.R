@@ -28,10 +28,14 @@ res[usu, on = 'codigo', usuarios := i.usuarios]
 fwrite(res, file.path(dir.resultados, 'contrafactuales.csv'))
 
 b <- res[variante == 'b' & penalidad == 10]
-pdf('monografia/figuras/contrafactuales.pdf', width = 6.5, height = 4.6)
+# Con idioma <- 'en' antes del source() guarda la versión en inglés en articulo/plots/
+en <- get0('idioma', ifnotfound = 'es') == 'en'
+if (en) dir.create('articulo/plots', recursive = TRUE, showWarnings = FALSE)
+pdf(if (en) 'articulo/plots/contrafactuales.pdf' else 'monografia/figuras/contrafactuales.pdf', width = 6.5, height = 4.6)
 par(mar = c(4.2, 4.5, 1, 1))
 plot(b$horas_media, b$transbordos_media / 1000, type = 'n', xlim = c(0, max(b$horas_q95) * 1.04),
-     xlab = 'Horas-pasajero adicionales en la punta (6:00-8:00)', ylab = 'Transbordos adicionales (miles)')
+     xlab = if (en) 'Additional passenger-hours in the peak (6:00-8:00)' else 'Horas-pasajero adicionales en la punta (6:00-8:00)',
+     ylab = if (en) 'Additional transfers (thousands)' else 'Transbordos adicionales (miles)')
 abline(h = 0, col = 'grey45', lty = 2)
 segments(b$horas_q05, b$transbordos_media / 1000, b$horas_q95, b$transbordos_media / 1000, col = 'grey60')
 sin <- b$sin_servicio_media > 100
@@ -39,7 +43,7 @@ points(b$horas_media, b$transbordos_media / 1000, pch = ifelse(sin, 17, 19), col
 marcar <- b$rango <= 10 | sin
 text(b$horas_media[marcar], b$transbordos_media[marcar] / 1000, b$codigo[marcar], cex = 0.7,
      pos = ifelse(b$codigo[marcar] %in% c('K16', 'B72', 'A61'), 4, ifelse(b$codigo[marcar] == 'F23', 2, 3)))
-legend(1900, 1.5, c('Código', 'Deja más de 100 viajes sin servicio'), pch = c(19, 17), col = c('grey20', 'firebrick'),
+legend(1900, 1.5, if (en) c('Route code', 'Leaves more than 100 trips unserved') else c('Código', 'Deja más de 100 viajes sin servicio'), pch = c(19, 17), col = c('grey20', 'firebrick'),
        bty = 'n', cex = 0.8)
 dev.off()
 

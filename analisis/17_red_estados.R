@@ -22,7 +22,7 @@ source('analisis/00_configuracion.R')
 ventana     <- c(6, 8) * 3600   # las dos horas con más salidas, como el intervalo de la punta del 02
 beta.espera <- 1.5              # peso de la espera en tiempo a bordo; Wardman (2004): 1,59 en bus urbano
 eta         <- 0.5              # espera media = eta * intervalo
-penalidad   <- 10               # minutos por transbordo; 5 a 18 en la literatura (García-Martínez et al., 2018)
+penalidad   <- 10               # minutos por transbordo; García-Martínez et al. (2018): 15 a 18 en Madrid; sensibilidad de 0 a 20
 
 ins    <- readRDS(file.path(dir.resultados, 'insumos_od_am.rds'))
 oferta <- readRDS(file.path(dir.resultados, 'oferta_troncal.rds'))
@@ -107,7 +107,8 @@ resumen <- data.table(
 print(resumen, digits = 4)
 
 # Cota estructural: pares de la EODI sin ninguna ruta que pase por i y después por j en la punta. La
-# EODI es de 2023 y la red de 2026, así que el transbordo declarado refleja la red de entonces
+# EODI es de 2023 y la red de 2026; el 22 repite el cálculo con el GTFS de octubre de 2023 y muestra
+# que el cambio de la oferta no explica la diferencia
 pr <- punta[, .(route_id, trip_id, estacion)][, k := seq_len(.N), by = trip_id]
 pr <- merge(pr, pr, by = c('route_id', 'trip_id'), allow.cartesian = TRUE)[k.x < k.y]
 directos <- unique(pr[, paste(estacion.x, estacion.y)])

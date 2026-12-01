@@ -89,11 +89,11 @@ par(mar = c(4, 4.5, 1, 1))
 matplot(por.hora$hora, por.hora[, .(entradas, salidas)] / 1000, type = 'n', las = 1,
         xlab = 'Hora', ylab = 'Miles de pasajeros')
 usr <- par('usr')
-rect(3.5, usr[3], 8.5, usr[4], col = 'grey93', border = NA)
-rect(5.5, usr[3], 7.5, usr[4], col = 'grey82', border = NA)
+rect(3.5, usr[3], 8.5, usr[4], col = '#C6DBEF', border = NA)   # azul claro: ventana del modelo OD
+rect(5.5, usr[3], 7.5, usr[4], col = '#6BAED6', border = NA)   # azul medio: punta
 matlines(por.hora$hora, por.hora[, .(entradas, salidas)] / 1000, lty = 1:2, lwd = 2, col = 'black')
 box()
 legend(8.6, usr[4], c('Entradas', 'Salidas', 'Modelo OD (4:00-9:00)', 'Punta (6:00-8:00)'),
-       lty = c(1, 2, NA, NA), lwd = c(2, 2, NA, NA), pch = c(NA, NA, 15, 15), pt.cex = 2,
-       col = c('black', 'black', 'grey93', 'grey82'), bty = 'n', cex = 0.75)
+       lty = c(1, 2, NA, NA), lwd = c(2, 2, NA, NA), pch = c(NA, NA, 22, 22), pt.cex = 2,
+       col = c('black', 'black', 'grey40', 'grey40'), pt.bg = c(NA, NA, '#C6DBEF', '#6BAED6'), bty = 'n', cex = 0.75)
 dev.off()

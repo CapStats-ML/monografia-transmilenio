@@ -2,7 +2,7 @@
 
 Monografía de grado — Programa de Estadística, Universidad Nacional de Colombia, sede Bogotá.
 
-- **Autor:** Cesar Prieto
+- **Autor:** Cesar Augusto Prieto Sarmiento
 - **Director:** Juan Camilo Sosa Martínez, Profesor Asociado, Departamento de Estadística
 
 ¿Cuánto empeoran los viajes en la red troncal de TransMilenio cuando se elimina una ruta, una vez
@@ -17,8 +17,7 @@ que los pasajeros se reasignan a los caminos que quedan? El trabajo combina tres
    de los 86 códigos comerciales de la punta de la mañana y se mide el efecto en horas-pasajero,
    viajes sin servicio, transbordos y capacidad, con la incertidumbre de la matriz propagada.
 
-> **Estado:** borrador completo (capítulos 1 a 8 y anexos A a D), en revisión. Las notas en naranja del
-> PDF marcan lo pendiente.
+> **Estado:** versión final (capítulos 1 a 8 y anexos A a E), diciembre de 2026.
 
 ## Contenido
 
@@ -81,6 +80,11 @@ tarda unas catorce horas.
 | `19_contrafactuales.R` | Eliminación de cada código comercial |
 | `20_figura_contrafactuales.R` | Figura de los contrafactuales, usuarios por código y transbordos |
 | `21_mapas.R` | Mapas de la red y de las cargas |
+| `22_oferta_2023.R` | Rutas directas en 2023 para los pares de la encuesta de interceptación |
+| `23_sensibilidad_contrafactuales.R` | Umbrales de 20, 30 y 40 minutos e incertidumbre inflada de la matriz |
+| `24_sensibilidad_retardo.R` | Intento de aproximar otro retardo o ventana con PSIS (el diagnóstico falla) |
+| `25_reajuste_retardo.R` | Reajuste del modelo origen-destino con otro retardo o ventana de salidas |
+| `26_comparar_retardo.R` | Comparación de esos reajustes con el ajuste base |
 
 ## Fuentes de datos
 

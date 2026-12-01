@@ -50,5 +50,5 @@ pdf(file.path(dir.figuras, 'grado.pdf'), width = 7, height = 3.5)
 par(mfrow = c(1, 2), mar = c(4, 4.5, 1, 1))
 barplot(table(k), col = 'grey40', border = NA, las = 1, xlab = 'Grado', ylab = 'Estaciones')
 kk <- sort(unique(k))
-plot(kk, sapply(kk, function(x) mean(k >= x)), log = 'y', pch = 19, las = 1, xlab = 'Grado k', ylab = 'P(K ≥ k)')
+plot(kk, sapply(kk, function(x) mean(k >= x)), log = 'y', pch = 19, las = 1, xlab = 'Grado k', ylab = expression(P(K >= k)))   # plotmath: el pdf() no tiene el carácter ≥
 dev.off()

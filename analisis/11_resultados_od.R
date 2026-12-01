@@ -1,7 +1,8 @@
 # Resultados del ajuste OD para el cap. 6 (§6.2): figura de la impedancia y cifras del texto.
 # Lee las cadenas del 09 (variante b) y la matriz posterior que guardó. Guarda:
 #  - monografia/figuras/od_impedancia.pdf: impedancia posterior (media e IC 90 %) con la
-#    distribución de los costos de los viajes según lambda
+#    distribución del tiempo mínimo en vehículo c_ij de los viajes según lambda (el costo del
+#    modelo OD, no el costo generalizado de la asignación)
 #  - od_am_v2_cifras.csv: las cifras que cita el texto
 # Requiere 07 y 09.
 
@@ -27,14 +28,18 @@ H <- sapply(seq_len(nrow(d)), function(r) {
 })
 banda <- apply(H, 1, quantile, c(.05, .5, .95))
 
-pdf('monografia/figuras/od_impedancia.pdf', width = 6.5, height = 3.6)
+# Con idioma <- 'en' antes del source() guarda la versión en inglés en articulo/plots/
+en <- get0('idioma', ifnotfound = 'es') == 'en'
+if (en) dir.create('articulo/plots', recursive = TRUE, showWarnings = FALSE)
+pdf(if (en) 'articulo/plots/od_impedancia.pdf' else 'monografia/figuras/od_impedancia.pdf', width = 6.5, height = 3.6)
 par(mar = c(4, 4.2, 1, 4.2))
 hist(matriz[, rep(costo, round(lambda))], breaks = seq(0, 120, 5), xlim = c(0, 90), freq = FALSE,
      col = 'grey90', border = 'grey70', main = '', axes = FALSE, xlab = '', ylab = '')
-axis(4); mtext('Densidad de los viajes', side = 4, line = 2.8)
+axis(4); mtext(if (en) 'Density of trips' else 'Densidad de los viajes', side = 4, line = 2.8)
 par(new = TRUE)
 plot(cc, banda[2, ], type = 'n', ylim = c(0, 1), xlim = c(0, 90),
-     xlab = 'Costo generalizado (minutos)', ylab = 'Impedancia relativa')
+     xlab = if (en) expression('Minimum in-vehicle time ' * c[ij] * ' (minutes)') else expression('Tiempo mínimo en vehículo ' * c[ij] * ' (minutos)'),
+     ylab = if (en) 'Relative impedance' else 'Impedancia relativa')
 polygon(c(cc, rev(cc)), c(banda[1, ], rev(banda[3, ])), col = adjustcolor('steelblue', 0.3), border = NA)
 lines(cc, banda[2, ], col = 'steelblue4', lwd = 2)
 dev.off()

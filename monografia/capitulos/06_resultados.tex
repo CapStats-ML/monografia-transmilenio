@@ -11,11 +11,18 @@ investigación.
 \section{Estructura de la red}\label{sec:res-estructura}
 La red de estados de la punta de la mañana tiene 1.861 vértices: 1.432 de estar a bordo, en las 98
 rutas con servicio, y tres por cada una de las 143 estaciones. Tiene 1.340 aristas de recorrido y
-1.432 de abordaje. De los 20.306 pares de estaciones, 423 no tienen camino: son los que llegan a
-Tibanica, Laureles e Islandia, las estaciones nuevas de la Av. Ciudad de Cali, que en la punta de la
-mañana solo tienen servicio hacia el resto de la red. Según la matriz estimada, a ellas llegan unos
-760 de los 811.000 viajes; en los contrafactuales se cuentan aparte, como viajes sin servicio ya en la
-red base.
+1.432 de abordaje.
+
+De los 20.306 pares de estaciones, 423 no tienen camino en la red base. Son los viajes que van desde
+el resto de la red hacia Tibanica, Laureles o Islandia, las estaciones nuevas de la Av. Ciudad de
+Cali. Según el \gls{gtfs}, su único servicio en la mañana, el A61, solo recorre el sentido que sale de
+ellas hacia El Polo; el sentido contrario lo cubre el Z61, que opera de 16:00 a 23:00. En la mañana se
+puede salir de esas estaciones, pero no llegar a ellas. Son pocos viajes: la matriz estimada les
+asigna unos 760 de los 811.000 del periodo (el 0,09\,\%). Como no tienen camino en la red base, no hay
+con qué comparar su costo, así que se excluyen de las cuatro medidas en todos los escenarios. En los
+contrafactuales, «sin camino» cuenta solo los pares que tenían camino en la base y lo pierden. La
+exclusión no cambia el orden de los códigos, porque ningún código lleva hoy esos viajes; solo deja
+fuera de los totales unos viajes que ya no tienen servicio troncal en la mañana.
 
 \paragraph{Frente al espacio L.} Con los parámetros de partida, el costo generalizado medio entre pares
 es de 49 minutos, de los cuales 36 son en vehículo (la caracterización en espacio L está en la
@@ -33,15 +40,23 @@ destino en la red, el 32,7\,\% dice haber transbordado; la red de 2026 predice q
 41,8\,\%. Subir la penalidad no cierra la diferencia (con $\omega_x = 20$ minutos la red sigue en el
 38,5\,\%), porque el 38,0\,\% de esos viajes no tiene hoy ninguna ruta directa: en la red de 2026 la
 única forma de hacerlos es transbordando (\cref{tab:res-red-transbordos}). Sin embargo, solo el
-48\,\% de esos encuestados declara un transbordo. La otra mitad probablemente viajaba directo en 2023
-en una ruta que en 2026 ya no existe o no para en las mismas estaciones. La diferencia, entonces, no
-viene sobre todo de la red ni de la penalidad, sino de que la oferta de rutas cambió entre la encuesta, de 2023, y el \gls{gtfs}, de
-2026, también fuera de la Caracas. Entre los encuestados que sí tienen ruta directa en 2026, el 23\,\%
-declara un transbordo. Por la misma razón, las estaciones de transbordo coinciden poco: cuando la red y
+48\,\% de esos encuestados declara un transbordo, y entre los que sí tienen ruta directa, el 23\,\%
+declara uno.
+
+Para saber si la diferencia se debe a que la oferta cambió entre la encuesta y 2026, se repitió el
+cálculo con el \gls{gtfs} de \gls{tmsa} del 1 de octubre de 2023 \citep{tmsa2023gtfs}, el más cercano
+a la recolección de la \gls{eodi}, de marzo a mayo de ese año. La oferta sí cambió: de los 6.777 pares
+de estaciones con ruta directa en la punta de 2026, 5.057 ya la tenían en 2023. Pero el cambio no
+explica la diferencia. En 2023 la proporción de encuestados sin ruta directa era incluso mayor
+(43,4\,\%), y entre los que no la tenían ni en 2023 ni en 2026, el 35\,\% de los encuestados, solo la
+mitad (49,9\,\%) declara un transbordo. Es decir, la mitad de quienes, según el horario programado, no
+tenían cómo llegar sin transbordar dice que hace el viaje directo. La encuesta pregunta al entrar por
+dónde se transbordará (\cref{sec:fuentes}), y con los datos disponibles no se puede saber por qué
+esas respuestas no coinciden con la oferta. Las estaciones de transbordo también coinciden poco: cuando la red y
 el encuestado transbordan, la estación es la misma en el 17\,\% de los casos, y la red concentra en
-Ricaurte el 19\,\% de los transbordos, frente al 8\,\% declarado. Con la red de 2026, la \gls{eodi}
-no sirve para calibrar la penalidad; solo indica que debe ser alta, porque con $\omega_x \le 5$ minutos la
-mitad o más de los viajes transbordaría.
+Ricaurte el 19\,\% de los transbordos, frente al 8\,\% declarado. Por eso la \gls{eodi} no sirve para
+calibrar la penalidad; solo indica que debe ser alta, porque con $\omega_x \le 5$ minutos la mitad o
+más de los viajes transbordaría.
 
 \begin{table}[!htbp]
   \centering
@@ -75,11 +90,16 @@ la (a) y con métodos más simples. Las entradas se cuentan de 4:00 a 9:00
 $p$ a los destinos de la punta. Los diagnósticos completos están en la
 \cref{sec:anx-od-diagnosticos}.
 
-\paragraph{El ajuste es confiable.} Antes de usar los datos reales se comprobó con diez réplicas
+\paragraph{Recuperación y convergencia.} Antes de usar los datos reales se comprobó con diez réplicas
 simuladas que el modelo recupera los parámetros: los intervalos del 90\,\% contienen el valor verdadero
 en 109 de 120 casos (91\,\%), y la matriz $p$ se recupera con un error mediano (variación total) de
-0,01 a 0,02 por fila. El ajuste real, de unas catorce horas, cumple los criterios de convergencia: no
-tuvo transiciones divergentes y el $\hat R$ más alto es 1,003.
+0,01 a 0,02 por fila. Con diez réplicas, esto es una verificación preliminar: descarta errores gruesos
+de código o de especificación, pero no basta para afirmar que los intervalos están bien calibrados.
+Un intervalo binomial del 95\,\% para la cobertura va del 86 al 96\,\%, y los 120 casos no son
+independientes, porque salen de las mismas diez réplicas. El ajuste real, de unas catorce horas,
+cumple los criterios de convergencia: no tuvo transiciones divergentes y el $\hat R$ más alto es
+1,003. Que el muestreador converja no quiere decir que el modelo reproduzca bien los datos; eso lo
+miden los chequeos predictivos, que muestran problemas en las fuentes de destinos (ver más adelante).
 
 \subsection{Parámetros}
 
@@ -110,16 +130,18 @@ tuvo transiciones divergentes y el $\hat R$ más alto es 1,003.
 
 La \cref{tab:res-od-escalares} resume los parámetros escalares. Cuatro resultados merecen comentario.
 
-\paragraph{La impedancia.} La función $c^a e^{-bc}$ alcanza su máximo cerca de los 34 minutos
+\paragraph{La impedancia.} La función $c^a e^{-bc}$, con $c$ el tiempo mínimo en vehículo (no el costo
+generalizado de la asignación), alcanza su máximo cerca de los 34 minutos
 (\cref{fig:res-od-impedancia}). Para costos menores, un destino más lejano atrae más viajes, porque en
 un sistema troncal los viajes muy cortos se hacen a pie o en otros modos. Para costos mayores, la
 atracción decae, pero despacio: a los 90 minutos conserva el 62\,\% de su valor máximo. Es decir, en
 la troncal la gente sí hace viajes largos; la troncal se usa sobre todo para cruzar la ciudad. El
-modelo reproduce el costo medio de los viajes de cada fuente con menos de un minuto de diferencia.
+modelo reproduce el tiempo medio en vehículo de los viajes de cada fuente con menos de un minuto de
+diferencia.
 
 \figurasiexiste{od_impedancia.pdf}{Impedancia relativa a posteriori (mediana e intervalo del
-  90\,\%, eje izquierdo) y distribución del costo generalizado de los viajes según la matriz estimada
-  (barras, eje derecho).}{fig:res-od-impedancia}
+  90\,\%, eje izquierdo) y distribución de los viajes de la matriz estimada según su tiempo mínimo en
+  vehículo $c_{ij}$ (barras, eje derecho).}{fig:res-od-impedancia}
 
 \paragraph{La evasión no se aprende de los datos.} La posterior de $e$, con media 0,178 y desviación
 0,030, es la que se deduce de la previa (\cref{eq:anx-od-e}), como anticipa el punto 3 de la
@@ -149,26 +171,44 @@ las obras del metro, pero los datos no permiten confirmarlo. En los destinos, el
 estaciones de la \gls{eodi} y el 54\,\% de las de la \gls{mod} se apartan de lo ajustado más de lo que
 permite el modelo: cada estación tiene preferencias de destino propias que la gravedad con afinidades
 por zona no recoge. La consecuencia es que los intervalos de $p_{ij}$ y $\lambda_{ij}$ de los pares
-grandes probablemente son demasiado estrechos.
+grandes probablemente son demasiado estrechos. La \cref{sec:res-eliminacion} mide qué pasa con los
+contrafactuales si esa incertidumbre es mayor.
 
 \subsection{La matriz estimada}
 
-La matriz tiene 20.306 pares, pero la demanda se concentra: los 3.100 pares con al menos 50 viajes
-suman el 77\,\% del total. En esos pares, el intervalo del 90\,\% de $\lambda_{ij}$ tiene un ancho
+En la matriz, un viaje es un pasajero que entra por una estación y sale por otra, no un recorrido de
+bus. Tiene 20.306 pares, pero la demanda se concentra: los 3.100 pares con al menos 50 viajes suman
+el 77\,\% del total. En esos pares, el intervalo del 90\,\% de $\lambda_{ij}$ tiene un ancho
 mediano del 16 al 18\,\% de su valor cuando el origen tiene \gls{mod}, y del 41\,\% en las seis
 estaciones sin ninguna fuente. Los pares con más viajes van de los portales hacia el centro y hacia la
 calle 100: el mayor es Portal 20 de Julio a San Victorino, con unos 2.800 viajes (IC 90\,\%: 2.600 --
 3.020).
 
+La matriz refleja el viaje al trabajo. En la \gls{eodh}, el 66\,\% de los viajes con \gls{tm} como modo
+principal que empiezan entre las 5:00 y las 9:00 son para ir a trabajar, y el 13\,\% para estudiar \citep{sdm2024}.
+Los portales del sur y del occidente son sobre todo orígenes: según los conteos de 6:00 a 9:00, en
+Portal Sur, Portal Américas y Portal 20 de Julio salen entre 12 y 17 pasajeros por cada 100 que
+entran. Los destinos principales son la Calle 100, el centro y la Caracas, y en la matriz los cinco
+primeros son Calle 100, Portal Norte, Av.\ 39, Flores y Avenida Jiménez. Portal Norte y Portal El
+Dorado son la excepción entre los portales: reciben unas 14.000 y 13.000 salidas en esas tres
+horas.
+
 \subsection{Comparación de variantes}
 
 La variante (a), sin afinidades, da casi el mismo total de viajes (811.500), pero ubica el máximo de la
 impedancia en 9 minutos en lugar de 34: sin afinidades, la preferencia por viajar dentro del propio
-corredor y hacia el centro solo puede expresarse como preferencia por viajes cortos. Dejando fuera una
-estación a la vez, la (b) predice mucho mejor las dos fuentes; dejando fuera una zona entera, gana la
-(a) (\cref{tab:res-od-variantes}), porque las afinidades de una zona las fija su propia \gls{mod}. Para
-los contrafactuales se usa la (b), que se ajusta con todas las zonas, y se repiten con la (a). La
-validación con la \gls{eodh}, que no entra al ajuste, también favorece a la (b).
+corredor y hacia el centro solo puede expresarse como preferencia por viajes cortos.
+
+La comparación de las dos variantes depende de cómo se valide (\cref{tab:res-od-variantes}). Dejando
+fuera una estación a la vez, la (b) predice mucho mejor las dos fuentes, aunque en la \gls{mod} la
+aproximación no es confiable en 24 de las 137 estaciones. Dejando fuera la \gls{mod} de una zona
+entera, gana la (a), en nueve de los once pliegues. La razón es que las afinidades de una zona las fija
+su propia \gls{mod}: la (b) predice bien una estación cuando ya conoce a sus vecinas, pero no una zona
+que no ha visto, y ahí sus afinidades estorban. Es una limitación importante: las afinidades describen
+la estructura de la \gls{mod} de 2023, no una estructura de la demanda que se pueda trasladar a otras
+zonas o a otra red. Para los contrafactuales se usa la (b), porque la \gls{mod} cubre todas las zonas
+con viajes y la (b) se ajusta con todas ellas, y se repiten con la (a). La validación con la
+\gls{eodh}, que no entra al ajuste, también favorece a la (b).
 
 \subsection{Validación externa y líneas base}\label{sec:res-od-eodh}
 
@@ -230,18 +270,23 @@ solo modelo con supuestos explícitos.
 Llevada a la punta, la matriz da unos 243.900 viajes por hora entre las 6:00 y las 8:00. De ellos,
 unos 230 van a las tres estaciones sin servicio de llegada (\cref{sec:res-estructura}). Con los
 parámetros de partida, el costo generalizado esperado de un viaje es de 49 minutos, de los cuales 41
-son en vehículo, y cada viaje hace en promedio 0,48 transbordos, es decir, uno por cada dos viajes. La espera media sin ponderar es de
-2,3 minutos por viaje, mucho menos que la mitad del intervalo de una sola ruta, porque en los tramos
-troncales el pasajero espera a la vez varias rutas que le sirven.
+son en vehículo, y cada viaje hace en promedio 0,48 transbordos, es decir, uno por cada dos viajes.
+La espera media sin ponderar es de 2,3 minutos por viaje. Es baja porque el modelo supone que el
+pasajero toma el primer bus que llega entre las rutas que le sirven (\cref{sec:asignacion}), y en los
+corredores troncales suelen ser varias. En la realidad, un pasajero puede preferir una ruta aunque
+otras le sirvan, y en la punta hay buses que pasan llenos y no se pueden abordar. La asignación no
+recoge ninguna de las dos cosas, así que probablemente subestima la espera real
+(\cref{sec:limitaciones}).
 
 \paragraph{Transbordos.} En los pares de la \gls{eodi} de la mañana, la asignación predice 0,45
 transbordos por encuestado, frente al 32,7\,\% que declara uno. Como con el camino mínimo
 (\cref{sec:res-estructura}), la penalidad no cierra la diferencia: con $\omega_x = 20$ minutos se predicen
 0,39 (\cref{tab:res-asig-transbordos}). Las estaciones de transbordo también se parecen a las del
 camino mínimo: la red concentra en Ricaurte el 20\,\% de los transbordos, frente al 8\,\% declarado, y
-casi no usa General Santander ni Portal Sur, que en la encuesta suman el 12\,\%. Como la encuesta
-refleja la red de 2023, se mantiene $\omega_x = 10$ minutos, en el centro del rango de la literatura, y los
-contrafactuales se repiten con 5 y 20.
+casi no usa General Santander ni Portal Sur, que en la encuesta suman el 12\,\%. Como los transbordos
+declarados no coinciden con la oferta (\cref{sec:res-estructura}), se mantiene $\omega_x = 10$
+minutos, y los contrafactuales se repiten con 5 y 20, un rango que incluye la estimación de 15 a 18
+minutos de \citet{GarciaMartinez2018}.
 
 \begin{table}[!htbp]
   \centering
@@ -261,35 +306,46 @@ contrafactuales se repiten con 5 y 20.
   \end{tabular}
 \end{table}
 
-\paragraph{Ocupación frente al FOV.} De los 32 puntos del FOV, 15 quedan sobre la troncal; en ellos
+\paragraph{Ocupación frente al \gls{fov}.} De los 32 puntos del \gls{fov}, 15 quedan sobre la troncal; en ellos
 hay 162 combinaciones de punto, sentido y servicio troncal entre las 6:00 y las 8:00. Primero, los
-buses por hora que cuenta el FOV coinciden con los del \gls{gtfs}: la mediana del cociente es 1,00. La
-excepción es El Polo, donde el FOV cuenta casi el doble. Segundo, la asignación ordena bien los
+buses por hora que cuenta el \gls{fov} coinciden con los del \gls{gtfs}: la mediana del cociente es 1,00. La
+excepción es El Polo, donde el \gls{fov} cuenta casi el doble. Segundo, la asignación ordena bien los
 puntos: entre los 28 pares de punto y sentido, la correlación entre el logaritmo de los pasajeros por
 hora observados y el de los asignados es 0,87. Pero se queda corta en el nivel: asigna el 70\,\% de
-los pasajeros que el FOV observa, o el 82\,\% si cada categoría de ocupación se toma en su punto medio
+los pasajeros que el \gls{fov} observa, o el 82\,\% si cada categoría de ocupación se toma en su punto medio
 (medianas de 0,74 y 0,88 entre puntos). Los cocientes van de 0,21 a 1,25. Los más bajos son los de
 El Polo, en los dos sentidos, y los de sentidos con poca carga, como Museo Nacional hacia el sur y
 Gratamira hacia el occidente. Parte de la diferencia está en la medición: en el 25\,\%
 de los pasos el bus se registra lleno, es decir, en la categoría más alta, que puede incluir buses
-por encima de su capacidad nominal; y el FOV es de un día de mayo, mientras que los conteos son de
+por encima de su capacidad nominal; y el \gls{fov} es de un día de mayo, mientras que los conteos son de
 septiembre. Para los contrafactuales, la consecuencia es que la utilización de los tramos queda
 probablemente subestimada, así que el indicador de capacidad se lee de forma relativa entre rutas. Las
 horas-pasajero no dependen de esto, porque la asignación sin congestión no usa la capacidad.
 
 \section{Eliminación de rutas}\label{sec:res-eliminacion}
 En la red base, los 487.800 viajes de la punta de 6:00 a 8:00 suman unas 397.000 horas-pasajero de
-costo generalizado, unos 49 minutos por viaje. Quitar un código comercial hace que cada uno de sus usuarios tarde en promedio
-entre 2 y 11 minutos más (mediana de 5). Sumado sobre todos sus usuarios, eso da entre 65 y 3.400
-horas-pasajero adicionales en las dos horas, con una mediana de 560. Las horas totales son la medida
-principal, porque combinan cuánto empeora cada viaje con cuántos viajes empeoran.
+costo generalizado, unos 49 minutos por viaje. El costo generalizado no es el tiempo que marca el
+reloj: pondera la espera por 1,5 y suma 10 minutos por cada transbordo (\cref{eq:costo-red}). Quitar
+un código comercial sube el costo generalizado de cada uno de sus usuarios en promedio entre 2 y 11
+minutos (mediana de 5). Sumado sobre todos sus usuarios, eso da entre 65 y 3.400 horas-pasajero
+adicionales en las dos horas, con una mediana de 560. Las horas totales son la medida principal,
+porque combinan cuánto empeora cada viaje con cuántos viajes empeoran. En los diez códigos más
+críticos, entre el 57 y el 95\,\% de ese aumento es tiempo de reloj (en vehículo, espera y caminata),
+entre 3 y 7 minutos por usuario; el resto es el peso adicional de la espera y la penalidad de los
+transbordos nuevos.
 
 La \cref{tab:res-eliminacion} muestra los diez códigos más críticos y los otros dos que dejan más
 viajes sin servicio. Una fila se lee así: el C25 lo usan unos 24.300 pasajeros en la punta; sin él,
-cada uno tarda en promedio 8,4 minutos más, lo que suma 3.400 horas (entre 3.170 y 3.660 según la
-incertidumbre de la matriz); 113 pasajeros quedan sin servicio y se hacen unos 6.000 transbordos
-más. En todas las extracciones de la matriz está entre los diez más críticos. La
-\cref{fig:res-contrafactuales} muestra los 86 códigos.
+el costo generalizado de cada uno sube en promedio 8,4 minutos (unos 5 de reloj), lo que suma 3.400
+horas (entre 3.170 y 3.660 según la incertidumbre de la matriz); ningún pasajero se queda sin camino,
+113 conservan un camino que cuesta más de 30 minutos adicionales, y se hacen unos 6.000 transbordos
+más. La última columna es la probabilidad a posteriori de que el código esté entre los diez más
+críticos. Se calcula así: cada una de las 400 extracciones de la matriz es un escenario de demanda
+posible según el modelo; en cada una se ordenan los 86 códigos por horas-pasajero, y se cuenta en
+qué fracción de ellas el código queda entre los diez primeros. El 1,00 del C25 significa que queda
+entre los diez primeros en todas; el 0,92 del K10, que queda en 366 de las 400. No es una
+probabilidad de inclusión en el sentido del muestreo: mide qué tan seguro es el puesto del código
+dada la incertidumbre de la demanda. La \cref{fig:res-contrafactuales} muestra los 86 códigos.
 
 \begin{table}[!htbp]
   \centering
@@ -297,42 +353,44 @@ más. En todas las extracciones de la matriz está entre los diez más críticos
     penalidad de 10 minutos).}
   \label{tab:res-eliminacion}
   \footnotesize\setlength{\tabcolsep}{3pt}
-  \begin{tabularx}{\linewidth}{rl>{\raggedright\arraybackslash}Xrrrrrr}
+  \begin{tabularx}{\linewidth}{rl>{\raggedright\arraybackslash}Xrrrrrrr}
     \toprule
-    & & & Usuarios & Minutos & Horas más & Sin & Trans- & Prob.\ \\
-    & & & (miles) & más por & en total & servicio & bordos & top 10 \\
-    & Código & Extremos & & usuario & (IC 90\,\%) & & más & \\
+    & & & Usua- & Costo & Horas más & Sin & Más de & Trans- & Prob.\ \\
+    & & & rios & más por & en total & ca- & 30 min & bordos & top \\
+    & Código & Extremos & (miles) & usuario & (IC 90\,\%) & mino & más & más & 10 \\
     \midrule
-    1  & C25 & 20 de Julio -- Suba     & 24,3 & 8,4  & 3.403 (3.167--3.655) & 113   & 6.043   & 1,00 \\
-    2  & B12 & Sur -- Norte            & 31,6 & 5,9  & 3.126 (2.948--3.332) & 0     & 5.857   & 1,00 \\
-    3  & B46 & San Mateo -- Norte         & 15,3 & 10,3 & 2.610 (2.451--2.797) & 0     & 5.867   & 1,00 \\
-    4  & B72 & Usme -- Toberín            & 21,9 & 6,7  & 2.461 (2.312--2.634) & 13    & $-$94   & 1,00 \\
-    5  & K43 & San Mateo -- El Dorado     & 24,9 & 5,8  & 2.406 (2.246--2.568) & 0     & 5.421   & 1,00 \\
-    6  & B28 & Américas -- Norte       & 17,5 & 7,5  & 2.184 (2.040--2.338) & 0     & 181     & 1,00 \\
-    7  & G12 & Norte -- Sur            & 19,8 & 6,4  & 2.114 (1.984--2.260) & 0     & 3.444   & 1,00 \\
-    8  & K16 & Terminal -- El Dorado      & 18,3 & 6,5  & 1.975 (1.852--2.112) & 25    & 3.030   & 1,00 \\
-    9  & B16 & El Dorado -- Terminal      & 15,4 & 7,4  & 1.886 (1.765--2.011) & 413   & 2.124   & 0,99 \\
-    10 & K10 & 20 de Julio -- El Dorado & 12,4 & 9,1 & 1.879 (1.742--2.023) & 233   & 2.885   & 0,92 \\
+    1  & C25 & 20 de Julio -- Suba     & 24,3 & 8,4  & 3.403 (3.167--3.655) & 0 & 113   & 6.043   & 1,00 \\
+    2  & B12 & Sur -- Norte            & 31,6 & 5,9  & 3.126 (2.948--3.332) & 0 & 0     & 5.857   & 1,00 \\
+    3  & B46 & San Mateo -- Norte         & 15,3 & 10,3 & 2.610 (2.451--2.797) & 0 & 0     & 5.867   & 1,00 \\
+    4  & B72 & Usme -- Toberín            & 21,9 & 6,7  & 2.461 (2.312--2.634) & 0 & 13    & $-$94   & 1,00 \\
+    5  & K43 & San Mateo -- El Dorado     & 24,9 & 5,8  & 2.406 (2.246--2.568) & 0 & 0     & 5.421   & 1,00 \\
+    6  & B28 & Américas -- Norte       & 17,5 & 7,5  & 2.184 (2.040--2.338) & 0 & 0     & 181     & 1,00 \\
+    7  & G12 & Norte -- Sur            & 19,8 & 6,4  & 2.114 (1.984--2.260) & 0 & 0     & 3.444   & 1,00 \\
+    8  & K16 & Terminal -- El Dorado      & 18,3 & 6,5  & 1.975 (1.852--2.112) & 0 & 25    & 3.030   & 1,00 \\
+    9  & B16 & El Dorado -- Terminal      & 15,4 & 7,4  & 1.886 (1.765--2.011) & 0 & 413   & 2.124   & 0,99 \\
+    10 & K10 & 20 de Julio -- El Dorado & 12,4 & 9,1 & 1.879 (1.742--2.023) & 0 & 233   & 2.885   & 0,92 \\
     \midrule
-    69 & A61 & Tibanica -- Polo              & 8,3  & 1,6  & 222 (209--237)       & 4.330 & $-$79   & 0,00 \\
-    77 & F23 & Las Aguas -- Américas      & 3,9  & 2,1  & 136 (127--147)       & 791   & 5       & 0,00 \\
+    69 & A61 & Tibanica -- Polo              & 8,3  & 1,6  & 222 (209--237)       & 4.330 & 0 & $-$79   & 0,00 \\
+    77 & F23 & Las Aguas -- Américas      & 3,9  & 2,1  & 136 (127--147)       & 791   & 0 & 5       & 0,00 \\
     \bottomrule
   \end{tabularx}
 
   \smallskip
   \begin{minipage}{\linewidth}\footnotesize
-    \emph{Usuarios}: pasajeros que abordan el código en la red base. \emph{Minutos más por usuario}:
-    horas totales divididas entre los usuarios, sin contar a quienes se quedan sin camino.
-    \emph{Sin servicio}: pasajeros que se quedan sin camino o cuyo viaje se alarga más de 30
-    minutos. \emph{Transbordos más}: un valor negativo indica que, sin el código, se transborda
-    menos. \emph{Prob.\ top 10}: proporción de las 400 extracciones de la matriz en que el
+    \emph{Usuarios}: pasajeros que abordan el código en la red base. \emph{Costo más por usuario}:
+    aumento del costo generalizado en minutos; son las horas totales divididas entre los usuarios,
+    sin contar a quienes se quedan sin camino. \emph{Sin camino}: pasajeros de pares que pierden
+    todo camino. \emph{Más de 30 min más}: pasajeros que conservan un camino, pero cuyo costo
+    generalizado sube más de 30 minutos. Estas dos columnas suman los pasajeros sin servicio de la
+    \cref{sec:medidas}. \emph{Transbordos más}: un valor negativo indica que, sin el código, se
+    transborda menos. \emph{Prob.\ top 10}: proporción de las 400 extracciones de la matriz en que el
     código queda entre los diez más críticos por horas totales. \emph{Extremos}: los del recorrido
     más frecuente en un sentido; son portales salvo San Mateo, Terminal, Toberín, Tibanica, Polo y
     Las Aguas.
   \end{minipage}
 \end{table}
 
-\figurasiexiste[0.85\textwidth]{contrafactuales.pdf}{Los 86 códigos comerciales según las horas-pasajero (con su IC
+\figurasiexiste[0.75\textwidth]{contrafactuales.pdf}{Los 86 códigos comerciales según las horas-pasajero (con su IC
 90\,\%) y los transbordos que añade su eliminación en la punta de 6:00 a 8:00, variante (b) y
 penalidad de 10 minutos. Se marcan los diez más críticos por horas-pasajero y los que dejan más de 100
 viajes sin servicio. Bajo la línea punteada están los códigos cuya eliminación reduce los
@@ -343,8 +401,9 @@ entre un portal y una cabecera como San Mateo o Terminal, que cruzan la ciudad p
 NQS, la Calle 26, las Américas, Suba y la Caracas Sur. La incertidumbre de la matriz no cambia esta lista: los diez tienen una probabilidad
 posterior de 0,92 o más de estar entre los diez primeros, y ningún otro pasa de 0,10. Los intervalos
 son estrechos frente a las diferencias entre códigos, porque todas las extracciones de $\lambda$
-comparten la misma estructura de la red; como los intervalos de $p$ probablemente son demasiado
-estrechos (\cref{sec:res-od}), estos también lo son.
+comparten la misma estructura de la red. Como los intervalos de $p$ probablemente son demasiado
+estrechos (\cref{sec:res-od}), estos también lo son; al final de esta sección se mide qué pasa si son
+el doble de anchos.
 
 \paragraph{Dónde se nota.} La \cref{fig:res-mapas} muestra la carga de la red base y lo que cambia al
 quitar el C25. En la base, la carga se concentra en la NQS Central, que llega a unos 59.000 pasajeros
@@ -367,16 +426,64 @@ operación real. Sin el C25, sus pasajeros dejan el paso de la Carrera 10 a la N
   \end{subfigure}
   \caption{Pasajeros por hora en cada tramo en la punta de 6:00 a 8:00 (media a posteriori,
     variante (b), penalidad de 10 minutos). A la izquierda, el sentido más cargado de cada tramo; a la
-    derecha, el sentido que más cambia, en rojo si gana pasajeros y en azul si pierde; no se dibujan los cambios menores de 300 pasajeros
-    por hora.}\label{fig:res-mapas}
+    derecha, acercado a la parte central de la red, el sentido que más cambia, en rojo si gana
+    pasajeros y en azul si pierde; no se dibujan los cambios menores de 500 pasajeros por
+    hora.}\label{fig:res-mapas}
 \end{figure}
 
-\paragraph{Las medidas no ordenan igual.} Casi ningún código deja viajes sin camino: la red troncal
-tiene alternativas para casi todos los pares. Las excepciones son el A61, el único servicio de las
-estaciones nuevas de la Av. Ciudad de Cali, cuya eliminación deja sin camino 423 pares y unos 4.300
-viajes, y el F23, el único hacia Las Aguas, con 277 pares y unos 800 viajes. Por horas-pasajero son
-los puestos 69 y 77, porque los viajes que pierden el camino no suman horas: por eso las dos medidas
-se reportan juntas.
+En los otros códigos críticos el patrón es parecido (\cref{fig:res-mapas-otros}, en el
+\cref{anx:contrafactuales}). Los que van del sur hacia el norte trasladan la carga hacia la Calle 100,
+el principal destino de la mañana: sin el B12, unos 5.300 pasajeros por hora dejan la \gls{nqs} entre
+la Calle 75 y la Calle 100 y llegan por la Autonorte. Sin el B72, unos 6.900 pasajeros por hora dejan
+el paso de Nariño a Ricaurte y van por Hortúa y la Avenida Jiménez. El B46 mueve poca carga, aunque es
+el tercero por horas-pasajero: su efecto viene sobre todo de más esperas y transbordos, no de cambiar
+de corredor.
+
+\paragraph{Sin camino y con un aumento mayor que el umbral.} Los pasajeros sin servicio son de dos
+tipos, y la \cref{tab:res-eliminacion} los separa. Los primeros se quedan sin ningún camino. Solo
+pasa con dos códigos, porque la red troncal tiene alternativas para casi todos los pares: el A61, el
+único servicio de las estaciones nuevas de la Av. Ciudad de Cali, cuya eliminación deja sin camino
+423 pares y unos 4.300 viajes, y el F23, el único hacia Las Aguas, con 277 pares y unos 800 viajes.
+Por horas-pasajero son los puestos 69 y 77, porque los viajes que pierden el camino no suman horas:
+por eso las dos medidas se reportan juntas.
+
+Los segundos conservan un camino, pero su costo generalizado sube más de 30 minutos
+(\cref{sec:medidas}). Para cada par de estaciones se compara el costo esperado con y sin el código, y
+se suman los viajes de los pares que pasan el umbral. El C25 deja 113 porque en cuatro pares, de
+Country Sur y Portal 20 de Julio hacia Suba y la \gls{nqs}, la mejor alternativa cuesta apenas más de
+30 minutos adicionales; los códigos con 0 son los que, en todos los pares que sirven, tienen una
+alternativa que cuesta menos de 30 minutos más. Como esos aumentos quedan cerca del umbral, la cifra
+depende mucho de él (\cref{tab:res-umbral}). Con 20 minutos, 57 códigos dejan algún pasajero con un
+aumento mayor, hasta unos 2.200 con el C25; con 40, casi ninguno. Los pasajeros sin camino no
+dependen del umbral. El orden de los códigos por pasajeros sin servicio cambia mucho con el umbral,
+mientras que las horas-pasajero no tienen umbral: por eso son la medida principal, y la segunda
+parte de esta medida se lee como un indicador de cuántos viajes quedan cerca del límite de lo
+aceptable.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Pasajeros sin servicio según el umbral de aumento del costo generalizado (variante (b),
+    penalidad de 10 minutos). La correlación de Spearman compara el orden de los 86 códigos por
+    pasajeros sin servicio con el del umbral de 30 minutos. El detalle por código está en la
+    \cref{tab:anx-umbral}.}
+  \label{tab:res-umbral}
+  \begin{tabular}{rrlr}
+    \toprule
+    Umbral & Códigos con & Más pasajeros con un & Spearman \\
+    (minutos) & sin servicio & aumento mayor (código) & con 30 \\
+    \midrule
+    20 & 59 & 2.234 (C25) & 0,50 \\
+    30 & 12 & 769 (L10)   & 1 \\
+    40 & 4  & 3 (B16)     & 0,60 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Todas estas cifras son un mínimo. La asignación no tiene congestión, así que supone que las rutas
+alternativas tienen cupo para recibir a todos los pasajeros del código eliminado; en la operación
+real, parte de ellos no podría abordar los buses llenos de la punta, y esperaría más o dejaría la
+troncal. Por la misma razón, las horas-pasajero probablemente subestiman el efecto real de eliminar
+cada código.
 
 Los transbordos tampoco siguen a las horas (correlación de Spearman de 0,67). Quitar el C25, el B12
 o el B46 obliga a unos 6.000 transbordos más: sin el C25, por ejemplo, sus usuarios pasan de 0,85 a
@@ -397,3 +504,32 @@ una penalidad de 5 minutos y 0,96 con una de 20, y los diez primeros coinciden e
 El C25 es el primero en los cuatro casos. Con la evasión de referencia, todas las medidas salvo la de
 capacidad se multiplican por el mismo factor, entre 0,954 con $e_0 = 0{,}14$ y 1,052 con $e_0 = 0{,}22$
 (\cref{tab:res-od-sensibilidad}), y el orden no cambia.
+
+Para ver qué pasa si la incertidumbre de la matriz es mayor que la que da el modelo, el cálculo se
+repitió alejando cada extracción de la posterior de su media por un factor $k$,
+$\theta^{*} = \bar\theta + k\,(\theta - \bar\theta)$, en todos los parámetros de los que depende
+$\lambda$ (con $\mu$ en escala logarítmica). Si la posterior es aproximadamente normal, esto equivale
+a que los datos tuvieran $k^2$ veces menos información, que es lo que pasaría, por ejemplo, si los
+bloques de datos no fueran independientes (\cref{sec:anx-od-supuestos}). Con $k = 2$, los intervalos
+de las horas-pasajero duplican su ancho (la mediana del ancho relativo pasa del 14 al 27\,\%), las
+medias casi no cambian y los diez primeros son los mismos. Lo que cambia es la seguridad de los
+últimos puestos: la probabilidad de estar entre los diez primeros baja de 0,92 a 0,78 en el K10 y de
+0,99 a 0,91 en el B16, y sube de 0,09 a 0,33 en el K54, el undécimo; los ocho primeros siguen por
+encima de 0,98 (\cref{tab:anx-inflacion}).
+
+Con el retardo $\tau$ en 0 y 10 minutos y con la ventana de salida desplazada 15 minutos antes y
+después, los cuatro reajustes del modelo \gls{od} convergen como el base (sin divergencias, $\hat R \le
+1{,}004$), y la matriz casi no cambia: el pico de la impedancia queda entre 33,1 y 34,1 minutos (33,7
+en la base), $\psi$ entre 0,81 y 0,84, el total de viajes cambia menos del 0,05\,\% y las filas de $p$
+se mueven en promedio 0,002 (con $\tau$) y 0,01 (con la ventana) en variación total. En los
+contrafactuales, la correlación de Spearman con la base es mayor que 0,999, los diez primeros son los
+mismos y las horas-pasajero de los once primeros cambian a lo sumo un 2,3\,\%. Como con la
+inflación, solo cambia la seguridad de los puestos 9 a 11: con la ventana 15 minutos más tarde, la
+probabilidad de estar entre los diez primeros baja de 0,99 a 0,85 en el B16 y sube de 0,09 a 0,23 en
+el K54 (\cref{tab:anx-retardo}).
+
+Esta estabilidad no prueba que el orden sea robusto en general. Todos los escenarios comparten la
+misma red, la misma asignación sin congestión y el supuesto de que la matriz no cambia al quitar el
+código. La sensibilidad cubre la incertidumbre de la demanda, la variante del modelo, el retardo y la
+ventana del núcleo, la penalidad y el umbral, pero no la de la oferta (horarios y frecuencias reales), el comportamiento de los
+pasajeros ni la congestión.

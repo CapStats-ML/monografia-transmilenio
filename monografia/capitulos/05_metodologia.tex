@@ -57,9 +57,12 @@ generalizado de la \cref{eq:costo-generalizado}, sin caminata:
 donde $\varphi_r$ es la frecuencia de la ruta abordada y $\chi/\varphi_r$ la espera media, con
 $\chi = 1/2$, que corresponde a buses regulares y pasajeros que llegan al azar. Los parámetros de
 partida son $\omega_w = 1{,}5$, cerca del valor de 1,59 para usuarios urbanos de bus de
-\citet{Wardman2004}, y una penalidad por transbordo $\omega_x = 10$ minutos, dentro del rango de 5 a
-18 minutos que reporta la literatura \citep{GarciaMartinez2018}, con sensibilidad en
-$\omega_w \in \{1;\ 1{,}5;\ 2\}$ y $\omega_x \in \{0, 5, 10, 15, 20\}$.
+\citet{Wardman2004}, y una penalidad por transbordo $\omega_x = 10$ minutos. \citet{GarciaMartinez2018}
+estiman la penalidad pura en 15 a 18 minutos en Madrid, pero esos valores no se trasladan bien entre
+ciudades (\cref{sec:ea-asignacion}) y la \gls{eodi} no permite calibrarla con datos locales
+(\cref{sec:res-estructura}). Por eso se parte de 10 minutos, algo por debajo de esa estimación, y se
+prueban $\omega_w \in \{1;\ 1{,}5;\ 2\}$ y $\omega_x \in \{0, 5, 10, 15, 20\}$, un rango que incluye
+el de Madrid.
 
 La construcción se verifica de dos maneras. Primero, el tiempo en vehículo del camino no puede bajar
 del tiempo mínimo en el espacio L con el tramo más rápido de cualquier ruta, que no exige seguir una
@@ -342,7 +345,9 @@ ahí salen seis cuestiones, discutidas en la \cref{sec:anx-od-identificabilidad}
         mal especificado; se interpreta comparando fuentes y variantes, no como calidad absoluta.
   \item \textbf{Cómo se verifica.} Con diez réplicas de datos simulados con la misma estructura que
         los reales y parámetros conocidos, cercanos a la posterior del ajuste; se registran la
-        convergencia, la cobertura de los intervalos del 90\,\% y el error estandarizado.
+        convergencia, la cobertura de los intervalos del 90\,\% y el error estandarizado. Por el costo
+        de cada ajuste, son pocas réplicas: sirven como verificación preliminar, no para estimar con
+        precisión la cobertura.
 \end{enumerate}
 
 \subsection{Cómputo y validación}\label{sec:od-validacion}
@@ -367,29 +372,34 @@ los parámetros de la \cref{eq:costo-red}. Para cada destino, el algoritmo de
 (tiempo en vehículo, espera y transbordos esperados), y hacia adelante la probabilidad de que un
 viaje de $i$ a $j$ use cada arista. Se implementó en C++ y tarda unos segundos para toda la red.
 
-Sin congestión, los costos no dependen de los flujos, y todo es lineal en la demanda: el flujo por
-arista es $f = A \lambda$, con $A$ la matriz de probabilidades de uso, y las horas-pasajero son
-$\sum_{ij} \lambda_{ij} g_{ij}$. Por eso cada extracción de la posterior de $\lambda$ se asigna con
-una multiplicación de matrices. La asignación con congestión y capacidades estrictas
-\citep{Cepeda2006} rompe esa linealidad y multiplica el cómputo; queda como extensión.
+La matriz estimada cuenta las entradas de 4:00 a 9:00, y la red describe la oferta de 6:00 a 8:00. Por
+eso la demanda que se asigna es
+\begin{equation}\label{eq:demanda-punta}
+  \tilde\lambda_{ij} = \bar w_i\, \lambda_{ij},
+\end{equation}
+con $\bar w_i = \sum_{q} w_{iq}$, sumando sobre los cuartos de hora de 6:00 a 8:00, la fracción de las
+entradas de $i$ de 4:00 a 9:00 que ocurre en la punta, según los conteos (\cref{eq:od-nucleo}). $\tilde\lambda_{ij}$ son los viajes de las dos horas de la punta; divididos por dos,
+los pasajeros por hora. Esto supone que la distribución de destinos no cambia dentro del periodo.
 
-La matriz estimada cuenta las entradas de 4:00 a 9:00, y la red describe la oferta de 6:00 a 8:00.
-La fila de cada origen se multiplica por la fracción de sus entradas de 4:00 a 9:00 que ocurre entre
-las 6:00 y las 8:00, según los conteos, y se divide por dos para tener pasajeros por hora. Esto supone
-que la distribución de destinos no cambia dentro del periodo.
+Sin congestión, los costos no dependen de los flujos, y todo es lineal en la demanda: el flujo por
+arista es $f = A \tilde\lambda$, con $A$ la matriz de probabilidades de uso, y las horas-pasajero son
+$\sum_{ij} \tilde\lambda_{ij} g_{ij}$. Por eso cada extracción de la posterior de $\lambda$ se asigna
+con una multiplicación de matrices. La asignación con congestión y capacidades estrictas
+\citep{Cepeda2006} rompe esa linealidad y multiplica el cómputo; queda como extensión.
 
 La capacidad no entra en los costos, pero se reporta como indicador: la utilización
 $u_e = f_e / Q_e$ de cada tramo, con $Q_e$ de la \cref{eq:capacidad}. La capacidad de cada
-servicio sale del tipo de vehículo que el estudio FOV observa con más frecuencia en él: 160 pasajeros
-en un articulado, 250 en un biarticulado y 80 en un dual; los servicios que el FOV no observa se
+servicio sale del tipo de vehículo que el estudio de \gls{fov} observa con más frecuencia en él: 160 pasajeros
+en un articulado, 250 en un biarticulado y 80 en un dual; los servicios que el \gls{fov} no observa se
 toman como articulados.
 
 La asignación se valida de dos maneras. Primero, con los transbordos de la \gls{eodi}, con la
-salvedad de la \cref{sec:res-estructura}: la encuesta es de 2023. Segundo, con la ocupación del FOV
+salvedad de la \cref{sec:res-estructura}: la mitad de los encuestados que no tienen ruta directa
+declara un viaje sin transbordo. Segundo, con la ocupación del \gls{fov}
 de mayo de 2026, en los puntos que quedan sobre la troncal y entre las 6:00 y las 8:00. Cada servicio
 observado en un punto se ubica en el tramo más cercano de su ruta, a menos de 300 metros y en el mismo
-sentido, y se comparan los pasajeros por hora que pasan por el punto según el FOV y según la
-asignación. El FOV registra la ocupación en categorías de 20\,\% de la capacidad y le asigna a cada
+sentido, y se comparan los pasajeros por hora que pasan por el punto según el \gls{fov} y según la
+asignación. El \gls{fov} registra la ocupación en categorías de 20\,\% de la capacidad y le asigna a cada
 una su extremo superior; por eso se calcula también con el punto medio de cada categoría.
 
 \section{Diseño de los experimentos contrafactuales}\label{sec:experimentos}
@@ -404,9 +414,12 @@ Como la asignación no tiene congestión, los costos esperados $g_{ij}$ de la re
 dependen de la demanda. Basta asignar una vez cada escenario, y el efecto de cada extracción $\lambda^{(s)}$
 de la posterior es
 \begin{equation}\label{eq:delta-lineal}
-  \bigl[\Dmenos(r)\bigr]^{(s)} = \sum_{ij} \lambda_{ij}^{(s)} \bigl(g_{ij}^{(-r)} - g_{ij}\bigr),
+  \bigl[\Dmenos(r)\bigr]^{(s)} = \sum_{ij} \tilde\lambda_{ij}^{(s)} \bigl(g_{ij}^{(-r)} - g_{ij}\bigr),
+  \qquad \tilde\lambda_{ij}^{(s)} = \bar w_i\, \lambda_{ij}^{(s)},
 \end{equation}
-un producto de matrices. Con 400 extracciones, cada medida tiene su distribución a posteriori, y el
+un producto de matrices. $\lambda^{(s)}$ es la matriz de 4:00 a 9:00 y $\tilde\lambda^{(s)}$ la de las
+dos horas de la punta (\cref{eq:demanda-punta}), así que $\Dmenos(r)$ está en minutos-pasajero de
+6:00 a 8:00, y los totales que se reportan se refieren a esas dos horas. Con 400 extracciones, cada medida tiene su distribución a posteriori, y el
 orden de los códigos tiene la suya: para cada código se reporta la probabilidad de estar entre los
 diez más críticos. Las 400 extracciones de $\lambda$ son las mismas del resumen de la matriz
 (\cref{sec:od-validacion}).
@@ -416,24 +429,40 @@ minutos. Con la evasión de referencia no hace falta repetirlo: un cambio de $e_
 filas de $\lambda$ por el mismo factor (\cref{sec:res-od}), y por la linealidad multiplica todas las
 medidas, salvo la de capacidad, por ese factor, sin cambiar el orden de los códigos.
 
+Hay tres sensibilidades más. La primera repite los pasajeros sin servicio con umbrales de 20 y 40
+minutos. La segunda infla la incertidumbre de la matriz, porque sus intervalos probablemente son
+demasiado estrechos (\cref{sec:res-od}): cada extracción de los parámetros de los que depende
+$\lambda$ se aleja de la media a posteriori por un factor $k$,
+$\theta^{*(s)} = \bar\theta + k\,(\theta^{(s)} - \bar\theta)$, con $k = 1{,}5$ y $2$. Si la posterior
+es aproximadamente normal, esto es lo que daría una verosimilitud elevada a $1/k^2$, es decir, datos
+con $k^2$ veces menos información. Es una forma sencilla de ver qué conclusiones dependen de la
+precisión de la matriz, no una corrección de los intervalos. La tercera cambia el núcleo $F$ de la
+\cref{eq:od-nucleo}: el modelo \gls{od} se reajusta completo con $\tau = 0$ y $10$ minutos y con la
+ventana de salida desplazada 15 minutos antes y después, y los contrafactuales se repiten con 400
+extracciones de cada ajuste. Reajustar es necesario porque $F$ entra en la verosimilitud de las
+salidas; reponderar las extracciones del ajuste base con muestreo de importancia suavizado de Pareto no sirvió, porque su diagnóstico
+$\hat k$ pasó de 0,7 en los cuatro casos.
+
 \section{Medidas de desempeño y análisis multicriterio}\label{sec:medidas}
 Para cada código se calculan cuatro medidas sobre los viajes de la punta de 6:00 a 8:00:
 \begin{enumerate}
   \item \textbf{Horas-pasajero adicionales}, la \cref{eq:delta-lineal} en horas, sobre los pares que
         siguen teniendo camino. Es la medida principal.
-  \item \textbf{Pasajeros sin servicio}: los viajes de pares que se quedan sin camino o cuyo costo
-        generalizado sube más de 30 minutos, el umbral a partir del cual se supone que el pasajero
-        deja de considerar razonable el viaje en la troncal.
+  \item \textbf{Pasajeros sin servicio}, en dos grupos que se reportan por separado: los viajes de
+        pares que se quedan sin camino, y los de pares que conservan uno pero cuyo costo generalizado
+        sube más de 30 minutos. El umbral es una convención: se supone que a partir de él el pasajero
+        deja de considerar razonable el viaje en la troncal, y se prueban también 20 y 40 minutos.
   \item \textbf{Transbordos adicionales}, con los transbordos esperados de la asignación.
   \item \textbf{Capacidad}: el cambio en el número de tramos entre estaciones con utilización mayor
         que uno y en los pasajeros por hora por encima de la capacidad. Como la asignación da del 70 al
-        82\,\% de la carga que observa el FOV (\cref{sec:res-asignacion}), esta medida se lee de forma
+        82\,\% de la carga que observa el \gls{fov} (\cref{sec:res-asignacion}), esta medida se lee de forma
         relativa entre códigos, y solo se calcula con la variante (b) y la penalidad base.
 \end{enumerate}
 Las cuatro medidas no tienen por qué ordenar igual los códigos: uno puede ser crítico por las horas
 que añade y otro por los viajes que deja sin servicio razonable. La comparación se hace con la tabla de
-las cuatro medidas y con la posición de cada código en el plano de las dos primeras. No se agregan en
-un índice único, porque los pesos serían arbitrarios.
+las cuatro medidas y con la posición de cada código en el plano de las horas-pasajero y los
+transbordos, las dos medidas que varían en todos los códigos (los pasajeros sin servicio se concentran
+en unos pocos). No se agregan en un índice único, porque los pesos serían arbitrarios.
 
 \section{Reproducibilidad}\label{sec:reproducibilidad}
 El código, las versiones del software y las semillas están en el \cref{anx:reproducibilidad}.

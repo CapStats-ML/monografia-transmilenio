@@ -39,3 +39,14 @@ res <- resumen(
 print(res)
 print(por.estrato)
 fwrite(res, file.path(dir.resultados, 'contexto_resumen.csv'))
+
+# Motivo de los viajes en TM que empiezan entre las 5:00 y las 9:00 (cap. 6, §6.2)
+motivo.am <- tm |>
+  mutate(hora = numero(hora_ini), motivo = trimws(motivo_viaje)) |>
+  filter(hora >= 5, hora < 9) |>
+  group_by(motivo) |>
+  summarise(viajes = sum(fexp), .groups = 'drop') |>
+  mutate(porcentaje = round(100 * viajes / sum(viajes), 1)) |>
+  arrange(desc(viajes))
+print(motivo.am)
+fwrite(motivo.am, file.path(dir.resultados, 'contexto_motivo_am.csv'))
